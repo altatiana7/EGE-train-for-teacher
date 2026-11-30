@@ -133,8 +133,6 @@ body.bigOn .shade{display:block}
 .fp .t{padding:6px 16px;border-bottom:1px solid #eef1f5}
 .fp .m{padding:6px 12px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#fafbfd;font:700 15px/1.6 "Segoe UI",Arial,sans-serif;letter-spacing:.04em;color:var(--k)}
 .fp .t .num{font:700 13px/1 "Segoe UI",Arial,sans-serif;color:var(--muted);margin-right:6px}
-.fgap{display:inline-block;min-width:130px;border:0;border-bottom:2px solid var(--k);background:transparent;padding:0 6px;color:transparent;font:inherit;font-weight:700}
-.fgap.on{color:var(--k);background:var(--s);border-radius:4px 4px 0 0}
 .fTabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
 .fTabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:600 14.5px/1.2 "Segoe UI",Arial,sans-serif;color:var(--muted)}
 .fTabs button.on{background:var(--k);border-color:var(--k);color:#fff}

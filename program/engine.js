@@ -140,10 +140,11 @@ TYPES.fipi=function(a,el){
    control.onclick=()=>{const on=control.classList.toggle('on');control.setAttribute('aria-expanded',String(on));};
    return {number:r[1]?n++:'',before,after:rest.join('___'),base:r[1],control:rest.length?control:null};
   });
-  $('#fb').replaceChildren(EgeWritten.render((x.first||a.first||19)>=25?'25–29':'19–24',{title:x.title,rows}));
+  const task=a.ege==='25–29'||(x.first||a.first||19)>=25?'25–29':'19–24';
+  $('#fb').replaceChildren(EgeWritten.render(task,{title:x.title,rows}));
   setCnt(T.length>1?(t+1)+' / '+T.length:'');
  }
- $('#fall').onclick=()=>$('#fb .program-gap').forEach(g=>{g.classList.add('on');g.setAttribute('aria-expanded','true')});
+ $('#fall').onclick=()=>$$('#fb .program-gap').forEach(g=>{g.classList.add('on');g.setAttribute('aria-expanded','true')});
  show();
 };
 function fromBank(sec,title,first){
