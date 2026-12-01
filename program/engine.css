@@ -284,3 +284,29 @@ main.pMain{max-width:1240px;padding:5px 0 6px;width:calc(100% - 16px)}
 #ft[hidden]{display:none!important}
 @media(min-width:761px){body:has(.program-fipi-screen){overflow:hidden;display:flex;flex-direction:column}body:has(.program-fipi-screen) main.pMain{flex:1;min-height:0;display:flex;flex-direction:column}body:has(.program-fipi-screen) .act{flex:1;min-height:0;display:flex;flex-direction:column}body:has(.program-fipi-screen) #body{display:flex;flex:1;min-height:0;flex-direction:column}.program-fipi-screen .ege-written[data-ege-written]{min-height:100%}}
 @media(max-height:700px){.program-fipi-screen .ege-written[data-ege-written] .ege-passage-paragraph{font-size:17px!important;line-height:1.5!important;margin-bottom:6px!important}}
+
+/* MASTER: grammar + vocabulary side-by-side, bounded panels */
+.language-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1;min-height:0;min-width:0}
+.language-pane{display:flex;flex-direction:column;min-width:0;min-height:0;gap:6px}
+.language-pane-top{display:flex;align-items:center;gap:6px;min-height:27px;font:700 14px/1.3 "Segoe UI",Arial,sans-serif}
+.language-pane-top>strong{flex-shrink:0}.language-tabs{display:flex;min-width:0;overflow-x:auto;gap:4px}.language-tabs[hidden]{display:none}
+.language-tabs button{font:600 12px/1.2 "Segoe UI",Arial,sans-serif;border:1px solid #dbe4df;border-radius:12px;background:#fff;padding:4px 8px;white-space:nowrap}.language-tabs button.on{background:#206e63;color:#fff;border-color:#206e63}
+.language-sheet{flex:1;min-height:0;min-width:0;overflow:auto;background:#fff;border:1px solid #dbe4df;border-radius:17px;padding:10px 12px;font:17px/1.65 Georgia,"Times New Roman",serif;box-shadow:0 3px 12px #203c3609;overflow-wrap:break-word}
+.language-sheet h3{margin:0 0 7px;font-size:19px;line-height:1.3}
+.language-paragraph{margin:0 0 8px}.language-question{margin:0;padding:7px 0;border-bottom:1px solid #edf1ee}.language-question:last-child{border-bottom:0}
+.language-gap{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;vertical-align:middle;max-width:100%}
+.language-number{display:inline-grid;place-items:center;min-width:25px;height:25px;background:#206e63;color:#fff;border-radius:7px;padding:0 5px;vertical-align:middle;font:700 12px/1 "Segoe UI",Arial,sans-serif}
+.language-input{font:16px/1.3 Georgia,serif;color:#203c36;background:#fff;border:1px solid #b6cbc2;border-radius:8px;padding:4px 5px;height:31px;vertical-align:middle;max-width:100%;margin:1px 3px;width:10ch}
+select.language-input{width:auto;max-width:48%}
+.language-input.ok{background:#e5f4eb;border-color:#1e8057}.language-input.bad{background:#fbe8e5;border-color:#b53a35}
+.language-base{font:700 13px/1.3 Georgia,serif;background:#fcf2d7;border:1px solid #e7cf99;border-radius:7px;padding:4px 5px;white-space:nowrap;vertical-align:middle}
+.language-footer{display:flex;justify-content:space-between;align-items:center;gap:6px;flex:none;min-height:34px}
+.language-status{font:13px/1.3 "Segoe UI",Arial,sans-serif;color:#637770}
+.language-check{font:700 14px/1.2 "Segoe UI",Arial,sans-serif;background:#b47a2d;color:white;border:0;border-radius:18px;padding:7px 12px;margin-left:auto;white-space:nowrap}
+body:has(.language-pair){display:flex;flex-direction:column;overflow:hidden}
+body:has(.language-pair) main.pMain{flex:1;min-height:0;display:flex;flex-direction:column}
+body:has(.language-pair) .act{flex:1;min-height:0;display:flex;flex-direction:column;background:transparent;border:0;padding:0}
+body:has(.language-pair) #body{flex:1;min-height:0;display:flex;flex-direction:column}
+body:has(.language-pair) .aHead{margin-bottom:4px;padding:0 2px}
+@media(min-width:761px) and (max-height:700px){.language-sheet{font-size:16px;line-height:1.5;padding:8px 10px}.language-paragraph{margin-bottom:5px}.language-question{padding:5px 0}.language-input{height:28px}}
+@media(max-width:760px){.language-pair{grid-template-columns:1fr;gap:14px}.language-sheet{overflow:visible}.language-pane-top{flex-wrap:wrap}.language-gap{flex-wrap:wrap;white-space:normal}body:has(.language-pair){overflow:auto;display:block}body:has(.language-pair) main.pMain{display:block}.language-pane{min-height:0}}
