@@ -129,22 +129,43 @@ TYPES.kahoot=function(a,el){
 /* FIPI continuous text: texts [{title, items:[[sentence with ___, ROOT, answer]]}] ; gap opens on click */
 TYPES.fipi=function(a,el){
  let t=0;const T=a.texts.map(x=>x.src?fromBank(x.src,x.title,x.first):x);
- el.innerHTML=`<div class="fTabs" id="ft"></div><div id="fb"></div><div class="qnav"><button id="fall">Открыть все ответы</button></div>`;
- $('#ft').innerHTML=T.map((x,k)=>`<button data-k="${k}">${esc(x.title)}</button>`).join('');
+ const drafts=T.map(()=>Object.create(null));
+ const normalize=v=>String(v??'').toUpperCase().replace(/\s+/g,'').replace(/[’‘]/g,"'");
+ el.innerHTML='<div class="fTabs" id="ft"></div><div id="fb" class="program-fipi-screen"></div><div class="qnav program-fipi-footer"><span id="fresult" role="status"></span><button class="main" id="fcheck">Проверить задание</button></div>';
+ if(a.keys){const keys=$('#keysBtn');if(keys)keys.parentElement.hidden=true;}
+ $('#ft').innerHTML=T.length>1?T.map((x,k)=>`<button data-k="${k}">${esc(x.title)}</button>`).join(''):'';
+ $('#ft').hidden=T.length<2;
  $$('#ft button').forEach(b=>b.onclick=()=>{t=+b.dataset.k;show()});
  function show(){
-  $$('#ft button').forEach(b=>b.classList.toggle('on',+b.dataset.k===t));const x=T[t];let n=x.first||a.first||19;
-  const rows=x.items.map(r=>{
-   const [before,...rest]=r[0].split('___'),control=EgeWritten.el('button','fnum',r[2]);
-   control.type='button';control.classList.add('program-gap');control.setAttribute('aria-expanded','false');
-   control.onclick=()=>{const on=control.classList.toggle('on');control.setAttribute('aria-expanded',String(on));};
-   return {number:r[1]?n++:'',before,after:rest.join('___'),base:r[1],control:rest.length?control:null};
+  $$('#ft button').forEach(b=>b.classList.toggle('on',+b.dataset.k===t));
+  const x=T[t];let n=x.first||a.first||19;
+  const rows=x.items.map((r,i)=>{
+   const [before,...rest]=r[0].split('___');
+   const number=r[1]?n++:'';
+   const control=rest.length&&r[1]?EgeWritten.el('input','program-fipi-input'):null;
+   if(control){
+    control.type='text';control.autocomplete='off';control.spellcheck=false;control.setAttribute('aria-label','Ответ '+number);
+    control.value=drafts[t][i]||'';control.dataset.item=i;
+    control.oninput=()=>{drafts[t][i]=control.value;control.classList.remove('ok','bad');$('#fresult').textContent='';};
+   }
+   return {number,before,after:rest.join('___'),base:r[1]?'('+r[1]+')':'',control};
   });
   const task=a.ege==='25–29'||(x.first||a.first||19)>=25?'25–29':'19–24';
-  $('#fb').replaceChildren(EgeWritten.render(task,{title:x.title,rows}));
+  $('#fb').replaceChildren(EgeWritten.render(task,{title:x.title,rows,paragraphSize:3}));
+  $('#fresult').textContent='';
   setCnt(T.length>1?(t+1)+' / '+T.length:'');
  }
- $('#fall').onclick=()=>$$('#fb .program-gap').forEach(g=>{g.classList.add('on');g.setAttribute('aria-expanded','true')});
+ $('#fcheck').onclick=()=>{
+  const inputs=$$('#fb .program-fipi-input');let correct=0,filled=0;
+  inputs.forEach(input=>{
+   const answer=T[t].items[Number(input.dataset.item)][2];
+   const value=normalize(input.value);if(value)filled++;
+   const ok=value!==''&&normalize(answer)===value;
+   if(ok)correct++;
+   input.classList.toggle('ok',ok);input.classList.toggle('bad',!ok&&value!=='');
+  });
+  $('#fresult').textContent='Верно: '+correct+' / '+inputs.length+(filled<inputs.length?' · Заполнено: '+filled+' / '+inputs.length:'');
+ };
  show();
 };
 function fromBank(sec,title,first){
