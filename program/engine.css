@@ -267,3 +267,20 @@ main.pMain{max-width:1240px;padding:5px 0 6px;width:calc(100% - 16px)}
 .qnav{margin-top:6px}.qnav button{height:32px;border-radius:18px}.qnav button.main{background:#b47a2d;border-color:#b47a2d}
 .gm,.hd{grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:9px}.gmText,.hdText{background:#fff;border:1px solid var(--line);border-radius:17px;padding:10px 12px;max-height:calc(100dvh - 160px);overflow:auto}.hdText{min-height:0}
 @media(max-width:760px){.pTop{height:auto;flex-wrap:wrap}.pTitle{flex:1}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.gm,.hd{grid-template-columns:1fr}.gmText,.hdText{max-height:none}.act{padding:6px}.pMain{max-width:100%}}
+
+/* FIPI compact blank-answer screen */
+.program-fipi-screen{min-height:0;min-width:0;flex:1;overflow:auto}
+.program-fipi-screen .ege-written[data-ege-written] .exam-main>.stage{height:auto!important;min-height:0!important;flex:1 1 auto!important;max-height:none!important}
+.program-fipi-screen .ege-written[data-ege-written] .flow.panel{width:100%;padding:10px 14px!important;min-height:0!important;max-height:none!important;font:18px/1.65 Georgia,"Times New Roman",serif!important}
+.program-fipi-screen .ege-written[data-ege-written] .flow h3{margin:0 0 7px!important;font-size:19px!important;text-align:left!important}
+.program-fipi-screen .ege-written[data-ege-written] .ege-passage-paragraph{margin:0 0 8px!important;line-height:1.65!important;font-size:18px!important}
+.program-fipi-screen .ege-written[data-ege-written] .fgap{display:inline-flex!important;align-items:center;gap:4px;vertical-align:middle;white-space:nowrap;flex-wrap:nowrap}
+.program-fipi-screen .ege-written[data-ege-written] .fgap .fnum{font:700 12px/1 "Segoe UI",Arial,sans-serif!important;padding:5px 6px!important;min-width:23px;border-radius:7px}
+.program-fipi-screen .ege-written[data-ege-written] .fgap .base{font:700 14px/1.25 Georgia,serif!important;padding:4px 6px!important;color:#203c36!important;white-space:nowrap}
+.program-fipi-screen .ege-written[data-ege-written] input.program-fipi-input{width:10ch!important;max-width:100%;min-width:0!important;height:31px;font:17px/1.2 Georgia,serif!important;font-weight:400!important;border:1px solid #b6cbc2!important;border-radius:9px!important;background:#fff!important;padding:3px 6px!important;margin:0!important;color:#203c36!important}
+.program-fipi-screen .ege-written[data-ege-written] input.program-fipi-input.ok{background:#e5f4eb!important;border-color:#1e8057!important}
+.program-fipi-screen .ege-written[data-ege-written] input.program-fipi-input.bad{background:#fbe8e5!important;border-color:#b53a35!important}
+.program-fipi-footer{align-items:center;margin-top:5px!important}.program-fipi-footer #fresult{font:14px/1.2 "Segoe UI",Arial,sans-serif;color:#637770}
+#ft[hidden]{display:none!important}
+@media(min-width:761px){body:has(.program-fipi-screen){overflow:hidden;display:flex;flex-direction:column}body:has(.program-fipi-screen) main.pMain{flex:1;min-height:0;display:flex;flex-direction:column}body:has(.program-fipi-screen) .act{flex:1;min-height:0;display:flex;flex-direction:column}body:has(.program-fipi-screen) #body{display:flex;flex:1;min-height:0;flex-direction:column}.program-fipi-screen .ege-written[data-ege-written]{min-height:100%}}
+@media(max-height:700px){.program-fipi-screen .ege-written[data-ege-written] .ege-passage-paragraph{font-size:17px!important;line-height:1.5!important;margin-bottom:6px!important}}
