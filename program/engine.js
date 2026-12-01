@@ -48,7 +48,8 @@ function open(i){
  ${a.keys?`<div style="margin-top:10px"><button class="keysBtn" id="keysBtn">Ключи</button><div class="keys" id="keys">${a.keys}</div></div>`:''}</section>`;
  $('#restart').onclick=()=>open(i);$('#big').onclick=toggleBig;
  if(a.keys)$('#keysBtn').onclick=()=>$('#keys').classList.toggle('on');
- const f=TYPES[a.type];if(f)f(a,$('#body'));else $('#body').textContent='Тип задания не найден: '+a.type;
+ const group=pairedLanguageActivities(L.acts);
+ if(group&&group.indices.includes(i)){renderLanguagePair(group,i,$('#body'));}else{const f=TYPES[a.type];if(f)f(a,$('#body'));else $('#body').textContent='Тип задания не найден: '+a.type;}
  scrollTo(0,0);
 }
 function toggleBig(){const act=$('#act');const on=act.classList.toggle('big');document.body.classList.toggle('bigOn',on)}
@@ -168,6 +169,77 @@ TYPES.fipi=function(a,el){
  };
  show();
 };
+
+/* MASTER: grammar and vocabulary in two independent panels on one screen. */
+function pairedLanguageActivities(acts){
+ const entries=acts.map((a,i)=>({a,i})).filter(({a})=>['gram','vocab'].includes(a.kind)&&['fipi','kahoot','sort'].includes(a.type));
+ let left=entries.filter(({a})=>a.kind==='gram'),right=entries.filter(({a})=>a.kind==='vocab');
+ if(!left.length){left=right.filter(({a})=>a.ege==='25–29');right=right.filter(({a})=>a.ege!=='25–29');}
+ if(!left.length||!right.length)return null;
+ return {left,right,indices:[...left,...right].map(x=>x.i)};
+}
+function renderLanguagePair(group,current,host){
+ const node=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+ const norm=v=>String(v??'').toUpperCase().replace(/\s+/g,'').replace(/[’‘]/g,"'");
+ const aHead=$('.aHead h2');aHead.textContent='Грамматика и лексика';
+ const mech=$('.aHead .mech');if(mech)mech.textContent='ЕГЭ';
+ const badge=$('.aHead .ege');if(badge)badge.hidden=true;
+ const pred=$('.pred');if(pred)pred.hidden=true;
+ const keys=$('#keysBtn');if(keys)keys.parentElement.hidden=true;
+ const wrap=node('div','language-pair');
+ function makeSide(entries,label){
+  const pane=node('section','language-pane'),top=node('div','language-pane-top'),heading=node('strong','',label),tabs=node('div','language-tabs'),sheet=node('div','language-sheet'),footer=node('div','language-footer'),status=node('span','language-status'),check=node('button','language-check','Проверить раздел');
+  check.type='button';status.setAttribute('role','status');top.append(heading,tabs);footer.append(status,check);pane.append(top,sheet,footer);
+  const variants=entries.flatMap(({a,i})=>a.type==='fipi'?a.texts.map((x,j)=>({a,i,j,x:x.src?fromBank(x.src,x.title,x.first):x})): [{a,i,j:0}]);
+  const drafts=variants.map(()=>Object.create(null));const choices=variants.map(v=>v.a.type==='kahoot'?v.a.items.map(q=>shuf([q.a,...q.d])):null);
+  let active=Math.max(0,variants.findIndex(v=>v.i===current)),controls=[];
+  function render(){
+   const v=variants[active],a=v.a,d=drafts[active];controls=[];sheet.replaceChildren();status.textContent='';
+   [...tabs.children].forEach((b,k)=>{b.classList.toggle('on',k===active);b.setAttribute('aria-pressed',String(k===active));});
+   const title=node('h3','',v.x?.title||a.title);sheet.append(title);
+   function field(key,number,answer,options){
+    const e=node(options?'select':'input','language-input');e.setAttribute('aria-label','Ответ '+number);
+    if(options)e.append(new Option('…',''),...options.map(s=>new Option(s,s)));
+    else{e.type='text';e.autocomplete='off';e.spellcheck=false;}
+    e.value=d[key]||'';e.addEventListener('input',()=>{d[key]=e.value;e.classList.remove('ok','bad');status.textContent='';});
+    e.addEventListener('change',()=>{d[key]=e.value;e.classList.remove('ok','bad');status.textContent='';});
+    controls.push({e,answer});return e;
+   }
+   function gap(number,key,answer,base,options){
+    const g=node('span','language-gap');g.append(node('b','language-number',number),field(key,number,answer,options));
+    if(base)g.append(node('b','language-base','('+base+')'));return g;
+   }
+   if(a.type==='fipi'){
+    let n=v.x.first||a.first|| (a.ege==='25–29'?25:19),p;
+    v.x.items.forEach((r,j)=>{
+     if(j%3===0){p=node('p','language-paragraph');sheet.append(p);}else p.append(' ');
+     const [before,...rest]=r[0].split('___');p.append(before);
+     if(rest.length&&r[1])p.append(gap(n++,j,r[2],r[1]));
+     else if(rest.length)p.append('___');
+     p.append(rest.join('___'));
+    });
+   }else if(a.type==='kahoot'){
+    a.items.forEach((q,j)=>{
+     const p=node('p','language-question'),[before,...rest]=q.q.split('___'),num=j+1;
+     p.append(node('b','language-number',num),' '+before);
+     const input=field(j,num,q.a,q.root?null:choices[active][j]);p.append(input);
+     if(q.root)p.append(node('b','language-base','('+q.root+')'));
+     if(rest.length)p.append(rest.join('___'));sheet.append(p);
+    });
+   }else if(a.type==='sort'){
+    a.items.forEach((q,j)=>{const p=node('p','language-question');p.append(node('b','language-number',j+1),' ',field(j,j+1,a.cols[q[1]],a.cols),' '+q[0]);sheet.append(p);});
+   }
+   sheet.scrollTop=0;
+  }
+  variants.forEach((v,k)=>{const b=node('button','',v.x?.title||v.a.title);b.type='button';b.onclick=()=>{active=k;render();};tabs.append(b);});
+  if(variants.length===1)tabs.hidden=true;
+  check.onclick=()=>{let correct=0,filled=0;controls.forEach(({e,answer})=>{const val=norm(e.value),ok=!!val&&val===norm(answer);if(val)filled++;if(ok)correct++;e.classList.toggle('ok',ok);e.classList.toggle('bad',!!val&&!ok);});status.textContent='Верно: '+correct+' / '+controls.length+(filled<controls.length?' · заполнено '+filled:'');};
+  render();return pane;
+ }
+ wrap.append(makeSide(group.left,group.left.every(v=>v.a.kind==='vocab')?'Словообразование':'Грамматика'),makeSide(group.right,'Лексика и словообразование'));
+ host.replaceChildren(wrap);setCnt('');
+}
+
 function fromBank(sec,title,first){
  const B=window.FIPI_EXAM&&window.FIPI_EXAM[sec];const x=B&&B.find(y=>y.title===title);
  if(!x)return {title:title+' (не найден)',items:[]};
