@@ -254,3 +254,16 @@ body.bigOn .shade{display:block}
   .ring{width:140px;height:140px}.ring>div{width:110px;height:110px}.ivCard{height:170px}
   .tile{min-height:100px}
 }
+
+/* EGE / OGE MASTER TEMPLATE 20261201 */
+:root{--ink:#203c36;--muted:#637770;--line:#dbe4df;--bg:#eaf3ee;--blue:#206e63;--warm:#206e63;--listen:#206e63;--vocab:#206e63;--gram:#206e63;--read:#206e63;--write:#206e63;--speak:#206e63;--warmS:#eaf3ee;--listenS:#eaf3ee;--vocabS:#eaf3ee;--gramS:#eaf3ee;--readS:#eaf3ee;--writeS:#eaf3ee;--speakS:#eaf3ee}
+body{background:linear-gradient(135deg,#f8fcfa,#eaf3ee 58%,#fbf4e6) fixed;font-size:17px}
+.pTop{max-width:1240px;width:calc(100% - 16px);margin:4px auto 0;height:38px;min-height:38px;padding:3px 8px;gap:6px;border:1px solid var(--line);border-radius:12px}
+.pTag{background:#206e63;border-radius:8px;font-size:11px}.pTitle{font-size:15px}.pBtn{font-size:13px;padding:5px 9px;border-radius:18px}.mini{gap:4px}.mini button{width:25px;height:25px;border:1px solid var(--line);border-radius:50%;background:#fff}.mini button.on{background:#206e63;color:#fff;border-color:#206e63}
+main.pMain{max-width:1240px;padding:5px 0 6px;width:calc(100% - 16px)}
+.lHead{margin:3px 0 8px}.lHead h1{font-size:18px}.tile{border-top:1px solid var(--line);min-height:90px;padding:10px 12px}
+.act{padding:8px 12px;border-radius:17px;border:1px solid var(--line);min-width:0}.aHead{gap:6px;margin-bottom:5px}.aHead h2{font-size:17px}.aHead .mech,.aHead .ege{padding:4px 6px;font-size:11px}.aHead .cnt{font-size:13px}.iconBtn{height:28px;width:28px}.pred{border-left:0;padding:5px 8px;margin-bottom:6px;font-size:15px}
+.act:has(.ege-written){background:transparent;border:0;padding:0}.act:has(.ege-written) .aHead{padding:0 3px}.act:has(.ege-written) .pred{background:transparent;padding:0 3px}
+.qnav{margin-top:6px}.qnav button{height:32px;border-radius:18px}.qnav button.main{background:#b47a2d;border-color:#b47a2d}
+.gm,.hd{grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:9px}.gmText,.hdText{background:#fff;border:1px solid var(--line);border-radius:17px;padding:10px 12px;max-height:calc(100dvh - 160px);overflow:auto}.hdText{min-height:0}
+@media(max-width:760px){.pTop{height:auto;flex-wrap:wrap}.pTitle{flex:1}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.gm,.hd{grid-template-columns:1fr}.gmText,.hdText{max-height:none}.act{padding:6px}.pMain{max-width:100%}}
