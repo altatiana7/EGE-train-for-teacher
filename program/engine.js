@@ -49,7 +49,7 @@ function open(i){
  $('#restart').onclick=()=>open(i);$('#big').onclick=toggleBig;
  if(a.keys)$('#keysBtn').onclick=()=>$('#keys').classList.toggle('on');
  const group=pairedLanguageActivities(L.acts);
- if(group&&group.indices.includes(i)){renderLanguagePair(group,i,$('#body'));}else{const f=TYPES[a.type];if(f)f(a,$('#body'));else $('#body').textContent='Тип задания не найден: '+a.type;}
+ if(group&&group.indices.includes(i)){renderLanguagePair(group,i,$('#body'));}else{const f=a.render||TYPES[a.type];if(f)f(a,$('#body'));else $('#body').textContent='Тип задания не найден: '+a.type;}
  scrollTo(0,0);
 }
 function toggleBig(){const act=$('#act');const on=act.classList.toggle('big');document.body.classList.toggle('bigOn',on)}
