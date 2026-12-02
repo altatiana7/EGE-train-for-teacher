@@ -43,7 +43,18 @@
    return;
   }
   lesson.backHref='index.html?lesson='+encodeURIComponent(id)+'#'+block.id;
-  renderLesson(lesson);
+  if(id!=='edu-2'){
+   renderLesson(lesson);
+   return;
+  }
+  const topicCore=document.createElement('script');
+  topicCore.src='lessons/edu-topic-core.js?v=20261202a';
+  topicCore.onload=()=>renderLesson(lesson);
+  topicCore.onerror=()=>{
+   lesson.footer='Не удалось загрузить TOPIC CORE. Обновите страницу. '+(lesson.footer||'');
+   renderLesson(lesson);
+  };
+  document.body.appendChild(topicCore);
  };
  script.onerror=()=>showError('Не удалось загрузить материалы урока.');
  document.body.appendChild(script);
