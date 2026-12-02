@@ -42,7 +42,7 @@
    showError('Не удалось открыть урок.');
    return;
   }
-  lesson.backHref=backHref;
+  lesson.backHref='index.html?lesson='+encodeURIComponent(id)+'#'+block.id;
   renderLesson(lesson);
  };
  script.onerror=()=>showError('Не удалось загрузить материалы урока.');
