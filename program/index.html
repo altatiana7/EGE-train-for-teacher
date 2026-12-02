@@ -51,6 +51,22 @@
  .ruleBox table{border-collapse:collapse;font-size:14.5px}
  .ruleBox td{padding:3px 10px 3px 0;border-bottom:1px solid #e3e8f0}
  @media (max-height:640px){.tl{max-height:calc(100vh - 70px)}.info{margin:8px 0}.lc{min-height:96px}}
+
+ .tc{margin:12px 0;border:1px solid #d5e5e1;border-radius:12px;background:#f3f8f6;color:#203833}
+ .tc>summary{padding:10px 14px;font-weight:750;cursor:pointer;color:#075e58}
+ .tcBody{padding:0 14px 12px}
+ .tcBody p{margin:5px 0 9px;font-size:15px;line-height:1.45}
+ .tcBody input{position:absolute;width:1px;height:1px;opacity:0}
+ .tcPick,.tcPages a{display:inline-block;max-width:100%;background:white;border:1px solid #c8dcd7;border-radius:7px;padding:5px 8px;color:#075e58;text-decoration:none;cursor:pointer}
+ .tcPick{background:#075e58;color:white}
+ .tcBody input:focus-visible+.tcPick,.tcPages a:focus-visible{outline:3px solid #ac791e;outline-offset:2px}
+ .tcPages{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0 0}
+ .tcPages a[aria-disabled=true]{cursor:default;color:#314c47;background:#fff}
+ .tcUnit,.tcLesson{border-top:1px solid #d5e5e1;padding:8px 0}
+ .tcUnit>summary,.tcLesson>summary{cursor:pointer;font-weight:720;font-size:16px}
+ .tcLesson[open]>summary{color:#075e58}
+ .tcBody h3{font-size:17px;margin:14px 0 6px}
+ .tcBookName{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -88,6 +104,73 @@ function next(){
  $('#next').innerHTML=`<div><small>${isT?'Сегодня':(isTomorrow?'Завтра':'Ближайший урок')} · ${esc(ru(l.date))}</small><b>${esc(l.block.title)} · ${esc(l.label)}</b></div><span class="sp"></span>${l.id?`<a href="${l.page|| (l.id==='diag-1'?'diagnostic-2026-11-23.html?v=20261122a':l.id==='diag-2'?'diagnostic-2026-11-25.html':'lesson.html?id='+l.id+'&v=20261122a')}">Открыть урок</a>`:`<button id="nb">План</button>`}`;
  const nb=document.getElementById('nb');if(nb)nb.onclick=()=>{sel=l.block;tl();block()};
 }
+
+const topicCore={"chapters":[["Family",[3,7,10,14,20,22,null,25,27]],["Appearance and character",[27,29,32,36,37,39,41,43,45]],["Youth and social life",[45,49,58,62,70,71,72,74,77]],["Health",[77,79,82,85,88,89,91,92,94]],["Education",[94,97,101,104,107,108,110,112,114]],["Career and work",[114,116,120,123,128,129,131,134,135]],["Shopping",[135,138,142,144,147,149,151,153,155]],["Foreign languages",[156,159,164,168,176,178,180,182,184]],["Sport and physical activity",[184,186,188,190,194,196,200,202,203]],["Business communication",[203,205,207,209,214,216,219,220,221]],["Travel and tourism",[221,223,225,226,229,230,233,235,236]],["Nature and environment",[236,238,240,241,243,244,246,247,248]],["Mass media",[248,250,251,253,255,256,258,259,260]],["Science and technology",[260,261,263,264,266,267,269,270,271]],["Problems of modern civilisation",[271,273,274,275,277,278,279,280,281]],["Countries, culture and history",[281,283,284,286,288,289,290,291,292]],["Outstanding people",[292,293,294,296,297,298,299,301,302]]],"blocks":{"edu":["E H",[["E21","Лексика школы перед чтением 11. Текст книги — на понимание и пересказ."],["E45","Фразовые глаголы и сочетаемость перед do / make. Устное 2 — вопросы о языковых курсах. Аргументы о школьной форме со стр. PDF 108–109 можно перенести в обсуждение плюсов и минусов для устного 4."],["E3H3","Гнёзда слов Education и Foreign Languages — разобрать части речи и орфографию. Практика 19–29 — по исходному плану ФИПИ."],["E4H46","Лексические ловушки и связный текст 30–36 по языкам. Для эссе взять тренировку «проблема и решение»."],["E5H5","Вопросы о курсе и проект об изучении языков — перед устным комплектом EXPERT."],["E6H67","Аргументы о школьной форме перенести в подготовку к письму/эссе. Само письмо 37 — в существующем тренажёре. Topic Break — для повторения."]]],"work":["F J",[["F124J6","Работа и выбор профессии: текст, коллокации, лексика 30–36. Письмо 37 — деловое общение по ситуации из книги."],["F634J6","Карьерные проблемы и решения для эссе. Словообразовательные гнёзда и лексические пары — к уроку."],["F3J3","Повторить словообразовательные семьи перед 19–29 ФИПИ."],["J14F45","Выделить опорные связи в тексте о деловом общении. Задание для устного — сравнить варианты работы."],["F5J5","Речевые опоры по работе и деловому общению перед EXPERT."],["F67J67","Выбрать эссе о карьере или деловом общении. Миссия из книги — на повторение лексики."]]],"food":["D",[["D12345","Лексика питания и здоровья, словообразовательные семьи и лексический разбор. Для устного 4 — занятия на улице и в зале."],["D46","Здоровые привычки и аргументы для эссе. Отработать фразовые глаголы и предлоги из лексического раздела."],["D3","Словообразовательные гнёзда перед грамматикой ФИПИ. Письмо о питании — из исходной домашней работы."],["D124","Текст, тематическая лексика и 30–36. Устное 2 — по действующему материалу урока."],["D57","Речевые опоры о физической активности. Topic Break — после комплекта EXPERT."]]],"hobby":["I",[["I12","Разогрев по спорту и активному досугу. Из текста выделить главную мысль каждого абзаца перед чтением 10."],["I146","Текст о спорте — для поиска доказательств перед 12–18. Из письма 37 составить три прямых вопроса."],["I3","Разбор гнёзд слов перед 19–29 ФИПИ."],["I36","Подготовить вступление к спортивному проекту и проверить словообразовательные семьи."],["I5","Объявление, интервью и сравнение видов спорта перед EXPERT."],["I67","Полное эссе на тему спорта. Topic Break — после мини-теста."]]],"money":["G",[["G126","Лексика покупок и аргументы для описания данных. Текст книги — для поиска смысловых связей перед чтением 11."],["G456","Коллокации, фразовые глаголы и устное 4 о способах покупок. Использовать диаграмму 38.2."],["G3","Словообразовательные гнёзда перед заданиями ФИПИ на условные предложения."],["G1356","Найти доказательства в тексте о покупках и сформулировать сравнения по диаграмме."],["G24","Торговая лексика и 30–36. Письмо 37 и устное 2 — по исходным материалам Fashion."],["G567","Сравнить способы покупок, написать 38.2. Topic Break — на закрепление."]]],"people":["A B C",[["B1236C6","Внешность и характер. Личное письмо 37 о персонаже или дружбе."],["A1456C145","Текст о взаимоотношениях, коллокации, устное о друзьях. Отработать проблему и решение для 38."],["A3B3C3","Разобрать тематические семьи слов перед заданиями 19–29 ФИПИ."],["C1245","Лексика молодёжи, волонтёрства и социальных связей. Выделить главные мысли перед чтением 10."],["A5B5C5","Устные опоры: семья, люди как пример для подражания, дружба. Затем комплект EXPERT."],["A6B7C7","Эссе о семейном общении и повторение лексики через задания Topic Break."]]],"media":["M",[["M1346","Лексические ловушки и словообразование. Таблица 38.1 о способах получения новостей."],["M1245","Объяснить ответ цитатой из текста. Материал о новостях — для устного разогрева; письмо 37 взять из урока."],["M3","Семьи слов о медиа перед 19–29 ФИПИ."],["M456","30–36, проект о новостях и абзац о проблеме и решении для 38.1."],["M57","Лексика для устного комплекта EXPERT. Topic Break — короткое повторение."]]],"science":["N",[["N1236","Цифровые навыки, технологии и словообразовательные семьи. Диаграмма 38.2."],["N1345","Лексика и 30–36. Текст — для поиска доказательств и связей; устные опоры перед фото-проектом из урока."],["N3","Тематические гнёзда слов перед заданиями ФИПИ на пассив и модальные."],["N156","Разобрать логику текста перед чтением 11. Диаграмма — для устного пересказа сравнения и эссе."],["N5","Устные опоры и текст для домашнего чтения вслух перед EXPERT."],["N67","Полное 38.2 и повторение тематических слов в Topic Break."]]],"russia":["P Q",[["P14Q146","Текст о культуре или выдающихся людях, 30–36. Письмо 37 — из главы о выдающихся людях."],["P256","Лексика о культурном наследии и таблица 38.1. Устное 2 — по действующему уроку."],["P3Q3","Гнёзда слов перед тренировкой 19–29 ФИПИ."],["P14Q135","Работа со связями текста и лексикой. Подготовить аргументы к устному фото-проекту по материалам курса."],["P5Q5","Интервью по истории, культуре и выдающимся людям перед Russian Core."],["Q267P7","Письмо 37, лексика и Topic Break о культуре или выдающихся людях."]]],"env":["L O",[["L125O6","Тематическое чтение для поиска связей. Экологический фото-проект и письмо 37 о современных проблемах."],["L6O125","Проблема и решение по 38.1, затем подтверждение ответа фрагментом текста и устная аргументация."],["L3O3","Лексический повтор и семьи слов перед 19–29 ФИПИ."],["L34O34","Словообразование и сочетаемость по экологии и общественным проблемам; аудио по исходному плану."],["L567O57","Фото-проект и устные опоры перед EXPERT. На дом полное эссе 38.1; Topic Break на закрепление."]]],"travel":["K",[["K12","Транспорт и виды путешествий: лексика и главные мысли абзацев перед заданием 10."],["K234","Лексика аэропорта, фразовые глаголы и гнёзда слов перед заданием ФИПИ."],["K3","Словообразовательные гнёзда для повторения перед 19–29 ФИПИ."],["K156","Письмо 37, устные опоры и работа с главными мыслями текста."],["K46","30–36, письмо 37 и 38.1 — для разбора после письменного Exam Set."],["K57","Устные опоры на повторение после Exam Set; Topic Break — домашнее закрепление."]]]}};
+const coreParts=['Чтение и идеи','Лексика','Семьи слов','Лексическая практика','Говорение','Письмо','Topic Break','Ключи'];
+let corePDF='';
+let coreName='';
+const coreLesson=new URLSearchParams(location.search).get('lesson');
+function coreRange(chapter, part){
+ const [, starts]=chapter;
+ const first=starts[part];
+ if(!first)return '';
+ const next=starts.slice(part+1).find(Boolean);
+ return first===next-1?String(first):first+'–'+(next-1);
+}
+function corePage(range,label){
+ return `<a data-core-page="${range.split('–')[0]}" aria-disabled="true">${esc(label)} · ${range}</a>`;
+}
+function coreHTML(block){
+ const entry=topicCore.blocks[block.id];
+ if(!entry)return '';
+ const [ids, assignments]=entry;
+ const chapter=id=>topicCore.chapters[id.charCodeAt(0)-65];
+ const units=ids.split(' ').map(id=>{
+  const unit=chapter(id);
+  const parts=coreParts.map((label,i)=>{const range=coreRange(unit,i);return range?corePage(range,label):''}).join('');
+  const extra=id==='G'?corePage('155','Лист для эссе'):'';
+  return `<details class="tcUnit"><summary>${esc(unit[0])} · PDF ${unit[1][0]}–${unit[1].at(-1)-1}${id==='G'?' (+ 155)':''}</summary><div class="tcPages">${parts}${extra}</div></details>`;
+ }).join('');
+ const lessons=block.lessons.map((lesson,i)=>{
+  const [refs,note]=assignments[i];
+  const pages=refs.match(/[A-Q][1-8]+/g).flatMap(ref=>{
+   const unit=chapter(ref[0]);
+   return [...ref.slice(1)].map(n=>{const index=Number(n)-1;return corePage(coreRange(unit,index),unit[0]+' · '+coreParts[index])});
+  }).join('');
+  const focus=coreLesson&&coreLesson===lesson.id;
+  return `<details class="tcLesson"${focus?' open data-focus':''}><summary>${esc(ru(lesson.date))} · ${esc(lesson.label)}</summary><p>${esc(note)}</p><div class="tcPages">${pages}</div></details>`;
+ }).join('');
+ return `<details class="tc" id="topic-core"${block===curBlock||block.lessons.some(l=>l.id&&l.id===coreLesson)?' open':''}><summary>TOPIC CORE · материалы блока</summary>
+ <div class="tcBody"><p>Номера указаны по счётчику страниц PDF. Выбери свою копию книги, чтобы открывать нужные страницы из программы.</p>
+ <input id="tcFile" type="file" accept="application/pdf,.pdf"><label class="tcPick" for="tcFile">Выбрать PDF книги</label> <span class="tcBookName" id="tcName"></span>
+ <h3>По урокам</h3>${lessons}
+ <h3>Все материалы глав блока</h3>${units}
+ <p>Гнёзда слов из книги используй для разбора. Экзаменационные 19–29 и аудирование выполняй по источникам основного плана. Тексты «Чтение и идеи» подходят для разбора и пересказа. Формат 10, 11 и 12–18 отрабатывается в заданиях курса.</p></div></details>`;
+}
+function bindCore(){
+ const input=$('#tcFile');
+ if(!input)return;
+ function sync(){
+  $('#tcName').textContent=coreName;
+  document.querySelectorAll('[data-core-page]').forEach(link=>{
+   if(!corePDF)return;
+   link.href=corePDF+'#page='+link.dataset.corePage;
+   link.target='_blank';
+   link.rel='noopener';
+   link.removeAttribute('aria-disabled');
+  });
+ }
+ input.onchange=()=>{
+  const file=input.files[0];
+  if(!file)return;
+  if(corePDF)URL.revokeObjectURL(corePDF);
+  corePDF=URL.createObjectURL(file);
+  coreName=file.name;
+  sync();
+ };
+ sync();
+}
+
 function block(){
  const b=sel;
  const info=b.kind==='check'?[['Материал',b.src]]:[['Папка Крыловой',b.folder],['Грамматика · суббота',b.grammar],['Навык блока',b.skill],['EXPERT · тема',b.expert],['Громова 2026',b.gromova],['ЕГЭ PPT',b.ppt]];
@@ -95,14 +178,18 @@ function block(){
  <div class="info">${info.map(x=>`<div><i>${esc(x[0])}</i>${esc(x[1])}</div>`).join('')}</div>
  <div class="ls">${b.lessons.map(l=>{const st=l.date===today?' today':(l.date<today?' past':'');return `<div class="lc${l.id?' ready':''}${st}" ${l.id?`data-id="${l.id}"`:''}><span class="st">${l.date===today?'сегодня':(l.id?'урок готов':'план')}</span><span class="d">${esc(ru(l.date))}</span><b>${esc(l.label)}</b><p>${esc(l.plan)}</p></div>`}).join('')}</div>
  <div class="tools">${b.cheatsheet?`<a class="pBtn" href="${esc(b.cheatsheet)}">Cheatsheet блока</a>`:''}</div>
+ ${coreHTML(b)}
  <div class="ruleBox" id="rb"><b>Правила программы</b><ul>${P.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><b>Где баллы</b><table>${P.points.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td></tr>`).join('')}</table></div>`;
+ bindCore();
  document.querySelectorAll('.lc.ready').forEach(c=>c.onclick=()=>{
   const lesson=b.lessons.find(l=>l.id===c.dataset.id);
   location.href=lesson.page||(lesson.id==='diag-1'?'diagnostic-2026-11-23.html':lesson.id==='diag-2'?'diagnostic-2026-11-25.html':'lesson.html?id='+lesson.id+'&v=20261118a');
  });
 }
 $('#rules').onclick=()=>{const r=document.getElementById('rb');if(r)r.classList.toggle('on')};
-tl();next();block();scrollTo(0,0);
+tl();next();block();
+const focus=document.querySelector('[data-focus]');
+if(focus)focus.scrollIntoView({block:'nearest'});else scrollTo(0,0);
 })();
 </script>
 </body>
