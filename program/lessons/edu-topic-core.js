@@ -155,7 +155,7 @@ function coreList(items,render,type='ol'){
  return list;
 }
 
-TYPES.topicCorePractice=function(activity,host){
+function renderPractice(activity,host){
  const panels=topicCoreExercises.map(({title,instruction,rows})=>{
   const panel=coreEl('div');
   const controls=rows.map(([, ,options],index)=>
@@ -170,18 +170,18 @@ TYPES.topicCorePractice=function(activity,host){
   return [title,panel];
  });
  coreTabs(host,panels);
-};
+}
 
-TYPES.topicCoreExam=function(activity,host){
+function renderExam(activity,host){
  const controls=examChoices.map((options,index)=>coreSelect(30+index,options));
  const passage=examPassage.split(/\[(3[0-6])\]/).map((part,index)=>index%2?controls[Number(part)-30]:part);
  host.replaceChildren(EgeWritten.render('30–36',{
   instruction:'Choose ONE answer for each gap.',
   paragraphs:[passage]
  }),coreCheck(controls,examAnswers));
-};
+}
 
-TYPES.topicCoreArguments=function(activity,host){
+function renderArguments(activity,host){
  const ideas=coreEl('div');
  ideas.append(coreEl('p','Should school uniforms be compulsory? Choose one argument for and one against. Explain each in your own words.'));
  [
@@ -206,7 +206,7 @@ TYPES.topicCoreArguments=function(activity,host){
   coreEl('p','Name a specific benefit, explain how it works and give an example. Then use the same structure to justify an advantage or disadvantage in the photo project.'));
  coreTabs(host,[['Pros & cons',ideas],['Build your argument',build],
   ['Argument challenge',challenge],['Make it stronger',improve]]);
-};
+}
 
 const lessonTwo = window.LESSONS['edu-2'];
 const topicCoreSource = 'TOPIC CORE · PDF';
@@ -225,14 +225,14 @@ const doMake = lessonTwo.acts.findIndex(activity=>activity.type==='sort');
 lessonTwo.acts.splice(doMake,0,
  {kind:'vocab',type:'cards',mech:'Flashcards',title:'Confusing words · Education',
   note:topicCoreSource+' 104 · 19 слов и сочетаний',shuffle:false,items:topicCoreWords},
- {kind:'vocab',type:'topicCorePractice',mech:'Practice',title:'Choose the word · Prepositions',
+ {kind:'vocab',type:'topicCorePractice',render:renderPractice,mech:'Practice',title:'Choose the word · Prepositions',
   note:topicCoreSource+' 105–106 · 6 + 8 пунктов'}
 );
 const beforePhotoProject = lessonTwo.acts.findIndex(activity=>activity.type==='speak4');
 lessonTwo.acts.splice(beforePhotoProject,0,
- {kind:'vocab',type:'topicCoreExam',mech:'Exam practice',ege:'30–36',title:'Exam Preparation in Russia',
+ {kind:'vocab',type:'topicCoreExam',render:renderExam,mech:'Exam practice',ege:'30–36',title:'Exam Preparation in Russia',
   note:topicCoreSource+' 106 · 7 пропусков',keys:'30 — 3 (taking) · 31 — 1 (keep) · 32 — 4 (fall) · 33 — 2 (set) · 34 — 1 (consolidate) · 35 — 2 (put) · 36 — 3 (gain).'},
- {kind:'speak',type:'topicCoreArguments',mech:'Argumentation',title:'School uniforms · Pros & Cons',
+ {kind:'speak',type:'topicCoreArguments',render:renderArguments,mech:'Argumentation',title:'School uniforms · Pros & Cons',
   note:topicCoreSource+' 108–109 · от аргумента к примеру'}
 );
 
