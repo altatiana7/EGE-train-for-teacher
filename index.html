@@ -4152,7 +4152,7 @@ body.efHomeOn .efHome{display:block}
  const top=document.querySelector('.top'),brand=top.querySelector('.brand');
  brand.innerHTML=logo+'<span>Arina <b>EGE</b></span><span class="efTag">Teacher</span>';
  const mob=document.getElementById('mobileBtn');if(mob)mob.innerHTML='<span></span><span></span><span></span>';
- top.insertAdjacentHTML('beforeend','<nav class="efLinks"><button data-l="home" onclick="efHome()">Dashboard</button><button data-l="errors" onclick="efRun(\'errors\')">Error Log</button><button data-l="program" onclick="location.href=\'program/index.html?v=20261118a\'">Program</button><button data-l="redo" onclick="location.href=\'redo-20261129.html\'">REDO</button></nav><div class="efIcons"><button class="efAva" title="Tatyana" onclick="efHome()">'+svg.user+'</button><button class="efBell" id="efBell" title="Arina Homework" onclick="openArinaHomeworkResults()">'+svg.bell+'<i></i></button><button class="efGear" title="Диагностика" onclick="efRun(\'diagnostic\')">'+svg.gear+'</button></div>');
+ top.insertAdjacentHTML('beforeend','<nav class="efLinks"><button data-l="home" onclick="efHome()">Dashboard</button><button data-l="errors" onclick="efRun(\'errors\')">Error Log</button><button data-l="program" onclick="location.href=\'program/index.html?v=20261118a\'">Program</button><button data-l="redo" onclick="location.href=\'redo-20261129.html\'">REDO</button><button data-l="skills-lab" onclick="location.href=\'skills-lab.html\'">Skills Lab</button></nav><div class="efIcons"><button class="efAva" title="Tatyana" onclick="efHome()">'+svg.user+'</button><button class="efBell" id="efBell" title="Arina Homework" onclick="openArinaHomeworkResults()">'+svg.bell+'<i></i></button><button class="efGear" title="Диагностика" onclick="efRun(\'diagnostic\')">'+svg.gear+'</button></div>');
  if(mob)top.appendChild(mob);
  /* меню: 5 пунктов, старые кнопки — внутри */
  const side=document.getElementById('side');
@@ -4209,6 +4209,7 @@ body.efHomeOn .efHome{display:block}
   return '<div class="efHello"><div><h1>'+hello()+', Tatyana</h1><p>'+today()+' · неделя '+(i+1)+' · '+lab+(window.efProgLine&&efProgLine()?' · '+efProgLine():'')+'</p>'+(w.g?'<p class="efGoalTop">Цель недели: '+w.g+'</p>':'')+'</div>'+
    '<button type="button" class="efPlanTop'+(window.efPlanOpen?' open':'')+'" onclick="efPlanOpen=!window.efPlanOpen;document.getElementById(\'efPlanPop\').classList.toggle(\'open\',efPlanOpen);this.classList.toggle(\'open\',efPlanOpen)">План · 32 недели<i></i></button></div>'+
   '<div class="efPlanPop'+(window.efPlanOpen?' open':'')+'" id="efPlanPop"><div class="efBH"><span class="efLeg"><i class="d"></i>пройдена <i class="a"></i>в работе <i class="p"></i>впереди</span></div><div class="efWeeks">'+tiles+'</div></div>'+
+  '<div class="efLabRow"><a class="efLabLink" href="skills-lab.html"><b>Skills Lab</b><span>Понедельник, 7 декабря · Reading &amp; Vocabulary</span></a></div>'+
   '<div class="efCards3">'+
    (window.efOnLessonHTML?efOnLessonHTML():'<div class="efCard"><h3><i style="--c:var(--ef-blue)"></i>Lesson</h3><p>'+(tDate?'<b>Сегодня '+tDate+'</b> · ':'')+tTxt+'</p><div class="efChips">'+lb+'</div></div>')+
    '<div class="efCol3">'+((window.efHwCardHTML&&efHwCardHTML())||'<div class="efCard efHwCard"><h3><i style="--c:var(--ef-red)"></i>Homework · неделя '+(i+1)+'<button type="button" class="efGoTop" onclick="openArinaHomeworkResults()">Результаты →</button></h3><p>Сдано <b>'+c.done+'</b> · ждём <b>'+c.hw+'</b>'+(wait>c.hw?' · всего не сдано: <b>'+wait+'</b>':'')+'</p><ul class="efHw">'+hwRows+'</ul></div>')+
@@ -4225,6 +4226,7 @@ body.efHomeOn .efHome{display:block}
 </script>
 
 <style id="efHome2">
+.efLabRow{margin:0 0 10px}.efLabLink{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:7px 12px;border:1px solid #9dbbb5;border-radius:9px;background:#edf8f4;color:#124d49;text-decoration:none;font-size:13px}.efLabLink:hover,.efLabLink:focus-visible{background:#dcefe9}.efLabLink b{font-size:14px}
 .efHello h1{font-size:30px}.efHello p{margin:4px 0 16px;font-size:17px}
 .efCards3{display:grid;grid-template-columns:1.05fr 1.1fr 1fr;gap:16px;margin-bottom:18px}
 .efCards3 .efCard{min-height:0;padding:16px 18px;gap:10px}
