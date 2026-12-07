@@ -98,7 +98,7 @@ function next(){
  const dd=new Date(now); dd.setDate(dd.getDate()+1);
  const tomorrow=iso(dd);
  const isTomorrow=l.date===tomorrow;
- $('#next').innerHTML=`<div><small>${isT?'Сегодня':(isTomorrow?'Завтра':'Ближайший урок')} · ${esc(ru(l.date))}</small><b>${esc(l.block.title)} · ${esc(l.label)}</b></div><span class="sp"></span>${l.id?`<a href="${l.page|| (l.id==='diag-1'?'diagnostic-2026-11-23.html?v=20261122a':l.id==='diag-2'?'diagnostic-2026-11-25.html':'lesson.html?id='+l.id+'&v=20261122a')}">Открыть урок</a>`:`<button id="nb">План</button>`}`;
+ $('#next').innerHTML=`<div><small>${isT?'Сегодня':(isTomorrow?'Завтра':'Ближайший урок')} · ${esc(ru(l.date))}</small><b>${esc(l.block.title)} · ${esc(l.label)}</b></div><span class="sp"></span>${l.id?`<a href="${l.page|| (l.id==='diag-1'?'diagnostic-2026-11-23.html?v=20261122a':l.id==='diag-2'?'diagnostic-2026-11-25.html':'lesson.html?id='+l.id+'&v='+(l.id==='edu-5'?'20261209training':'20261122a'))}">Открыть урок</a>`:`<button id="nb">План</button>`}`;
  const nb=document.getElementById('nb');if(nb)nb.onclick=()=>{sel=l.block;tl();block()};
 }
 
@@ -145,13 +145,15 @@ function block(){
  $('#bk').innerHTML=`<div class="bkH"><h1>${b.n?b.n+'. ':''}${esc(b.full||b.title)}</h1><span>${esc(b.dates)}${b.letters?' · темы ФИПИ '+esc(b.letters):''}${b.write?' · письмо '+esc(b.write):''}</span><span class="sp"></span></div>
  <div class="info">${info.map(x=>`<div><i>${esc(x[0])}</i>${esc(x[1])}</div>`).join('')}</div>
  <div class="ls">${b.lessons.map(l=>{const st=l.date===today?' today':(l.date<today?' past':'');return `<div class="lc${l.id?' ready':''}${st}" ${l.id?`data-id="${l.id}"`:''}><span class="st">${l.date===today?'сегодня':(l.id?'урок готов':'план')}</span><span class="d">${esc(ru(l.date))}</span><b>${esc(l.label)}</b><p>${esc(l.plan)}</p></div>`}).join('')}</div>
- <div class="tools">${b.cheatsheet?`<a class="pBtn" href="${esc(b.cheatsheet)}">Cheatsheet блока</a>`:''}</div>
+ <div class="tools"${b.id==='edu'?' aria-label="Материалы Education"':''}>${b.id==='edu'?'<a class="pBtn" href="lesson.html?id=edu-5&amp;v=20261209training">9 декабря · Speaking 1–4</a><a class="pBtn" href="education-error-training.html">Тренировка по ошибкам СтатГрада</a><button type="button" class="pBtn" id="eduCoreJump">TOPIC CORE · Education</button>':''}${b.cheatsheet?`<a class="pBtn" href="${esc(b.cheatsheet)}">Cheatsheet блока</a>`:''}</div>
  ${coreHTML(b)}
  <div class="ruleBox" id="rb"><b>Правила программы</b><ul>${P.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><b>Где баллы</b><table>${P.points.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td></tr>`).join('')}</table></div>`;
  bindCore();
+ const coreJump=document.getElementById('eduCoreJump');
+ if(coreJump)coreJump.onclick=()=>{const core=document.getElementById('topic-core');if(core){core.open=true;core.scrollIntoView({block:'start'});}};
  document.querySelectorAll('.lc.ready').forEach(c=>c.onclick=()=>{
   const lesson=b.lessons.find(l=>l.id===c.dataset.id);
-  location.href=lesson.page||(lesson.id==='diag-1'?'diagnostic-2026-11-23.html':lesson.id==='diag-2'?'diagnostic-2026-11-25.html':'lesson.html?id='+lesson.id+'&v=20261118a');
+  location.href=lesson.page||(lesson.id==='diag-1'?'diagnostic-2026-11-23.html':lesson.id==='diag-2'?'diagnostic-2026-11-25.html':'lesson.html?id='+lesson.id+'&v='+(lesson.id==='edu-5'?'20261209training':'20261118a'));
  });
 }
 $('#rules').onclick=()=>{const r=document.getElementById('rb');if(r)r.classList.toggle('on')};

@@ -35,7 +35,7 @@
   return;
  }
  const script=document.createElement('script');
- script.src='lessons/'+block.file+'.js?v=20261118a';
+ script.src='lessons/'+block.file+'.js?v='+(id==='edu-5'?'20261209training':'20261118a');
  script.onload=function(){
   const lesson=Object.hasOwn(window.LESSONS||{},id)?window.LESSONS[id]:null;
   if(!lesson||typeof renderLesson!=='function'){

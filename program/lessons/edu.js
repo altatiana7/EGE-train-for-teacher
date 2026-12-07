@@ -370,3 +370,6 @@ LESSONS['edu-6']={date:'2026-12-12',title:'Education · Email 37',sub:'субб�
  {kind:'read',type:'link',mech:'Cheatsheet',title:'Cheatsheet · Education',note:'справочник блока + Practice',text:'Cheatsheet блока: майндмапы сочетаний, гнёзда слов, gerund / infinitive, фразы для эссе 38 и устного 4 — с играми Practice.',links:[['Открыть cheatsheet','cheatsheet-education.html']]}
  ]};
 })();
+
+/* Дополнительная практика к уроку 9.12. Исходные задания остаются на месте. */
+LESSONS['edu-5'].acts.push({kind:'warm',type:'link',mech:'Practice',ege:'3–9 · 19–29',title:'Тренировка по ошибкам СтатГрада',note:'новый материал · Listening + Word forms · 25 минут',text:'После устной части: новый диалог и 7 вопросов на точность понимания. Затем 10 заданий на формы слов. Исходный вариант от 7 декабря не повторяем.',links:[['Открыть тренировку','education-error-training.html']]});
