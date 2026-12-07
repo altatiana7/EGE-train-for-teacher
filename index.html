@@ -629,7 +629,7 @@ async function loadArinaHomeworkResults(){
  try{
   const r=await fetch(ARINA_DB_URL+'/rest/v1/rpc/get_arina_homework',{
    method:'POST',
-   headers:{'apikey':ARINA_DB_KEY,'Authorization':'Bearer '+ARINA_DB_KEY,'Content-Type':'application/json'},
+   headers:{'Content-Profile':'public','apikey':ARINA_DB_KEY,'Authorization':'Bearer '+ARINA_DB_KEY,'Content-Type':'application/json'},
    body:JSON.stringify({p_teacher_code:code})
   });
   if(!r.ok){
@@ -1262,7 +1262,7 @@ function arinaStoreDone(all){
 async function arinaRefreshDone(){
  let code='';try{code=localStorage.getItem('arina-teacher-code')||''}catch(e){}
  if(!code)return;
- try{const r=await fetch(ARINA_DB_URL+'/rest/v1/rpc/get_arina_homework',{method:'POST',headers:{'apikey':ARINA_DB_KEY,'Authorization':'Bearer '+ARINA_DB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_teacher_code:code})});if(r.ok)arinaStoreDone(await r.json())}catch(e){}
+ try{const r=await fetch(ARINA_DB_URL+'/rest/v1/rpc/get_arina_homework',{method:'POST',headers:{'Content-Profile':'public','apikey':ARINA_DB_KEY,'Authorization':'Bearer '+ARINA_DB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_teacher_code:code})});if(r.ok)arinaStoreDone(await r.json())}catch(e){}
 }
 setTimeout(arinaRefreshDone,1200);
 (function(){const st=document.createElement('style');st.textContent='.lsTile .lsDone{position:absolute;top:-8px;left:10px;font:700 10px/1 Inter,system-ui,sans-serif;color:#fff;background:#1e6b4a;border:1px solid #1e6b4a;border-radius:999px;padding:2px 7px;white-space:nowrap;z-index:2;box-shadow:0 1px 3px rgba(30,107,74,.25)}';document.head.appendChild(st)})();
@@ -3714,7 +3714,7 @@ async function loadArinaErrorsAuto(askCode){
  if(!code){box.innerHTML='Чтобы ошибки подтягивались сами, один раз введите код доступа к результатам. <button class="teacherBtn" onclick="loadArinaErrorsAuto(true)">Ввести код</button>';return}
  box.textContent='Загрузка…';
  try{
-  const r=await fetch(ARINA_DB_URL+'/rest/v1/rpc/get_arina_homework',{method:'POST',headers:{'apikey':ARINA_DB_KEY,'Authorization':'Bearer '+ARINA_DB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_teacher_code:code})});
+  const r=await fetch(ARINA_DB_URL+'/rest/v1/rpc/get_arina_homework',{method:'POST',headers:{'Content-Profile':'public','apikey':ARINA_DB_KEY,'Authorization':'Bearer '+ARINA_DB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_teacher_code:code})});
   if(!r.ok){if(r.status===400||r.status===401||r.status===403){localStorage.removeItem('arina-teacher-code');box.innerHTML='Неверный код доступа. <button class="teacherBtn" onclick="loadArinaErrorsAuto(true)">Ввести код ещё раз</button>';return}throw new Error('load')}
   arinaErrRows=(await r.json()).filter(isArinaRow);renderArinaErrorsAuto();
  }catch(e){box.innerHTML='Не удалось загрузить работы Арины. Проверьте интернет. <button class="teacherBtn" onclick="loadArinaErrorsAuto()">Повторить</button>'}
