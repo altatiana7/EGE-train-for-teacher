@@ -110,7 +110,7 @@ function wordStatus(id,value){
  const notice=count===0?'':count<(letter?90:180)?' · ниже допустимого минимума':count>(letter?154:275)?` · проверяются первые ${max} слов`:count<min||count>max?' · в пределах допуска':' · нужный объём';
  return `${count} слов · цель ${min}–${max}${notice}`;
 }
-function editor(id){const value=state.drafts[id]||'';return `<div class="editor"><label for="draft">Your email · 37</label><textarea id="draft" lang="en" spellcheck="false">${E(value)}</textarea><output id="word-count" class="note">${wordStatus(id,value)}</output><p class="note">100–140 words. Ответ будет отправлен учителю вместе с работой.</p></div>`;}
+function editor(id){const value=state.drafts[id]||'';return `<div class="editor"><label for="draft">Your email · 37</label><textarea id="draft" lang="en" spellcheck="false">${E(value)}</textarea><output id="word-count" class="note">${wordStatus(id,value)}</output><p class="note">100–140 words. Черновик сохраняется только в этом браузере. Если нужна проверка, скопируйте письмо и отправьте его преподавателю отдельно.</p></div>`;}
 function writing(){
  if(task===37){
   const [intro,head,body,closing]=data.email;
