@@ -43,7 +43,7 @@
  .lc.ready .st{background:#e2ecfb;color:var(--blue)}
  .lc.today{outline:3px solid var(--red);outline-offset:-1px}
  .lc.today .st{background:var(--red);color:#fff}
- .lc.past{opacity:.6}
+ .lc.past{opacity:.6}.lc.selected-lesson{outline:2px solid #17634D;outline-offset:-1px;opacity:1}.tc>summary{min-height:44px}
  .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
  .ruleBox{display:none;margin-top:12px;background:#f5f7fb;border-radius:10px;padding:10px 14px;font-size:15px}
  .ruleBox.on{display:block}
@@ -71,7 +71,7 @@
 <div class="wrap"><nav class="tl" id="tl"></nav><section class="rt"><div class="next" id="next"></div><div class="bk" id="bk"></div></section></div>
 <link rel="stylesheet" href="topic-core/viewer.css?v=1">
 <script src="topic-core/vocab.js?v=1"></script>
-<script src="topic-core/viewer.js?v=1"></script>
+<script src="topic-core/viewer.js?v=20261209workspace"></script>
 <script src="data/program.js?v=20261128"></script>
 <script>
 (function(){
@@ -128,8 +128,8 @@ function coreHTML(block){
   const focus=coreLesson&&coreLesson===lesson.id;
   return `<details class="tcLesson"${focus?' open data-focus':''}><summary>${esc(ru(lesson.date))} · ${esc(lesson.label)}</summary><p>${esc(note)}</p><div class="tcPages">${pages}</div></details>`;
  }).join('');
- return `<details class="tc" id="topic-core"${block===curBlock||block.lessons.some(l=>l.id&&l.id===coreLesson)?' open':''}><summary>TOPIC CORE · материалы блока</summary>
- <div class="tcBody"><p>TOPIC CORE · @kate.ege. Открой раздел урока, чтобы прочитать материал, выполнить упражнения и свериться с ключами. Черновики сохраняются в этом браузере.</p>
+ return `<details class="tc" id="topic-core"><summary>TOPIC CORE · учебные материалы по урокам</summary>
+ <div class="tcBody"><p>TOPIC CORE · @kate.ege. Выбери урок или главу. Каждый раздел открывается на отдельном рабочем экране с навигацией, карточками и заданиями. Ключи доступны отдельно. Черновики сохраняются в этом браузере.</p>
  <h3>По урокам</h3>${lessons}
  <h3>Все материалы глав блока</h3>${units}
  <p>Гнёзда слов из книги используй для разбора. Экзаменационные 19–29 и аудирование выполняй по источникам основного плана. Тексты «Чтение и идеи» подходят для разбора и пересказа. Формат 10, 11 и 12–18 отрабатывается в заданиях курса.</p></div></details>`;
@@ -144,13 +144,13 @@ function block(){
  const info=b.kind==='check'?[['Материал',b.src]]:[['Папка Крыловой',b.folder],['Грамматика · суббота',b.grammar],['Навык блока',b.skill],['EXPERT · тема',b.expert],['Громова 2026',b.gromova],['ЕГЭ PPT',b.ppt]];
  $('#bk').innerHTML=`<div class="bkH"><h1>${b.n?b.n+'. ':''}${esc(b.full||b.title)}</h1><span>${esc(b.dates)}${b.letters?' · темы ФИПИ '+esc(b.letters):''}${b.write?' · письмо '+esc(b.write):''}</span><span class="sp"></span></div>
  <div class="info">${info.map(x=>`<div><i>${esc(x[0])}</i>${esc(x[1])}</div>`).join('')}</div>
- <div class="ls">${b.lessons.map(l=>{const st=l.date===today?' today':(l.date<today?' past':'');return `<div class="lc${l.id?' ready':''}${st}" ${l.id?`data-id="${l.id}"`:''}><span class="st">${l.date===today?'сегодня':(l.id?'урок готов':'план')}</span><span class="d">${esc(ru(l.date))}</span><b>${esc(l.label)}</b><p>${esc(l.plan)}</p></div>`}).join('')}</div>
+ <div class="ls">${b.lessons.map(l=>{const st=(l.date===today?' today':(l.date<today?' past':''))+(l.id&&l.id===coreLesson?' selected-lesson':'');return `<div class="lc${l.id?' ready':''}${st}" ${l.id?`data-id="${l.id}"`:''}><span class="st">${l.date===today?'сегодня':(l.id?'урок готов':'план')}</span><span class="d">${esc(ru(l.date))}</span><b>${esc(l.label)}</b><p>${esc(l.plan)}</p></div>`}).join('')}</div>
  <div class="tools"${b.id==='edu'?' aria-label="Материалы Education"':''}>${b.id==='edu'?'<a class="pBtn" href="lesson.html?id=edu-5&amp;v=20261209training">9 декабря · Speaking 1–4</a><a class="pBtn" href="education-error-training.html">Тренировка по ошибкам СтатГрада</a><button type="button" class="pBtn" id="eduCoreJump">TOPIC CORE · Education</button>':''}${b.cheatsheet?`<a class="pBtn" href="${esc(b.cheatsheet)}">Cheatsheet блока</a>`:''}</div>
  ${coreHTML(b)}
  <div class="ruleBox" id="rb"><b>Правила программы</b><ul>${P.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><b>Где баллы</b><table>${P.points.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td></tr>`).join('')}</table></div>`;
  bindCore();
  const coreJump=document.getElementById('eduCoreJump');
- if(coreJump)coreJump.onclick=()=>{const core=document.getElementById('topic-core');if(core){core.open=true;core.scrollIntoView({block:'start'});}};
+ if(coreJump)coreJump.onclick=()=>window.openArinaTopicCore('E',0);
  document.querySelectorAll('.lc.ready').forEach(c=>c.onclick=()=>{
   const lesson=b.lessons.find(l=>l.id===c.dataset.id);
   location.href=lesson.page||(lesson.id==='diag-1'?'diagnostic-2026-11-23.html':lesson.id==='diag-2'?'diagnostic-2026-11-25.html':'lesson.html?id='+lesson.id+'&v='+(lesson.id==='edu-5'?'20261209training':'20261118a'));
@@ -158,8 +158,7 @@ function block(){
 }
 $('#rules').onclick=()=>{const r=document.getElementById('rb');if(r)r.classList.toggle('on')};
 tl();next();block();
-const focus=document.querySelector('[data-focus]');
-if(focus)focus.scrollIntoView({block:'nearest'});else scrollTo(0,0);
+scrollTo(0,0);
 })();
 </script>
 </body>
