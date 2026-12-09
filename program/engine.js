@@ -18,7 +18,7 @@ function steps(l){const g=eduGroup(l);return l.acts.map((a,i)=>({a,i})).filter((
 function groupLabel(l,i){const g=eduGroup(l);return g&&g.indices.includes(i)?'Grammar & Vocabulary':l.acts[i].title;}
 function updateMini(){const st=steps(L);$('#mini').innerHTML=st.map(({a,i},j)=>`<button class="k-${a.kind}" title="${esc(groupLabel(L,i))}" data-i="${i}">${j+1}</button>`).join('');$('#mini button').forEach(b=>b.onclick=()=>open(+b.dataset.i));}
 function selectEducationLesson(id){const next=L.eduWorkspace?.[id];if(!next||next===L)return;clearLayouts();clearT();unbig();L=next;cur=-1;document.title=L.title+' · Arina EGE - Teacher';$('.pTitle').innerHTML=esc(L.title)+' <span>· '+esc(L.sub||'')+'</span>';$('#programBack').href=L.backHref;const u=new URL(location.href);u.searchParams.set('id',id);history.replaceState(null,'',u.href);updateMini();}
-function workspaceHTML(){const entries=Object.entries(L.eduWorkspace);return `<div class="edu-workspace-head"><div><h1>Education and learning</h1><p>Общий рабочий экран · 30.11 – 07.12</p></div><span>Выберите любое упражнение</span></div><div class="edu-workspace">${entries.map(([id,l])=>{const g=eduGroup(l),st=steps(l);return `<section class="edu-lesson-column${l===L?' active':''}"><header><b>${esc(id==='edu-4'?'Lesson 4 · '+l.title.replace('Education · ', ''):l.title.replace('Education · ',''))}</b><small>${esc(l.sub||'')}</small></header><div class="edu-activity-list">${st.map(({a,i},j)=>{const paired=g&&g.indices.includes(i);return `<button type="button" class="edu-activity k-${a.kind}" data-edu-id="${esc(id)}" data-edu-i="${i}" title="${esc(paired?'Грамматика и лексика на одном экране':a.note||a.title)}"><span class="edu-activity-number">${String(j+1).padStart(2,'0')}</span><span class="edu-activity-title">${esc(groupLabel(l,i))}</span><small>${esc(paired?'GRAM / LEX':a.ege||KIND[a.kind])}</small></button>`;}).join('')}</div>${l.footer?`<details class="edu-homework"><summary>Домашнее задание</summary><p>${l.footer}</p></details>`:''}</section>`;}).join('')}</div>`;}
+function workspaceHTML(){const entries=Object.entries(L.eduWorkspace);return `<div class="edu-workspace-head"><div><h1>Education and learning</h1><p>Общий рабочий экран · 30.11 – 07.12</p></div><span>Выберите любое упражнение</span></div><div class="edu-workspace">${entries.map(([id,l])=>{const g=eduGroup(l),st=steps(l);return `<section class="edu-lesson-column${l===L?' active':''}"><header><b>${esc(id==='edu-4'?'Урок 4 · Lesson 3':l.title.replace('Education · ',''))}</b><small>${esc(l.sub||'')}</small></header><div class="edu-activity-list">${st.map(({a,i},j)=>{const paired=g&&g.indices.includes(i);return `<button type="button" class="edu-activity k-${a.kind}" data-edu-id="${esc(id)}" data-edu-i="${i}" title="${esc(paired?'Грамматика и лексика на одном экране':a.note||a.title)}"><span class="edu-activity-number">${String(j+1).padStart(2,'0')}</span><span class="edu-activity-title">${esc(groupLabel(l,i))}</span><small>${esc(paired?'GRAM / LEX':a.ege||KIND[a.kind])}</small></button>`;}).join('')}</div>${l.footer?`<details class="edu-homework"><summary>Домашнее задание</summary><p>${l.footer}</p></details>`:''}</section>`;}).join('')}</div>`;}
 
 function clearT(){try{speechSynthesis.cancel()}catch(e){}timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[];$$('audio').forEach(a=>a.pause());if(window.__au)window.__au.pause()}
 function every(fn,ms){const t=setInterval(fn,ms);timers.push(t);return t}
@@ -321,7 +321,32 @@ TYPES.gapmatch=function(a,el){
 };
 
 /* Listening: audio + kahoot questions with explanation */
+
+function renderEducationListening(a,host){
+ const items=a.items.map(x=>({x,options:shuf([x.a,...x.d])})),answers=items.map(()=>null);
+ const first=a.ege==='3–9'?3:1;
+ host.innerHTML='<div class="master-listen edu-listen"><div class="master-player"><button class="pBtn" id="eduAudioPlay" type="button">Play</button><span id="eduAudioTime">0:00 / 0:00</span><input id="eduAudioSeek" type="range" min="0" max="1" step="0.05" value="0" aria-label="Положение записи" disabled><button id="eduAudioStart" class="pBtn" type="button">С начала</button><audio id="eduAudioTrack" preload="metadata"></audio></div><div class="edu-listen-grid" id="eduListenGrid"></div><div class="edu-listen-bottom"><button id="eduListenCheck" class="pBtn" type="button">Проверить ответы</button><button id="eduListenReset" class="pBtn" type="button">Сбросить ответы</button><span id="eduListenScore" role="status"></span></div></div>';
+ const audio=$('#eduAudioTrack'),seek=$('#eduAudioSeek'),play=$('#eduAudioPlay'),status=$('#eduListenScore');
+ audio.src=a.audio;
+ function update(){if(!audio.isConnected)return;const valid=Number.isFinite(audio.duration)&&audio.duration>0;seek.disabled=!valid;seek.max=valid?audio.duration:1;seek.value=audio.currentTime||0;$('#eduAudioTime').textContent=fmt(audio.currentTime||0)+' / '+fmt(valid?audio.duration:0);play.textContent=audio.paused?'Play':'Pause';}
+ ['loadedmetadata','durationchange','timeupdate','play','pause','ended'].forEach(event=>audio.addEventListener(event,update));
+ audio.addEventListener('error',()=>{if(audio.isConnected)$('#eduAudioTime').textContent='Аудио недоступно'});
+ play.onclick=()=>{if(audio.paused)audio.play().catch(()=>{if(audio.isConnected)$('#eduAudioTime').textContent='Не удалось запустить аудио'});else audio.pause()};
+ seek.oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=+seek.value};
+ $('#eduAudioStart').onclick=()=>{if(Number.isFinite(audio.duration))audio.currentTime=0;update()};
+ const grid=$('#eduListenGrid');
+ grid.innerHTML=items.map(({x,options},i)=>'<section class="edu-listen-question"><label for="eduListen'+i+'"><b>'+(first+i)+'.</b> '+esc(x.q)+'</label><select id="eduListen'+i+'" data-i="'+i+'"><option value="">Выберите ответ…</option>'+options.map((o,j)=>'<option value="'+j+'">'+(j+1)+'. '+esc(o)+'</option>').join('')+'</select><details class="edu-listen-explanation" hidden><summary>Разбор ответа</summary><p></p></details></section>').join('');
+ const fields=$('#eduListenGrid select');
+ function progress(){setCnt(answers.filter(x=>x!==null).length+' / '+items.length)}
+ fields.forEach((field,i)=>field.onchange=()=>{answers[i]=field.value===''?null:+field.value;field.classList.remove('ok','bad');field.closest('section').querySelector('details').hidden=true;status.textContent='';progress()});
+ $('#eduListenCheck').onclick=()=>{let correct=0,filled=0;fields.forEach((field,i)=>{const a=answers[i],item=items[i],ok=a!==null&&item.options[a]===item.x.a;if(a!==null)filled++;if(ok)correct++;field.classList.toggle('ok',ok);field.classList.toggle('bad',a!==null&&!ok);const d=field.closest('section').querySelector('details');d.hidden=a===null;d.open=false;d.querySelector('p').textContent=(ok?'Верно. ':'Правильный ответ: '+item.x.a+'. ')+(item.x.x||'');});status.textContent='Верно: '+correct+' / '+items.length+' · заполнено '+filled};
+ $('#eduListenReset').onclick=()=>{answers.fill(null);fields.forEach(f=>{f.value='';f.classList.remove('ok','bad');f.closest('section').querySelector('details').hidden=true});status.textContent='';progress()};
+ layoutClosers.push(()=>{audio.pause()});
+ progress();
+}
+
 TYPES.listen=function(a,host){
+ if(isEdu()){renderEducationListening(a,host);return;}
  const items=a.items.map(x=>({x,options:shuf([x.a,...x.d])})),answers=items.map(()=>null);
  let index=0,checked=false;
  host.innerHTML='<div class="master-listen"><div class="master-player"><button class="pBtn" id="audioPlay" type="button">Play</button><span id="audioTime">00:00 / 00:00</span><input id="audioSeek" type="range" min="0" max="1" step="0.05" value="0" aria-label="Положение записи" disabled><button id="audioStart" class="pBtn" type="button">С начала</button><audio id="masterTrack" preload="metadata"></audio></div><div class="master-listen-tabs" id="masterListenNav"></div><section class="master-panel"><h3 id="masterQuestion"></h3><div id="masterOptions" class="master-options"></div><p id="masterAudioFeedback" role="status"></p><div class="master-listen-footer"><button id="masterCheck" class="pBtn" type="button">Проверить ответы</button><button id="masterNext" class="pBtn" type="button">Следующий вопрос →</button></div></section></div>';
