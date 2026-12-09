@@ -16,7 +16,7 @@ const KIND={warm:'Warm-up',listen:'Listening',vocab:'Vocabulary',gram:'Grammar',
 let L,cur=-1,timers=[],standalone=false;const isEduLesson=l=>/#edu$/.test(l?.backHref||'');const isEdu=()=>isEduLesson(L);const eduGroup=l=>isEduLesson(l)?pairedLanguageActivities(l.acts):null;
 function steps(l){const g=eduGroup(l);return l.acts.map((a,i)=>({a,i})).filter(({i})=>!g||!g.indices.includes(i)||i===Math.min(...g.indices));}
 function groupLabel(l,i){const g=eduGroup(l);return g&&g.indices.includes(i)?'Grammar & Vocabulary':l.acts[i].title;}
-function updateMini(){const st=steps(L);$('#mini').innerHTML=st.map(({a,i},j)=>`<button class="k-${a.kind}" title="${esc(groupLabel(L,i))}" data-i="${i}">${j+1}</button>`).join('');$('#mini button').forEach(b=>b.onclick=()=>open(+b.dataset.i));}
+function updateMini(){const st=steps(L);$('#mini').innerHTML=st.map(({a,i},j)=>`<button class="k-${a.kind}" title="${esc(groupLabel(L,i))}" data-i="${i}">${j+1}</button>`).join('');Array.from(document.querySelectorAll('#mini button')).forEach(b=>b.onclick=()=>open(+b.dataset.i));}
 function selectEducationLesson(id){const next=L.eduWorkspace?.[id];if(!next||next===L)return;clearLayouts();clearT();unbig();L=next;cur=-1;document.title=L.title+' · Arina EGE - Teacher';$('.pTitle').innerHTML=esc(L.title)+' <span>· '+esc(L.sub||'')+'</span>';$('#programBack').href=L.backHref;const u=new URL(location.href);u.searchParams.set('id',id);history.replaceState(null,'',u.href);updateMini();}
 function workspaceHTML(){const entries=Object.entries(L.eduWorkspace);return `<div class="edu-workspace-head"><div><h1>Education and learning</h1><p>Общий рабочий экран · 30.11 – 07.12</p></div><span>Выберите любое упражнение</span></div><div class="edu-workspace">${entries.map(([id,l])=>{const g=eduGroup(l),st=steps(l);return `<section class="edu-lesson-column${l===L?' active':''}"><header><b>${esc(id==='edu-4'?'Урок 4':l.title.replace('Education · ',''))}</b><small>${esc(l.sub||'')}</small></header><div class="edu-activity-list">${st.map(({a,i},j)=>{const paired=g&&g.indices.includes(i);return `<button type="button" class="edu-activity k-${a.kind}" data-edu-id="${esc(id)}" data-edu-i="${i}" title="${esc(paired?'Грамматика и лексика на одном экране':a.note||a.title)}"><span class="edu-activity-number">${String(j+1).padStart(2,'0')}</span><span class="edu-activity-title">${esc(groupLabel(l,i))}</span><small>${esc(paired?'GRAM / LEX':a.ege||KIND[a.kind])}</small></button>`;}).join('')}</div>${l.footer?`<details class="edu-homework"><summary>Домашнее задание</summary><p>${l.footer}</p></details>`:''}</section>`;}).join('')}</div>`;}
 
@@ -38,7 +38,7 @@ window.renderLesson=function(lesson){
 };
 function home(){
  clearLayouts();clearT();unbig();cur=-1;standalone=false;$('#lessonHome').style.display='none';$('#mini').style.display='none';
- if(L.eduWorkspace){$('#main').innerHTML=workspaceHTML();$('[data-edu-id]').forEach(b=>b.onclick=()=>{selectEducationLesson(b.dataset.eduId);open(+b.dataset.eduI)});scrollTo(0,0);return;}
+ if(L.eduWorkspace){$('#main').innerHTML=workspaceHTML();Array.from(document.querySelectorAll('[data-edu-id]')).forEach(b=>b.onclick=()=>{selectEducationLesson(b.dataset.eduId);open(+b.dataset.eduI)});scrollTo(0,0);return;}
  $('#main').innerHTML=`<div class="lHead"><h1>${esc(L.head||L.title)}</h1><p>${esc(L.goal||'')}</p></div>
  <div class="tiles">${steps(L).map(({a,i},j)=>`<button class="tile k-${a.kind}${a.optional?' opt':''}" data-i="${i}"><span class="mech">${isEdu()?String(j+1).padStart(2,'0')+' · ':''}${esc(KIND[a.kind]||'')}${a.mech&&a.mech!==KIND[a.kind]?' · '+esc(a.mech):''}</span><b>${esc(groupLabel(L,i))}</b><small>${esc(eduGroup(L)?.indices.includes(i)?'Две независимые панели · грамматика и лексика':a.note||'')}</small>${a.ege?`<span class="n">${esc(a.ege)}</span>`:''}</button>`).join('')}</div>
  ${L.footer?(isEdu()?`<details class="edu-homework"><summary>Домашнее задание и материалы</summary><p class="lNote">${L.footer}</p></details>`:`<p class="lNote">${L.footer}</p>`):''}`;
@@ -47,7 +47,7 @@ function home(){
 function open(i,solo=false){
  clearLayouts();clearT();unbig();standalone=solo;const g=eduGroup(L),st=steps(L);if(g&&!solo&&g.indices.includes(i))i=Math.min(...g.indices);const pos=st.findIndex(x=>x.i===(g&&g.indices.includes(i)?Math.min(...g.indices):i));cur=i;const a=L.acts[i];if(!a)return;
  $('#lessonHome').style.display='';$('#mini').style.display='';
- $('#mini button').forEach(b=>b.classList.toggle('on',+b.dataset.i===(st[pos]?.i??i)));
+ Array.from(document.querySelectorAll('#mini button')).forEach(b=>b.classList.toggle('on',+b.dataset.i===(st[pos]?.i??i)));
  $('#main').innerHTML=`<section class="act k-${a.kind}" id="act"><div class="aHead"><span class="mech">${esc(a.mech||KIND[a.kind])}</span>${a.ege?`<span class="ege">${esc(a.ege)}</span>`:''}<h2>${esc(a.title)}</h2><span class="sp"></span><span class="cnt" id="cnt"></span>
  ${isEdu()?`<button class="pBtn edu-step" id="eduPrev" ${pos<=0?'disabled':''} title="Предыдущее упражнение">←</button><button class="pBtn edu-step" id="eduNext" ${pos>=st.length-1?'disabled':''} title="Следующее упражнение">→</button>`:''}<button class="iconBtn" id="restart" title="Сначала">${ICON.restart}</button><button class="iconBtn" id="big" title="Развернуть / свернуть">${ICON.expand}</button></div>
  ${a.pred?`<div class="pred"><i>Prediction</i><span>${esc(a.pred)}</span></div>`:''}<div id="body"></div>
@@ -336,7 +336,7 @@ function renderEducationListening(a,host){
  $('#eduAudioStart').onclick=()=>{if(Number.isFinite(audio.duration))audio.currentTime=0;update()};
  const grid=$('#eduListenGrid');
  grid.innerHTML=items.map(({x,options},i)=>'<section class="edu-listen-question"><label for="eduListen'+i+'"><b>'+(first+i)+'.</b> '+esc(x.q)+'</label><select id="eduListen'+i+'" data-i="'+i+'"><option value="">Выберите ответ…</option>'+options.map((o,j)=>'<option value="'+j+'">'+(j+1)+'. '+esc(o)+'</option>').join('')+'</select><details class="edu-listen-explanation" hidden><summary>Разбор ответа</summary><p></p></details></section>').join('');
- const fields=$('#eduListenGrid select');
+ const fields=Array.from(document.querySelectorAll('#eduListenGrid select'));
  function progress(){setCnt(answers.filter(x=>x!==null).length+' / '+items.length)}
  fields.forEach((field,i)=>field.onchange=()=>{answers[i]=field.value===''?null:+field.value;field.classList.remove('ok','bad');field.closest('section').querySelector('details').hidden=true;status.textContent='';progress()});
  $('#eduListenCheck').onclick=()=>{let correct=0,filled=0;fields.forEach((field,i)=>{const a=answers[i],item=items[i],ok=a!==null&&item.options[a]===item.x.a;if(a!==null)filled++;if(ok)correct++;field.classList.toggle('ok',ok);field.classList.toggle('bad',a!==null&&!ok);const d=field.closest('section').querySelector('details');d.hidden=a===null;d.open=false;d.querySelector('p').textContent=(ok?'Верно. ':'Правильный ответ: '+item.x.a+'. ')+(item.x.x||'');});status.textContent='Верно: '+correct+' / '+items.length+' · заполнено '+filled};
