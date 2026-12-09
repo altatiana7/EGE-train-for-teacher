@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson · Arina EGE - Teacher</title>
-<link rel="stylesheet" href="engine.css?v=20261210interview">
+<link rel="stylesheet" href="engine.css?v=20261210workspace2">
 </head>
 <body>
-<link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="engine.js?v=20261210interview"></script>
+<link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="engine.js?v=20261210workspace2"></script>
 <script src="data/program.js?v=20261210education"></script>
 <script>
 (function(){
@@ -35,7 +35,7 @@
   return;
  }
  const script=document.createElement('script');
- script.src='lessons/'+block.file+'.js?v='+(block.id==='edu'?'20261210interview':'20261118a');
+ script.src='lessons/'+block.file+'.js?v='+(block.id==='edu'?'20261210workspace2':'20261118a');
  script.onload=function(){
   const lesson=Object.hasOwn(window.LESSONS||{},id)?window.LESSONS[id]:null;
   if(!lesson||typeof renderLesson!=='function'){
@@ -43,16 +43,25 @@
    return;
   }
   lesson.backHref='index.html?lesson='+encodeURIComponent(id)+'#'+block.id;
-  if(id!=='edu-2'){
+  const combinedIds=['edu-1','edu-2','edu-4'];
+  if(!combinedIds.includes(id)){
    renderLesson(lesson);
    return;
   }
+  function launchWorkspace(){
+   const workspace=Object.fromEntries(combinedIds.map(key=>[key,window.LESSONS[key]]).filter(([,value])=>!!value));
+   for(const [key,value] of Object.entries(workspace)){
+    value.backHref='index.html?lesson='+encodeURIComponent(key)+'#edu';
+    value.eduWorkspace=workspace;
+   }
+   renderLesson(lesson);
+  }
   const topicCore=document.createElement('script');
   topicCore.src='lessons/edu-topic-core.js?v=20261202b';
-  topicCore.onload=()=>renderLesson(lesson);
+  topicCore.onload=launchWorkspace;
   topicCore.onerror=()=>{
-   lesson.footer='Не удалось загрузить TOPIC CORE. Обновите страницу. '+(lesson.footer||'');
-   renderLesson(lesson);
+   window.LESSONS['edu-2'].footer='Не удалось загрузить TOPIC CORE. Обновите страницу. '+(window.LESSONS['edu-2'].footer||'');
+   launchWorkspace();
   };
   document.body.appendChild(topicCore);
  };
