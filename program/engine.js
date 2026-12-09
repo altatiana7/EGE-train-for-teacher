@@ -80,26 +80,28 @@ function say(t){try{const S=window.speechSynthesis;if(!S)return;S.cancel();const
 TYPES.interview=function(a,el){
  let v=0,q=0,left=40,run=null;const V=a.variants;
  el.innerHTML=`<div class="iv"><div><div class="ring" id="ring"><div><span><b id="sec">40</b><small>секунд</small></span></div></div></div>
- <div><div class="ivCard" id="ivc"><div class="qzIn"><div class="ivF"><span>Question</span><b id="qnum">1</b><span id="vname"></span></div><div class="ivB" id="qtext"></div></div></div>
+ <div><div class="ivCard${V.some(v=>v.qs.some(q=>q.model))?' has-model':''}" id="ivc"><div class="qzIn"><div class="ivF" id="ivFront"><span>Question</span><b id="qnum">1</b><span id="vname"></span></div><div class="ivB" id="ivBack" aria-hidden="true"><div class="ivQuestion" id="qtext"></div><div class="ivModel" id="ivModel" hidden><span>Sample answer</span><p id="ivAnswer"></p></div></div></div></div>
  <div class="ctl"><select id="vsel">${V.map((x,k)=>`<option value="${k}">${esc(x.name)}</option>`).join('')}</select><select id="qsel"></select>
  <button id="intro">Intro</button><button class="main" id="play">Play</button><button id="pauseIv" type="button" disabled>Pause</button><button id="replay">Replay</button><button id="stop">Stop</button></div>
  <div class="ctl"><button id="prev">← Назад</button><button id="flip">Перевернуть карточку</button><button id="next">Вперёд →</button></div></div></div>`;
  const au=new Audio(), pauseIv=$('#pauseIv');let utterance=null, speechRun=0;const stopSpeech=()=>{speechRun++;utterance=null;try{window.speechSynthesis?.cancel()}catch{}};layoutClosers.push(stopSpeech);
- const syncPause=()=>{pauseIv.disabled=!au.getAttribute('src')||au.ended;pauseIv.textContent=pauseIv.disabled||!au.paused?'Pause':'Resume';};
+ const syncPause=()=>{if(utterance){pauseIv.disabled=false;return}pauseIv.disabled=!au.getAttribute('src')||au.ended;pauseIv.textContent=pauseIv.disabled||!au.paused?'Pause':'Resume';};
  au.addEventListener('play',syncPause);au.addEventListener('pause',syncPause);
  pauseIv.onclick=()=>{if(utterance){const s=window.speechSynthesis;if(s.paused){s.resume();pauseIv.textContent='Pause'}else{s.pause();pauseIv.textContent='Resume'}return}if(au.paused)au.play().catch(()=>{});else au.pause();};
  const ring=p=>{$('#ring').style.setProperty('--p',p)};
  const stopT=()=>{if(run){clearInterval(run);run=null}};
  const startT=()=>{stopT();left=40;$('#sec').textContent=40;ring(100);const t0=Date.now();run=every(()=>{left=40-(Date.now()-t0)/1000;$('#sec').textContent=Math.max(0,Math.ceil(left));ring(Math.max(0,left/40*100));if(left<=0)stopT()},100)};
  const fillSel=()=>{$('#qsel').innerHTML=V[v].qs.map((x,k)=>`<option value="${k}">Вопрос ${k+1}</option>`).join('')};
- const show=()=>{stopSpeech();stopT();au.pause();au.removeAttribute('src');au.load();syncPause();$('#ivc').classList.remove('flip');$('#qnum').textContent=q+1;$('#vname').textContent=V[v].name;$('#qtext').textContent=V[v].qs[q].text;$('#qsel').value=q;$('#sec').textContent=40;ring(100);setCnt((q+1)+' / '+V[v].qs.length)};
+ const resetFlip=()=>{const card=$('#ivc');card.classList.remove('flip');$('#ivFront').setAttribute('aria-hidden','false');$('#ivBack').setAttribute('aria-hidden','true');$('#flip').setAttribute('aria-pressed','false');$('#flip').textContent='Перевернуть карточку'};
+ const show=()=>{stopSpeech();stopT();au.pause();au.removeAttribute('src');au.load();syncPause();resetFlip();$('#qnum').textContent=q+1;$('#vname').textContent=V[v].name;$('#qtext').textContent=V[v].qs[q].text;$('#ivAnswer').textContent=V[v].qs[q].model||'';$('#ivModel').hidden=!V[v].qs[q].model;$('#qsel').value=q;$('#sec').textContent=40;ring(100);setCnt((q+1)+' / '+V[v].qs.length)};
  const play=(src,words)=>{stopSpeech();au.pause();if(src){au.src=src;au.currentTime=0;au.play().catch(()=>{});return}au.removeAttribute('src');au.load();const s=window.speechSynthesis;if(!s||!window.SpeechSynthesisUtterance){$('#vname').textContent='Audio unavailable on this device';return}const runId=speechRun;const u=new SpeechSynthesisUtterance(words);u.lang='en-GB';u.rate=.88;const voices=s.getVoices();const voice=voices.find(v=>v.lang==='en-GB'&&/Daniel|George|Ryan|Thomas/i.test(v.name))||voices.find(v=>v.lang==='en-GB');if(voice)u.voice=voice;utterance=u;pauseIv.disabled=false;pauseIv.textContent='Pause';u.onend=()=>{if(runId!==speechRun)return;utterance=null;syncPause();if(au.dataset.q==='1')startT()};u.onerror=()=>{if(runId!==speechRun)return;utterance=null;syncPause();$('#vname').textContent='Speech unavailable — try Play again'};s.speak(u)};
  au.onended=()=>{syncPause();if(au.dataset.q==='1')startT()};
- $('#play').onclick=()=>{au.dataset.q='1';stopT();play(V[v].qs[q].audio,V[v].qs[q].text)};
- $('#replay').onclick=()=>{au.dataset.q='1';stopT();play(V[v].qs[q].audio,V[v].qs[q].text)};
+ const playQuestion=()=>{resetFlip();au.dataset.q='1';stopT();$('#sec').textContent=40;ring(100);const question=V[v].qs[q];play(question.audio||(!window.speechSynthesis?question.sourceAudio:null),question.text)};
+ $('#play').onclick=playQuestion;
+ $('#replay').onclick=playQuestion;
  $('#intro').onclick=()=>{au.dataset.q='0';stopT();play(V[v].intro,'You are going to give an interview. Answer five questions. You have forty seconds to answer each question.')};
  $('#stop').onclick=()=>{stopSpeech();au.pause();au.removeAttribute('src');au.load();syncPause();stopT();$('#sec').textContent=40;ring(100);};
- $('#flip').onclick=()=>$('#ivc').classList.toggle('flip');
+ $('#flip').onclick=()=>{const flipped=$('#ivc').classList.toggle('flip');$('#ivFront').setAttribute('aria-hidden',String(flipped));$('#ivBack').setAttribute('aria-hidden',String(!flipped));$('#flip').setAttribute('aria-pressed',String(flipped));$('#flip').textContent=flipped?'Скрыть ответ':'Перевернуть карточку'};
  $('#prev').onclick=()=>{if(q>0){q--;show()}};$('#next').onclick=()=>{if(q<V[v].qs.length-1){q++;show()}};
  $('#vsel').onchange=e=>{v=+e.target.value;q=0;fillSel();show()};$('#qsel').onchange=e=>{q=+e.target.value;show()};
  window.__au=au;fillSel();show();
