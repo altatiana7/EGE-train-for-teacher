@@ -28,10 +28,10 @@ window.PROGRAM={
   lessons:[
    {id:'edu-1',date:'2026-11-30',label:'Lesson 1',plan:'Карточки + интервью · чтение 11 · gerund / infinitive (Speed Game) · аудио 3–9 · словообразование'},
    {id:'edu-2',date:'2026-12-02',label:'Lesson 2',plan:'Phrasal verbs + устное 2 · аудирование «Three teachers» · 19–24 ФИПИ · do / make · устное 4'},
-   {id:'edu-3',date:'2026-12-05',label:'19–29 ФИПИ',plan:'Гнёзда слов + интервью · 19–24: числительные, степени, местоимения, пассив · 25–29 по теме Education'},
+   {id:'edu-3',date:'2026-12-05',label:'19–29 ФИПИ',plan:'Гнёзда слов + новое интервью Learning habits · 19–24: числительные, степени, местоимения, пассив · 25–29 по теме Education'},
    {id:'edu-4',date:'2026-12-07',label:'Lesson 3',plan:'Сочетания + устное 2 · чтение 10 · 30–36 · словообразование · эссе 38 (выбор предложения) · устное 3'},
-   {id:'edu-5',date:'2026-12-09',label:'Speaking 1–4',plan:'Устная часть EXPERT: чтение вслух, 4 вопроса, интервью, фото-проект «Studying»'},
-   {id:'edu-6',date:'2026-12-12',label:'Email 37',plan:'Error hunter по письму · письмо 37 по тренажёру · мини-тест по лексике · план эссе'}]},
+   {id:'edu-5',date:'2026-12-09',label:'Speaking 1–4',plan:'Устная часть: чтение EXPERT · новое объявление · новое интервью · фото-проект «Studying» · речевые опоры'},
+   {id:'edu-6',date:'2026-12-12',label:'Email 37',plan:'Error hunter по письму · письмо 37 · мини-тест в новых контекстах · новый план эссе'}]},
  {id:'work',n:2,kind:'block',title:'Work and careers',letters:'Д, К, А',dates:'14.12 – 26.12',start:'2026-12-14',end:'2026-12-26',
   folder:'11 Work and household chores',grammar:'множественное число (исключения) + Past Simple / Present Perfect',write:'38',
   skill:'Устное 3 (интервью) + письмо 37 («Отличный результат», стр. 222–231; 153–179)',expert:'Work and household chores',gromova:'Units 6, 1',ppt:'10 Foreign language and professions · Jobs Careers · 2 Household chores',
