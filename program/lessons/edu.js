@@ -251,7 +251,7 @@ LESSONS['edu-4']={date:'2026-12-07',title:'Education · Lesson 3',sub:'поне�
  acts:[
  {kind:'warm',type:'cards',mech:'Flashcards',title:'Phrases and collocations',note:'14 сочетаний',items:COLLS},
  {kind:'warm',type:'speak2',mech:'Four questions',ege:'Устное 2',title:'Prepare for Cambridge exams with us!',note:'4 прямых вопроса · 20 секунд',img:I+'edu-ad-cambridge.jpg',
-  task:'You are considering taking an online course and now you’d like to get more information. Ask four direct questions.',points:['days of studying','tuition fees','number of students in one group','if they give a certificate'],
+  task:'You are considering taking a Cambridge exam preparation course and now you’d like to get more information. Ask four direct questions.',points:['days of studying','tuition fees','number of students in one group','if they give a certificate'],
   model:['What days do you have lessons in your online course?','What are the tuition fees?','How many students are there in one group?','Do you provide students with a certificate at the end of the course?']},
  {kind:'read',type:'headings',mech:'Matching headings',ege:'10',title:'Distance learning',note:'открытый банк ФИПИ · 7 текстов',pred:'What’s your view on distance learning programmes? Can they be effective?',
   heads:['More advantages at the job market.','How long does it take?','Using different resources.','Available to everybody.','Cheaper than usual.','Fewer possibilities.','Types of distance learning.','Not for everybody.'],
