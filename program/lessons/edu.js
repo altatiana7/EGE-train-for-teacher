@@ -8,7 +8,7 @@ window.LESSONS=window.LESSONS||{};
 const A='audio/',I='img/';
 const INT=[
  {name:'Interview 1 · Education',intro:A+'edu-int1-intro.mp3',qs:[
-  {audio:A+'edu-int1-q1.mp3',text:'What is your favourite subject at school? Why?'},
+  {sourceAudio:A+'edu-int1-q1.mp3',text:'What is your favourite subject at school? Why?'},
   {audio:A+'edu-int1-q2.mp3',text:'Do you usually remember things that you have studied?'},
   {audio:A+'edu-int1-q3.mp3',text:'What sort of techniques do you use to help you remember what you have studied?'},
   {audio:A+'edu-int1-q4.mp3',text:'How important do you think it is to go to university?'},
@@ -370,3 +370,35 @@ LESSONS['edu-6']={date:'2026-12-12',title:'Education · Email 37',sub:'субб�
 
 /* Дополнительная практика к уроку 9.12. Исходные задания остаются на месте. */
 LESSONS['edu-5'].acts.push({kind:'warm',type:'link',mech:'Practice',ege:'3–9 · 19–29',title:'Тренировка по ошибкам СтатГрада',note:'новый материал · Listening + Word forms · 25 минут',text:'После устной части: новый диалог и 7 вопросов на точность понимания. Затем 10 заданий на формы слов. Исходный вариант от 7 декабря не повторяем.',links:[['Открыть тренировку','education-error-training.html']]});
+
+/* Education · model answers for each interview card (author practice, 2–3 sentences). */
+(function(){const answers={
+  "edu-1": [
+    "My favourite subject at school is English. I enjoy learning new words because they help me communicate with people from other countries.",
+    "I usually remember the main ideas quite well. However, I sometimes forget details if I do not revise them regularly.",
+    "I make flashcards and test myself regularly. I also try to explain new information in my own words because this helps me remember it.",
+    "I think going to university is important for many careers. It helps people gain specialist knowledge and develop useful skills, although it is not the only way to succeed.",
+    "I think teachers should connect school subjects with teenagers’ interests. Practical tasks and positive feedback can also motivate students to learn."
+  ],
+  "edu-3": [
+    "I prefer to do my homework at my desk at home. It is quiet there, and I have all the materials I need.",
+    "I put my phone away and make a short study plan. Taking regular breaks also helps me stay focused.",
+    "I work with other students on school projects about once a month. We usually share ideas and divide the tasks between us.",
+    "I would like to spend more time on English. It will be useful for my future studies and travelling abroad.",
+    "I would advise them to make a realistic weekly timetable. They should divide difficult tasks into smaller steps and take short breaks."
+  ],
+  "edu-4": [
+    "Yes, I enjoy studying, especially when I learn something useful. My favourite subject is English because it helps me communicate with people from different countries.",
+    "I took a maths exam last week. It was quite challenging, but I think I did well because I had revised regularly.",
+    "I usually revise by reading my notes and doing practice exercises. It normally takes me several days to prepare for an important exam.",
+    "Yes, some of my friends are interested in English. They want to watch films in the original language and travel without language barriers.",
+    "Online education is becoming popular because it is flexible and convenient. However, I do not think everyone will study online in the future, as face-to-face communication is also important."
+  ],
+  "edu-5": [
+    "I think students need communication, teamwork and digital skills. These skills help them solve problems and adapt to changes in the workplace.",
+    "Digital tools give me access to educational videos and interactive exercises. They also allow me to study at my own pace and check my progress.",
+    "Yes, I would like to study abroad because I could improve my English. It would also be a good opportunity to experience another culture.",
+    "I would add more practical lessons and leave more time for independent study. This could help students develop useful skills and manage their workload.",
+    "Yes, I think practical lessons are just as important as theoretical ones. They allow students to apply their knowledge and understand how things work in real life."
+  ]
+};for(const [id,models] of Object.entries(answers)){const interview=window.LESSONS[id].acts.find(a=>a.type==='interview');if(!interview||interview.variants.length!==1||interview.variants[0].qs.length!==models.length)throw new Error('Interview answer count: '+id);interview.variants[0].qs.forEach((question,i)=>question.model=models[i]);}})();
