@@ -310,3 +310,91 @@ body:has(.language-pair) #body{flex:1;min-height:0;display:flex;flex-direction:c
 body:has(.language-pair) .aHead{margin-bottom:4px;padding:0 2px}
 @media(min-width:761px) and (max-height:700px){.language-sheet{font-size:16px;line-height:1.5;padding:8px 10px}.language-paragraph{margin-bottom:5px}.language-question{padding:5px 0}.language-input{height:28px}}
 @media(max-width:760px){.language-pair{grid-template-columns:1fr;gap:14px}.language-sheet{overflow:visible}.language-pane-top{flex-wrap:wrap}.language-gap{flex-wrap:wrap;white-space:normal}body:has(.language-pair){overflow:auto;display:block}body:has(.language-pair) main.pMain{display:block}.language-pane{min-height:0}}
+
+/* Teacher work area: compact controls and viewport-sized task panels. */
+body.teacher-program-lesson{min-height:100dvh;display:flow-root}
+.teacher-program-lesson .pTop,.teacher-program-lesson main.pMain{width:calc(100% - 16px);max-width:1640px}
+.teacher-program-lesson .pTop{margin-top:3px;height:auto;min-height:35px;padding:3px 7px;gap:5px}
+.teacher-program-lesson .pTitle{min-width:0}
+.teacher-program-lesson .pTop .mini{min-width:0;overflow-x:auto;flex-wrap:nowrap}
+.teacher-program-lesson main.pMain{padding:4px 0}
+.teacher-program-lesson .act{padding:5px 7px}
+.teacher-program-lesson .aHead{margin:0 0 4px;gap:5px;min-height:25px}
+.teacher-program-lesson .aHead h2{line-height:1.13}
+.teacher-program-lesson .pred{padding:3px 6px;margin:0 0 4px}
+.teacher-program-lesson [hidden]{display:none!important}
+.lesson-keys-dialog{width:min(720px,92vw);max-height:85dvh;border:1px solid #b6cdc4;border-radius:12px;padding:10px 14px;color:#203a35;background:#fffefa}
+.lesson-keys-dialog form{float:right}.lesson-keys-dialog::backdrop{background:#17393366}
+.master-speaking,.master-reading{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;min-height:0}
+.master-reading{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
+.master-panel{min-width:0;min-height:0;border:1px solid #d5e5dc;border-radius:10px;background:#fff;padding:6px 9px}
+.master-panel h3{margin:0 0 4px;font-size:clamp(16px,1.55vw,21px);line-height:1.15}
+.master-statement{margin:2px 0 5px;padding:4px 6px;border-radius:6px;background:#e9f2ee;line-height:1.25;font-size:14px}
+.master-speaking .qz{display:block}
+.master-speaking .qzSide{display:none}
+.master-speaking .qzCard{height:clamp(100px,28dvh,230px)}
+.master-speaking .qzRow{margin-top:5px;gap:4px}
+.master-speaking .iv{grid-template-columns:clamp(56px,8vw,95px) minmax(0,1fr);gap:7px;align-items:start}
+.master-speaking .ring{width:100%;height:auto;aspect-ratio:1}
+.master-speaking .ring>div{width:78%;height:auto;aspect-ratio:1}
+.master-speaking .ring b{font-size:clamp(20px,3vw,34px)}
+.master-speaking .ring small{font-size:10px}
+.master-speaking .ivCard{height:clamp(70px,17dvh,140px)}
+.master-speaking .ivF,.master-speaking .ivB{padding:4px 6px;font-size:clamp(14px,1.55vw,20px)}
+.master-speaking .ivF b{font-size:27px}
+.master-speaking .ctl{gap:4px;margin:4px 0 0;flex-wrap:wrap}
+.master-speaking .ctl button,.master-speaking .ctl select{font-size:12px;padding:4px 6px;max-width:100%}
+.master-reading .master-panel{display:flex;flex-direction:column}
+.master-passage{flex:1;min-height:0;overflow:auto;line-height:1.32;font-size:clamp(14px,1.4vw,18px)}
+.master-passage p{margin:0 0 .45em}
+.master-part-list{display:grid;gap:4px;overflow:auto;min-height:0}
+.master-part-list button.part,.master-option{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px;align-items:baseline;width:100%;text-align:left;background:#fff;color:#203c36;border:1px solid #cbded4;border-radius:7px;padding:4px 6px;font:inherit;line-height:1.22}
+.master-part-list .pn,.master-option>b{display:inline-grid;place-items:center;min-width:18px;border-radius:4px;background:#e5f1eb;color:#17634d}
+.master-part-list .used{background:#e5f1eb}
+.slot.gbtn{border:1px solid #257466;background:white;color:#1b6255;border-radius:6px;min-width:27px;padding:1px 5px;font:700 12px system-ui}
+.slot.gbtn.sel{background:#216e63;color:#fff}.slot.gbtn.fill{background:#e5f1eb;color:#173c35;font:inherit;padding:0 4px;display:inline}
+.reading-footer{min-height:24px;padding-top:2px}
+.compact-pager{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font:700 11px system-ui;color:#36534c}
+.compact-pager>button{border:1px solid #cbded4;background:#fff;color:#185c4e;border-radius:5px;padding:3px 7px;font:inherit}
+.master-listen{display:grid;gap:5px}
+.master-player{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:7px;background:#edf5f0;padding:5px 7px;border:1px solid #cbded4;border-radius:8px;font:700 13px system-ui}
+.master-player input{width:100%;accent-color:#216e63}.master-player audio{display:none}
+.master-listen-tabs,.master-listen-footer{display:flex;gap:4px;flex-wrap:wrap}
+.master-listen-tabs .on{background:#216e63;color:#fff}.master-listen-tabs .filled:not(.on){background:#e5f1eb}
+.master-options{display:grid;gap:4px;max-width:850px}
+.master-option.sel{outline:2px solid #216e63;outline-offset:-1px}.master-option.correct{background:#e5f5e8}.master-option.wrong{background:#fae3e1}
+.master-listen-footer{margin:4px 0 0}.master-listen-footer #masterCheck{background:#ad7528;color:#fff}
+#masterAudioFeedback{margin:3px 0;font-size:14px}
+.teacher-program-lesson .language-pair{gap:7px}
+.teacher-program-lesson .language-pane{gap:3px}
+.teacher-program-lesson .language-pane-top{min-height:22px}
+.teacher-program-lesson .language-sheet{padding:5px 7px;font-size:15px;line-height:1.3}
+.teacher-program-lesson .language-sheet h3{font-size:17px;margin:0 0 3px}
+.teacher-program-lesson .language-paragraph{margin:0 0 3px}
+.teacher-program-lesson .language-question{padding:3px 0}
+.teacher-program-lesson .language-input{height:24px;font-size:14px;padding:2px 4px;margin:0 2px}
+.teacher-program-lesson .language-number{height:21px;min-width:20px;border-radius:5px}
+.teacher-program-lesson .language-base{padding:2px 3px;font-size:12px}
+.teacher-program-lesson .language-footer{min-height:27px}
+.teacher-program-lesson .language-check{font-size:12px;padding:5px 8px;flex-shrink:0}
+.teacher-program-lesson .language-status{font-size:11px}
+@media(min-width:761px){
+ .teacher-program-lesson:has(.master-reading){height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+ .teacher-program-lesson:has(.master-reading) main.pMain,.teacher-program-lesson:has(.master-reading) .act,.teacher-program-lesson:has(.master-reading) #body{display:flex;flex-direction:column;flex:1;min-height:0}
+ .teacher-program-lesson:has(.master-reading) .master-reading{flex:1}
+ .teacher-program-lesson:has(.master-reading) .aHead,.teacher-program-lesson:has(.master-reading) .pTop{flex-shrink:0}
+ .teacher-program-lesson:has(.language-pair){height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+}
+@media(min-width:761px) and (max-height:450px){.teacher-program-lesson .language-sheet{font-size:14px}.master-passage{font-size:14px}.master-part-list{font-size:14px}}
+@media(max-width:760px){.master-speaking,.master-reading{grid-template-columns:minmax(0,1fr)}.master-passage,.master-part-list{overflow:visible}.teacher-program-lesson .language-sheet{overflow:visible}.teacher-program-lesson .pTop{flex-wrap:wrap}}
+
+.master-speaking .ivCard{height:clamp(88px,18dvh,145px)}
+.master-speaking .ivF{gap:2px;line-height:1.04}
+.master-speaking .ivF b{font-size:25px;line-height:1}
+.master-speaking .iv>div:nth-child(2){min-width:0;display:flex;flex-direction:column}
+.master-speaking .iv>div:nth-child(2)>.ctl:nth-child(2){order:-1;margin:0 0 4px}
+.teacher-program-lesson .program-fipi-screen .ege-written[data-ege-written] .flow.panel{padding:5px 8px!important}
+.teacher-program-lesson .program-fipi-screen .ege-written[data-ege-written] .ege-passage-paragraph{font-size:15px!important;line-height:1.32!important;margin:0 0 4px!important}
+.teacher-program-lesson .program-fipi-screen .ege-written[data-ege-written] input.program-fipi-input{height:25px;font-size:15px!important}
+@media(min-width:761px){body.teacher-program-lesson:has(.program-fipi-screen){height:100dvh;display:flex;flex-direction:column;overflow:hidden}}
+@media(prefers-reduced-motion:reduce){.teacher-program-lesson .qzIn{transition:none}}

@@ -21,7 +21,7 @@ function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%
 
 /* ---------- page ---------- */
 window.renderLesson=function(lesson){
- L=lesson;document.title=L.title+' · Arina EGE - Teacher';
+ L=lesson;document.body.classList.add('teacher-program-lesson');document.title=L.title+' · Arina EGE - Teacher';
  document.body.innerHTML=`<header class="pTop"><span class="pTag">Teacher</span><div class="pTitle">${esc(L.title)} <span>· ${esc(L.sub||'')}</span></div><div class="mini" id="mini"></div><span class="sp"></span>
  <button class="pBtn" id="lessonHome" style="display:none">${ICON.back} Урок</button><a class="pBtn" href="${esc(L.backHref||'index.html')}">${ICON.home} Программа</a></header>
  <main class="pMain" id="main"></main><div class="shade" id="shade"></div>`;
@@ -32,14 +32,14 @@ window.renderLesson=function(lesson){
  home();scrollTo(0,0);
 };
 function home(){
- clearT();unbig();cur=-1;$('#lessonHome').style.display='none';$('#mini').style.display='none';
+ clearLayouts();clearT();unbig();cur=-1;$('#lessonHome').style.display='none';$('#mini').style.display='none';
  $('#main').innerHTML=`<div class="lHead"><h1>${esc(L.head||L.title)}</h1><p>${esc(L.goal||'')}</p></div>
  <div class="tiles">${L.acts.map((a,i)=>`<button class="tile k-${a.kind}${a.optional?' opt':''}" data-i="${i}"><span class="mech">${esc(KIND[a.kind]||'')}${a.mech&&a.mech!==KIND[a.kind]?' · '+esc(a.mech):''}</span><b>${esc(a.title)}</b><small>${esc(a.note||'')}</small>${a.ege?`<span class="n">${esc(a.ege)}</span>`:''}</button>`).join('')}</div>
  ${L.footer?`<p class="lNote">${L.footer}</p>`:''}`;
  $$('.tile').forEach(t=>t.onclick=()=>open(+t.dataset.i));
 }
 function open(i){
- clearT();unbig();cur=i;const a=L.acts[i];
+ clearLayouts();clearT();unbig();cur=i;const a=L.acts[i];
  $('#lessonHome').style.display='';$('#mini').style.display='';
  $$('#mini button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
  $('#main').innerHTML=`<section class="act k-${a.kind}" id="act"><div class="aHead"><span class="mech">${esc(a.mech||KIND[a.kind])}</span>${a.ege?`<span class="ege">${esc(a.ege)}</span>`:''}<h2>${esc(a.title)}</h2><span class="sp"></span><span class="cnt" id="cnt"></span>
@@ -49,7 +49,8 @@ function open(i){
  $('#restart').onclick=()=>open(i);$('#big').onclick=toggleBig;
  if(a.keys)$('#keysBtn').onclick=()=>$('#keys').classList.toggle('on');
  const group=pairedLanguageActivities(L.acts);
- if(group&&group.indices.includes(i)){renderLanguagePair(group,i,$('#body'));}else{const f=a.render||TYPES[a.type];if(f)f(a,$('#body'));else $('#body').textContent='Тип задания не найден: '+a.type;}
+ if(group&&group.indices.includes(i)){renderLanguagePair(group,i,$('#body'));}else if(!renderSpeakingPair(a,i,$('#body'))){const f=a.render||TYPES[a.type];if(f)f(a,$('#body'));else $('#body').textContent='Тип задания не найден: '+a.type;}
+ if(a.keys){const keys=$('#keys');$('#keysBtn').onclick=()=>{const dialog=document.createElement('dialog');dialog.className='lesson-keys-dialog';dialog.innerHTML='<form method="dialog"><button class="pBtn">Закрыть</button></form><h3>Ключи для учителя</h3>'+keys.innerHTML;document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal()};}
  scrollTo(0,0);
 }
 function toggleBig(){const act=$('#act');const on=act.classList.toggle('big');document.body.classList.toggle('bigOn',on)}
@@ -60,9 +61,9 @@ const setCnt=t=>{const c=$('#cnt');if(c)c.innerHTML=t};
 const TYPES={};
 
 /* Quizlet cards: items [front, back, example] */
-TYPES.cards=function(a,el){
+TYPES.cards=function(a,el,paired=false){
  let i=0;const it=a.shuffle===false?a.items:shuf(a.items);
- const sp=L.acts.map((x,k)=>({x,k})).filter(o=>/Устное/.test(o.x.ege||'')&&o.k!==cur);
+ const sp=paired?[]:L.acts.map((x,k)=>({x,k})).filter(o=>/Устное/.test(o.x.ege||'')&&o.k!==cur);
  el.innerHTML=`<div class="qz"><div><div class="qzCard" id="qc"><div class="qzIn"><div class="qzF" id="qf"></div><div class="qzB" id="qb"></div></div></div>
  <div class="row qzRow"><button class="pBtn" id="qp">←</button><span class="cnt" id="qn"></span><button class="pBtn" id="qflip">Перевернуть</button><button class="pBtn" id="qsay">Listen</button><button class="pBtn" id="qx">→</button></div></div>
  <div class="qzSide">${sp.length?`<div class="spBox"><i>Speaking</i>${sp.map(o=>`<button class="spBtn k-${o.x.kind}" data-k="${o.k}"><b>${esc(o.x.ege)}</b>${esc(o.x.title)}</button>`).join('')}</div>`:''}</div></div></div>`;
@@ -81,26 +82,70 @@ TYPES.interview=function(a,el){
  el.innerHTML=`<div class="iv"><div><div class="ring" id="ring"><div><span><b id="sec">40</b><small>секунд</small></span></div></div></div>
  <div><div class="ivCard" id="ivc"><div class="qzIn"><div class="ivF"><span>Question</span><b id="qnum">1</b><span id="vname"></span></div><div class="ivB" id="qtext"></div></div></div>
  <div class="ctl"><select id="vsel">${V.map((x,k)=>`<option value="${k}">${esc(x.name)}</option>`).join('')}</select><select id="qsel"></select>
- <button id="intro">Intro</button><button class="main" id="play">Play</button><button id="replay">Replay</button><button id="stop">Stop</button></div>
+ <button id="intro">Intro</button><button class="main" id="play">Play</button><button id="pauseIv" type="button" disabled>Pause</button><button id="replay">Replay</button><button id="stop">Stop</button></div>
  <div class="ctl"><button id="prev">← Назад</button><button id="flip">Перевернуть карточку</button><button id="next">Вперёд →</button></div></div></div>`;
- const au=new Audio();
+ const au=new Audio(), pauseIv=$('#pauseIv');
+ const syncPause=()=>{pauseIv.disabled=!au.getAttribute('src')||au.ended;pauseIv.textContent=pauseIv.disabled||!au.paused?'Pause':'Resume';};
+ au.addEventListener('play',syncPause);au.addEventListener('pause',syncPause);
+ pauseIv.onclick=()=>{if(au.paused)au.play().catch(()=>{});else au.pause();};
  const ring=p=>{$('#ring').style.setProperty('--p',p)};
  const stopT=()=>{if(run){clearInterval(run);run=null}};
  const startT=()=>{stopT();left=40;$('#sec').textContent=40;ring(100);const t0=Date.now();run=every(()=>{left=40-(Date.now()-t0)/1000;$('#sec').textContent=Math.max(0,Math.ceil(left));ring(Math.max(0,left/40*100));if(left<=0)stopT()},100)};
  const fillSel=()=>{$('#qsel').innerHTML=V[v].qs.map((x,k)=>`<option value="${k}">Вопрос ${k+1}</option>`).join('')};
- const show=()=>{stopT();au.pause();$('#ivc').classList.remove('flip');$('#qnum').textContent=q+1;$('#vname').textContent=V[v].name;$('#qtext').textContent=V[v].qs[q].text;$('#qsel').value=q;$('#sec').textContent=40;ring(100);setCnt((q+1)+' / '+V[v].qs.length)};
+ const show=()=>{stopT();au.pause();au.removeAttribute('src');au.load();syncPause();$('#ivc').classList.remove('flip');$('#qnum').textContent=q+1;$('#vname').textContent=V[v].name;$('#qtext').textContent=V[v].qs[q].text;$('#qsel').value=q;$('#sec').textContent=40;ring(100);setCnt((q+1)+' / '+V[v].qs.length)};
  const play=src=>{au.pause();au.src=src;au.currentTime=0;au.play().catch(()=>{})};
- au.onended=()=>{if(au.dataset.q==='1')startT()};
+ au.onended=()=>{syncPause();if(au.dataset.q==='1')startT()};
  $('#play').onclick=()=>{au.dataset.q='1';stopT();play(V[v].qs[q].audio)};
  $('#replay').onclick=()=>{au.dataset.q='1';stopT();play(V[v].qs[q].audio)};
  $('#intro').onclick=()=>{au.dataset.q='0';stopT();play(V[v].intro)};
- $('#stop').onclick=()=>{au.pause();stopT()};
+ $('#stop').onclick=()=>{au.pause();au.removeAttribute('src');au.load();syncPause();stopT();$('#sec').textContent=40;ring(100);};
  $('#flip').onclick=()=>$('#ivc').classList.toggle('flip');
  $('#prev').onclick=()=>{if(q>0){q--;show()}};$('#next').onclick=()=>{if(q<V[v].qs.length-1){q++;show()}};
  $('#vsel').onchange=e=>{v=+e.target.value;q=0;fillSel();show()};$('#qsel').onchange=e=>{q=+e.target.value;show()};
  window.__au=au;fillSel();show();
 };
 
+
+let layoutClosers=[];
+function clearLayouts(){for(const close of layoutClosers)close();layoutClosers=[];}
+function pagerFor(sheet, slot, items, sticky){
+ const nav=document.createElement('div');nav.className='compact-pager';nav.hidden=true;
+ const prev=document.createElement('button'),next=document.createElement('button'),label=document.createElement('span');
+ prev.type=next.type='button';prev.textContent='←';next.textContent='→';prev.setAttribute('aria-label','Предыдущая часть');next.setAttribute('aria-label','Следующая часть');
+ nav.append(prev,label,next);slot.append(nav);
+ let pages=[],at=0;
+ function paint(){items.forEach((item,i)=>item.hidden=!pages[at]?.includes(i));nav.hidden=pages.length<2;prev.disabled=at===0;next.disabled=at>=pages.length-1;label.textContent=(at+1)+' / '+pages.length;sheet.scrollTop=0;}
+ function measure(){
+  if(!sheet.isConnected)return;
+  const keep=pages[at]?.[0]??0;at=0;
+  if(!window.matchMedia('(min-width:761px)').matches||sheet.clientHeight<45){pages=[items.map((_,i)=>i)];paint();return;}
+  items.forEach(el=>el.hidden=true);pages=[[]];
+  items.forEach((el,i)=>{
+   let current=pages[pages.length-1];el.hidden=false;
+   if(sheet.scrollHeight>sheet.clientHeight+1&&current.length){current.forEach(n=>items[n].hidden=true);current=[];pages.push(current);}
+   current.push(i);
+  });
+  const retained=pages.findIndex(p=>p.includes(keep));if(retained>=0)at=retained;paint();
+ }
+ prev.onclick=()=>{if(at>0){at--;paint();}};next.onclick=()=>{if(at+1<pages.length){at++;paint();}};
+ const ro=new ResizeObserver(measure);ro.observe(sheet);
+ let raf=requestAnimationFrame(measure);
+ const close=()=>{cancelAnimationFrame(raf);ro.disconnect();nav.remove();};
+ layoutClosers.push(close);
+ return {measure,close};
+}
+function renderSpeakingPair(a,i,host){
+ if(a.type!=='cards'&&a.type!=='interview')return false;
+ const nearest=type=>L.acts.map((x,k)=>({x,k})).filter(o=>o.x.type===type&&!o.x.render).sort((a,b)=>Math.abs(a.k-i)-Math.abs(b.k-i))[0];
+ const cards=a.type==='cards'?a:nearest('cards')?.x, interview=a.type==='interview'?a:nearest('interview')?.x;
+ if(!cards||!interview||cards.render||interview.render)return false;
+ $('.aHead h2').textContent='Topic Vocabulary · Interview';
+ $('.aHead .mech').textContent='Speaking';
+ host.innerHTML='<div class="master-speaking"><section class="master-panel"><h3>'+esc(cards.title)+'</h3><div id="master-vocab"></div></section><section class="master-panel"><h3>'+esc(interview.title)+'</h3><p class="master-statement"><b>Task:</b> Listen and answer each question. You have 40 seconds per answer. Give two or three sentences.</p><div id="master-interview"></div></section></div>';
+ TYPES.cards(cards,$('#master-vocab'),true);
+ TYPES.interview(interview,$('#master-interview'));
+ return true;
+}
 /* Kahoot: one question at a time, options in 2 columns. items {q (with ___), a, d[], x?, root?} */
 TYPES.kahoot=function(a,el){
  const items=(a.shuffle===false?a.items:shuf(a.items)).map(x=>Object.assign({},x,{o:shuf([x.a].concat(x.d))}));
@@ -192,9 +237,9 @@ function renderLanguagePair(group,current,host){
   check.type='button';status.setAttribute('role','status');top.append(heading,tabs);footer.append(status,check);pane.append(top,sheet,footer);
   const variants=entries.flatMap(({a,i})=>a.type==='fipi'?a.texts.map((x,j)=>({a,i,j,x:x.src?fromBank(x.src,x.title,x.first):x})): [{a,i,j:0}]);
   const drafts=variants.map(()=>Object.create(null));const choices=variants.map(v=>v.a.type==='kahoot'?v.a.items.map(q=>shuf([q.a,...q.d])):null);
-  let active=Math.max(0,variants.findIndex(v=>v.i===current)),controls=[];
+  let active=Math.max(0,variants.findIndex(v=>v.i===current)),controls=[],pager=null;
   function render(){
-   const v=variants[active],a=v.a,d=drafts[active];controls=[];sheet.replaceChildren();status.textContent='';
+   if(pager){pager.close();pager=null;}const v=variants[active],a=v.a,d=drafts[active];controls=[];sheet.replaceChildren();status.textContent='';
    [...tabs.children].forEach((b,k)=>{b.classList.toggle('on',k===active);b.setAttribute('aria-pressed',String(k===active));});
    const title=node('h3','',v.x?.title||a.title);sheet.append(title);
    function field(key,number,answer,options){
@@ -230,6 +275,7 @@ function renderLanguagePair(group,current,host){
     a.items.forEach((q,j)=>{const p=node('p','language-question');p.append(node('b','language-number',j+1),' ',field(j,j+1,a.cols[q[1]],a.cols),' '+q[0]);sheet.append(p);});
    }
    sheet.scrollTop=0;
+   pager=pagerFor(sheet,footer,[...sheet.children].slice(1),title);
   }
   variants.forEach((v,k)=>{const b=node('button','',v.x?.title||v.a.title);b.type='button';b.onclick=()=>{active=k;render();};tabs.append(b);});
   if(variants.length===1)tabs.hidden=true;
@@ -250,61 +296,45 @@ function fixCase(s){return String(s).replace(/^(arespoken|isspoken|wasbuilt|were
 /* Gap match: text with [A]..; parts []; key {A:n} */
 TYPES.gapmatch=function(a,el){
  let sel=null,done=0;const N=Object.keys(a.key).length;
- const paragraphs=a.text.map(p=>{
-  const paragraph=EgeWritten.el('p','');
-  paragraph.append(EgeWritten.htmlNode(esc(p).replace(/\[([A-G1-9])\]/g,(m,g)=>'<button type="button" class="gbtn slot" data-g="'+g+'">'+g+'</button>')));
-  return paragraph;
- });
- const parts=a.parts.map((part,k)=>{
-  const b=EgeWritten.el('button','part');b.type='button';b.dataset.n=k+1;
-  b.append(EgeWritten.el('b','pn',a.partLabels?a.partLabels[k]:k+1),part);
-  return b;
- });
- const root=EgeWritten.render('11',{title:a.textTitle,paragraphs,partControls:parts});el.replaceChildren(root);
- const passage=root.querySelector('.read'),choiceList=root.querySelector('.parts');
- passage.id='gt';choiceList.id='gp';
+ el.innerHTML='<div class="master-reading"><section class="master-panel"><h3>'+esc(a.textTitle||'Reading')+'</h3><div class="master-passage read" id="gt"></div><div class="reading-footer"></div></section><section class="master-panel"><h3>Варианты ответа</h3><div id="gp" class="master-part-list"></div></section></div>';
+ const passage=$('#gt'), choiceList=$('#gp');
+ a.text.forEach(p=>{const el=document.createElement('p');el.innerHTML=esc(p).replace(/\[([A-G1-9])\]/g,(_,g)=>'<button type="button" class="gbtn slot" data-g="'+g+'">'+g+'</button>');passage.append(el);});
+ a.parts.forEach((part,k)=>{const b=document.createElement('button');b.type='button';b.className='part';b.dataset.n=k+1;b.innerHTML='<b class="pn">'+esc(a.partLabels?a.partLabels[k]:k+1)+'</b>'+esc(part);choiceList.append(b);});
+ const readPager=pagerFor(passage,$('.reading-footer'),[...passage.children]);
  const cnt=()=>setCnt(done+' / '+N);cnt();
  $$('#gt .slot').forEach(s=>s.onclick=()=>{if(s.classList.contains('fill'))return;$$('#gt .slot').forEach(x=>x.classList.remove('sel','on'));s.classList.add('sel','on');sel=s});
  $$('#gp .part').forEach(b=>b.onclick=()=>{
-  if(!sel){const first=$$('#gt .slot').find(s=>!s.classList.contains('fill'));if(first){first.classList.add('sel','on');sel=first}else return}
+  if(!sel){const first=$$('#gt .slot').find(s=>!s.classList.contains('fill')&&!s.closest('[hidden]'));if(first){first.classList.add('sel','on');sel=first}else return}
   const g=sel.dataset.g,n=+b.dataset.n;
-  if(a.key[g]===n){sel.classList.remove('sel','on');sel.classList.add('fill','ok');sel.textContent=a.parts[n-1];b.classList.add('used');sel=null;done++;cnt()}
+  if(a.key[g]===n){sel.classList.remove('sel','on');sel.classList.add('fill','ok');sel.textContent=a.parts[n-1];b.classList.add('used');sel=null;done++;cnt();readPager.measure()}
   else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
  });
 };
 
 /* Listening: audio + kahoot questions with explanation */
 TYPES.listen=function(a,host){
- const questions=a.items, answers=questions.map(()=>null), feedback=[], controls=[];
- const audio=EgeWritten.el('audio','');
- audio.controls=true;audio.preload='metadata';audio.src=a.audio;
- audio.setAttribute('aria-label',a.audioLabel||'Audio');
- const rows=questions.map((q,i)=>{
-  const options=shuf([q.a,...q.d]),values=options.map((_,j)=>String(j+1));
-  const control=EgeWritten.el('select','fp-answer-state'),line=EgeWritten.el('div','note');
-  control.append(new Option('…',''),...options.map((text,j)=>new Option(text,values[j])));
-  feedback.push(line);controls.push(control);
-  control.onchange=()=>{
-   if(control.disabled||!control.value)return;
-   const choice=options[Number(control.value)-1],ok=choice===q.a;answers[i]=choice;
-   line.textContent=(ok?'Верно. ':'Неверно. '+q.a+'. ')+(q.x||'');
-   control.classList.add(ok?'fp-right':'fp-wrong');control.disabled=true;
-   setCnt(answers.filter(x=>x!==null).length+' / '+questions.length);
-  };
-  return {label:q.q,options,values,control,feedback:line};
- });
- const root=EgeWritten.render('3–9',{audio,answers:rows});
- const summary=EgeWritten.el('div','navrow'),result=EgeWritten.el('span','note');
- const finish=EgeWritten.el('button','btn main','See result');
- finish.type='button';finish.onclick=()=>{
-  const score=questions.filter((q,i)=>q.a===answers[i]).length;
-  result.textContent=score+' / '+questions.length;
-  feedback.forEach((note,i)=>{if(answers[i]===null)note.textContent=questions[i].a;});
-  controls.forEach(control=>{control.disabled=true;control.classList.add('fp-locked');});
-  finish.disabled=true;
- };
- summary.append(finish,result);root.querySelector('.exam-main').append(summary);
- host.replaceChildren(root);setCnt('0 / '+questions.length);
+ const items=a.items.map(x=>({x,options:shuf([x.a,...x.d])})),answers=items.map(()=>null);
+ let index=0,checked=false;
+ host.innerHTML='<div class="master-listen"><div class="master-player"><button class="pBtn" id="audioPlay" type="button">Play</button><span id="audioTime">00:00 / 00:00</span><input id="audioSeek" type="range" min="0" max="1" step="0.05" value="0" aria-label="Положение записи" disabled><button id="audioStart" class="pBtn" type="button">С начала</button><audio id="masterTrack" preload="metadata"></audio></div><div class="master-listen-tabs" id="masterListenNav"></div><section class="master-panel"><h3 id="masterQuestion"></h3><div id="masterOptions" class="master-options"></div><p id="masterAudioFeedback" role="status"></p><div class="master-listen-footer"><button id="masterCheck" class="pBtn" type="button">Проверить ответы</button><button id="masterNext" class="pBtn" type="button">Следующий вопрос →</button></div></section></div>';
+ const audio=$('#masterTrack'),seek=$('#audioSeek'),play=$('#audioPlay');audio.src=a.audio;
+ function update(){const valid=Number.isFinite(audio.duration)&&audio.duration>0;seek.disabled=!valid;seek.max=valid?audio.duration:1;seek.value=audio.currentTime||0;$('#audioTime').textContent=fmt(audio.currentTime||0)+' / '+fmt(valid?audio.duration:0);play.textContent=audio.paused?'Play':'Pause';}
+ ['loadedmetadata','durationchange','timeupdate','play','pause','ended'].forEach(x=>audio.addEventListener(x,update));audio.addEventListener('error',()=>{$('#audioTime').textContent='Аудио недоступно';});
+ play.onclick=()=>{if(audio.paused)audio.play().catch(()=>{$('#audioTime').textContent='Не удалось запустить аудио';});else audio.pause();};
+ seek.oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=+seek.value;};
+ $('#audioStart').onclick=()=>{audio.currentTime=0;update();};
+ function show(){
+  const item=items[index];$('#masterQuestion').textContent=(index+3)+'. '+item.x.q;
+  $('#masterListenNav').innerHTML=items.map((_,j)=>'<button type="button" class="pBtn '+(index===j?'on':'')+(answers[j]!==null?' filled':'')+'" data-listen-i="'+j+'" aria-pressed="'+(index===j)+'">'+(j+3)+'</button>').join('');
+  $('#masterOptions').innerHTML=item.options.map((o,j)=>'<button type="button" class="master-option '+(answers[index]===j?'sel ':'')+(checked?o===item.x.a?'correct':answers[index]===j?'wrong':'':'')+'" aria-pressed="'+(answers[index]===j)+'" '+(checked?'disabled ':'')+'data-listen-opt="'+j+'"><b>'+(j+1)+'</b><span>'+esc(o)+'</span></button>').join('');
+  $('#masterAudioFeedback').textContent=checked?(item.x.x||''):'';
+  $('#masterCheck').disabled=checked||!answers.some(x=>x!==null);$('#masterNext').disabled=index>=items.length-1;
+  setCnt(checked?items.filter((it,j)=>it.options[answers[j]]===it.x.a).length+' / '+items.length+' верно':answers.filter(x=>x!==null).length+' / '+items.length);
+  $$('#masterListenNav button').forEach(b=>b.onclick=()=>{index=+b.dataset.listenI;show();});
+  $$('#masterOptions button').forEach(b=>b.onclick=()=>{answers[index]=+b.dataset.listenOpt;show();});
+ }
+ $('#masterNext').onclick=()=>{if(index<items.length-1){index++;show();}};
+ $('#masterCheck').onclick=()=>{checked=true;show();};
+ show();
 };
 
 /* Error hunter: text with {wrong|right} tokens */
