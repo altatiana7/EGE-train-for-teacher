@@ -431,3 +431,19 @@ body.education-lesson .aHead h2{font-size:clamp(17px,1.55vw,22px)}
 @media(max-width:1100px){body.education-lesson .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){body.education-lesson .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}body.education-lesson .pTop{flex-wrap:wrap}body.education-lesson .pTop .mini{order:5;width:100%}body.education-lesson .pTitle span{display:none}}
 @media(max-width:420px){body.education-lesson .tiles{grid-template-columns:1fr}body.education-lesson .tile{min-height:88px}body.education-lesson .pTop,body.education-lesson main.pMain{width:calc(100% - 12px)}}
+
+/* Education interview: card sizes itself to the full question and answer. */
+body.education-lesson .iv{grid-template-columns:clamp(100px,15vw,180px) minmax(0,1fr);gap:14px;align-items:center}
+body.education-lesson .iv>div{min-width:0}
+body.education-lesson .ivCard.has-model{height:auto;min-height:210px}
+body.education-lesson .ivCard.has-model .qzIn{display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:210px}
+body.education-lesson .ivCard.has-model .ivF,
+body.education-lesson .ivCard.has-model .ivB{position:relative;inset:auto;grid-area:1/1;min-width:0;min-height:210px;height:auto;padding:16px 24px;overflow-wrap:break-word;line-height:1.35}
+body.education-lesson .ivCard.has-model .ivB{flex-direction:column;align-items:stretch;justify-content:center;gap:12px;text-align:left;background:#fff}
+body.education-lesson .ivQuestion{font-size:clamp(18px,2vw,25px);font-weight:650;color:#203b34}
+body.education-lesson .ivModel{background:var(--s);border-left:4px solid var(--k);border-radius:8px;padding:10px 14px}
+body.education-lesson .ivModel span{display:block;color:var(--k);font:700 12px/1.3 "Segoe UI",Arial,sans-serif;letter-spacing:.055em;text-transform:uppercase;margin-bottom:4px}
+body.education-lesson .ivModel p{margin:0;color:#203b34;font-size:clamp(17px,1.65vw,22px);line-height:1.4;font-weight:400}
+body.education-lesson .iv .ctl{flex-wrap:wrap;gap:6px;margin-top:8px}
+body.education-lesson .iv .ctl select{max-width:100%}
+@media(max-width:600px){body.education-lesson .iv{grid-template-columns:1fr;gap:8px}body.education-lesson .iv>div:first-child{display:flex;justify-content:center}body.education-lesson .ivCard.has-model .ivF,body.education-lesson .ivCard.has-model .ivB{padding:12px;min-height:185px}body.education-lesson .ivCard.has-model,.education-lesson .ivCard.has-model .qzIn{min-height:185px}body.education-lesson .iv .ring{width:88px;height:88px}body.education-lesson .iv .ring>div{width:68px;height:68px}body.education-lesson .iv .ring b{font-size:24px}}
