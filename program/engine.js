@@ -13,7 +13,7 @@ const ICON={
  expand:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 2h5v5M7 14H2V9M14 2 9 7M2 14l5-5"/></svg>'
 };
 const KIND={warm:'Warm-up',listen:'Listening',vocab:'Vocabulary',gram:'Grammar',read:'Reading',write:'Writing',speak:'Speaking'};
-let L,cur=-1,timers=[];
+let L,cur=-1,timers=[];const isEdu=()=>/#edu$/.test(L?.backHref||'');
 function clearT(){try{speechSynthesis.cancel()}catch(e){}timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[];$$('audio').forEach(a=>a.pause());if(window.__au)window.__au.pause()}
 function every(fn,ms){const t=setInterval(fn,ms);timers.push(t);return t}
 function after(fn,ms){const t=setTimeout(fn,ms);timers.push(t);return t}
@@ -21,9 +21,9 @@ function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%
 
 /* ---------- page ---------- */
 window.renderLesson=function(lesson){
- L=lesson;document.body.classList.add('teacher-program-lesson');document.title=L.title+' · Arina EGE - Teacher';
+ L=lesson;document.body.classList.add('teacher-program-lesson');document.body.classList.toggle('education-lesson',isEdu());document.title=L.title+' · Arina EGE - Teacher';
  document.body.innerHTML=`<header class="pTop"><span class="pTag">Teacher</span><div class="pTitle">${esc(L.title)} <span>· ${esc(L.sub||'')}</span></div><div class="mini" id="mini"></div><span class="sp"></span>
- <button class="pBtn" id="lessonHome" style="display:none">${ICON.back} Урок</button><a class="pBtn" href="${esc(L.backHref||'index.html')}">${ICON.home} Программа</a></header>
+ <button class="pBtn" id="lessonHome" style="display:none">${ICON.back} Урок</button><a class="pBtn" href="${esc(L.backHref||'index.html')}">${ICON.home} Программа</a>${isEdu()?'<a class="pBtn edu-hub" href="../index.html">Home</a>':''}</header>
  <main class="pMain" id="main"></main><div class="shade" id="shade"></div>`;
  $('#lessonHome').onclick=home;$('#shade').onclick=unbig;
  $('#mini').innerHTML=L.acts.map((a,i)=>`<button class="k-${a.kind}" title="${esc(a.title)}" data-i="${i}">${i+1}</button>`).join('');
@@ -34,8 +34,8 @@ window.renderLesson=function(lesson){
 function home(){
  clearLayouts();clearT();unbig();cur=-1;$('#lessonHome').style.display='none';$('#mini').style.display='none';
  $('#main').innerHTML=`<div class="lHead"><h1>${esc(L.head||L.title)}</h1><p>${esc(L.goal||'')}</p></div>
- <div class="tiles">${L.acts.map((a,i)=>`<button class="tile k-${a.kind}${a.optional?' opt':''}" data-i="${i}"><span class="mech">${esc(KIND[a.kind]||'')}${a.mech&&a.mech!==KIND[a.kind]?' · '+esc(a.mech):''}</span><b>${esc(a.title)}</b><small>${esc(a.note||'')}</small>${a.ege?`<span class="n">${esc(a.ege)}</span>`:''}</button>`).join('')}</div>
- ${L.footer?`<p class="lNote">${L.footer}</p>`:''}`;
+ <div class="tiles">${L.acts.map((a,i)=>`<button class="tile k-${a.kind}${a.optional?' opt':''}" data-i="${i}"><span class="mech">${isEdu()?String(i+1).padStart(2,'0')+' · ':''}${esc(KIND[a.kind]||'')}${a.mech&&a.mech!==KIND[a.kind]?' · '+esc(a.mech):''}</span><b>${esc(a.title)}</b><small>${esc(a.note||'')}</small>${a.ege?`<span class="n">${esc(a.ege)}</span>`:''}</button>`).join('')}</div>
+ ${L.footer?(isEdu()?`<details class="edu-homework"><summary>Домашнее задание и материалы</summary><p class="lNote">${L.footer}</p></details>`:`<p class="lNote">${L.footer}</p>`):''}`;
  $$('.tile').forEach(t=>t.onclick=()=>open(+t.dataset.i));
 }
 function open(i){
@@ -43,13 +43,13 @@ function open(i){
  $('#lessonHome').style.display='';$('#mini').style.display='';
  $$('#mini button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
  $('#main').innerHTML=`<section class="act k-${a.kind}" id="act"><div class="aHead"><span class="mech">${esc(a.mech||KIND[a.kind])}</span>${a.ege?`<span class="ege">${esc(a.ege)}</span>`:''}<h2>${esc(a.title)}</h2><span class="sp"></span><span class="cnt" id="cnt"></span>
- <button class="iconBtn" id="restart" title="Сначала">${ICON.restart}</button><button class="iconBtn" id="big" title="Развернуть / свернуть">${ICON.expand}</button></div>
+ ${isEdu()?`<button class="pBtn edu-step" id="eduPrev" ${i===0?'disabled':''} title="Предыдущее упражнение">←</button><button class="pBtn edu-step" id="eduNext" ${i===L.acts.length-1?'disabled':''} title="Следующее упражнение">→</button>`:''}<button class="iconBtn" id="restart" title="Сначала">${ICON.restart}</button><button class="iconBtn" id="big" title="Развернуть / свернуть">${ICON.expand}</button></div>
  ${a.pred?`<div class="pred"><i>Prediction</i><span>${esc(a.pred)}</span></div>`:''}<div id="body"></div>
  ${a.keys?`<div style="margin-top:10px"><button class="keysBtn" id="keysBtn">Ключи</button><div class="keys" id="keys">${a.keys}</div></div>`:''}</section>`;
- $('#restart').onclick=()=>open(i);$('#big').onclick=toggleBig;
+ $('#restart').onclick=()=>open(i);$('#big').onclick=toggleBig;if(isEdu()){$('#eduPrev').onclick=()=>{if(i>0)open(i-1)};$('#eduNext').onclick=()=>{if(i<L.acts.length-1)open(i+1)}}
  if(a.keys)$('#keysBtn').onclick=()=>$('#keys').classList.toggle('on');
- const group=pairedLanguageActivities(L.acts);
- if(group&&group.indices.includes(i)){renderLanguagePair(group,i,$('#body'));}else if(!renderSpeakingPair(a,i,$('#body'))){const f=a.render||TYPES[a.type];if(f)f(a,$('#body'));else $('#body').textContent='Тип задания не найден: '+a.type;}
+ const group=isEdu()?null:pairedLanguageActivities(L.acts);
+ if(group&&group.indices.includes(i)){renderLanguagePair(group,i,$('#body'));}else if(isEdu()||!renderSpeakingPair(a,i,$('#body'))){const f=a.render||TYPES[a.type];if(f)f(a,$('#body'));else $('#body').textContent='Тип задания не найден: '+a.type;}
  if(a.keys){const keys=$('#keys');$('#keysBtn').onclick=()=>{const dialog=document.createElement('dialog');dialog.className='lesson-keys-dialog';dialog.innerHTML='<form method="dialog"><button class="pBtn">Закрыть</button></form><h3>Ключи для учителя</h3>'+keys.innerHTML;document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal()};}
  scrollTo(0,0);
 }
@@ -84,21 +84,21 @@ TYPES.interview=function(a,el){
  <div class="ctl"><select id="vsel">${V.map((x,k)=>`<option value="${k}">${esc(x.name)}</option>`).join('')}</select><select id="qsel"></select>
  <button id="intro">Intro</button><button class="main" id="play">Play</button><button id="pauseIv" type="button" disabled>Pause</button><button id="replay">Replay</button><button id="stop">Stop</button></div>
  <div class="ctl"><button id="prev">← Назад</button><button id="flip">Перевернуть карточку</button><button id="next">Вперёд →</button></div></div></div>`;
- const au=new Audio(), pauseIv=$('#pauseIv');
+ const au=new Audio(), pauseIv=$('#pauseIv');let utterance=null, speechRun=0;const stopSpeech=()=>{speechRun++;utterance=null;try{window.speechSynthesis?.cancel()}catch{}};layoutClosers.push(stopSpeech);
  const syncPause=()=>{pauseIv.disabled=!au.getAttribute('src')||au.ended;pauseIv.textContent=pauseIv.disabled||!au.paused?'Pause':'Resume';};
  au.addEventListener('play',syncPause);au.addEventListener('pause',syncPause);
- pauseIv.onclick=()=>{if(au.paused)au.play().catch(()=>{});else au.pause();};
+ pauseIv.onclick=()=>{if(utterance){const s=window.speechSynthesis;if(s.paused){s.resume();pauseIv.textContent='Pause'}else{s.pause();pauseIv.textContent='Resume'}return}if(au.paused)au.play().catch(()=>{});else au.pause();};
  const ring=p=>{$('#ring').style.setProperty('--p',p)};
  const stopT=()=>{if(run){clearInterval(run);run=null}};
  const startT=()=>{stopT();left=40;$('#sec').textContent=40;ring(100);const t0=Date.now();run=every(()=>{left=40-(Date.now()-t0)/1000;$('#sec').textContent=Math.max(0,Math.ceil(left));ring(Math.max(0,left/40*100));if(left<=0)stopT()},100)};
  const fillSel=()=>{$('#qsel').innerHTML=V[v].qs.map((x,k)=>`<option value="${k}">Вопрос ${k+1}</option>`).join('')};
- const show=()=>{stopT();au.pause();au.removeAttribute('src');au.load();syncPause();$('#ivc').classList.remove('flip');$('#qnum').textContent=q+1;$('#vname').textContent=V[v].name;$('#qtext').textContent=V[v].qs[q].text;$('#qsel').value=q;$('#sec').textContent=40;ring(100);setCnt((q+1)+' / '+V[v].qs.length)};
- const play=src=>{au.pause();au.src=src;au.currentTime=0;au.play().catch(()=>{})};
+ const show=()=>{stopSpeech();stopT();au.pause();au.removeAttribute('src');au.load();syncPause();$('#ivc').classList.remove('flip');$('#qnum').textContent=q+1;$('#vname').textContent=V[v].name;$('#qtext').textContent=V[v].qs[q].text;$('#qsel').value=q;$('#sec').textContent=40;ring(100);setCnt((q+1)+' / '+V[v].qs.length)};
+ const play=(src,words)=>{stopSpeech();au.pause();if(src){au.src=src;au.currentTime=0;au.play().catch(()=>{});return}au.removeAttribute('src');au.load();const s=window.speechSynthesis;if(!s||!window.SpeechSynthesisUtterance){$('#vname').textContent='Audio unavailable on this device';return}const runId=speechRun;const u=new SpeechSynthesisUtterance(words);u.lang='en-GB';u.rate=.88;const voices=s.getVoices();const voice=voices.find(v=>v.lang==='en-GB'&&/Daniel|George|Ryan|Thomas/i.test(v.name))||voices.find(v=>v.lang==='en-GB');if(voice)u.voice=voice;utterance=u;pauseIv.disabled=false;pauseIv.textContent='Pause';u.onend=()=>{if(runId!==speechRun)return;utterance=null;syncPause();if(au.dataset.q==='1')startT()};u.onerror=()=>{if(runId!==speechRun)return;utterance=null;syncPause();$('#vname').textContent='Speech unavailable — try Play again'};s.speak(u)};
  au.onended=()=>{syncPause();if(au.dataset.q==='1')startT()};
- $('#play').onclick=()=>{au.dataset.q='1';stopT();play(V[v].qs[q].audio)};
- $('#replay').onclick=()=>{au.dataset.q='1';stopT();play(V[v].qs[q].audio)};
- $('#intro').onclick=()=>{au.dataset.q='0';stopT();play(V[v].intro)};
- $('#stop').onclick=()=>{au.pause();au.removeAttribute('src');au.load();syncPause();stopT();$('#sec').textContent=40;ring(100);};
+ $('#play').onclick=()=>{au.dataset.q='1';stopT();play(V[v].qs[q].audio,V[v].qs[q].text)};
+ $('#replay').onclick=()=>{au.dataset.q='1';stopT();play(V[v].qs[q].audio,V[v].qs[q].text)};
+ $('#intro').onclick=()=>{au.dataset.q='0';stopT();play(V[v].intro,'You are going to give an interview. Answer five questions. You have forty seconds to answer each question.')};
+ $('#stop').onclick=()=>{stopSpeech();au.pause();au.removeAttribute('src');au.load();syncPause();stopT();$('#sec').textContent=40;ring(100);};
  $('#flip').onclick=()=>$('#ivc').classList.toggle('flip');
  $('#prev').onclick=()=>{if(q>0){q--;show()}};$('#next').onclick=()=>{if(q<V[v].qs.length-1){q++;show()}};
  $('#vsel').onchange=e=>{v=+e.target.value;q=0;fillSel();show()};$('#qsel').onchange=e=>{q=+e.target.value;show()};
