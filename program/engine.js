@@ -13,7 +13,13 @@ const ICON={
  expand:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 2h5v5M7 14H2V9M14 2 9 7M2 14l5-5"/></svg>'
 };
 const KIND={warm:'Warm-up',listen:'Listening',vocab:'Vocabulary',gram:'Grammar',read:'Reading',write:'Writing',speak:'Speaking'};
-let L,cur=-1,timers=[];const isEdu=()=>/#edu$/.test(L?.backHref||'');
+let L,cur=-1,timers=[],standalone=false;const isEduLesson=l=>/#edu$/.test(l?.backHref||'');const isEdu=()=>isEduLesson(L);const eduGroup=l=>isEduLesson(l)?pairedLanguageActivities(l.acts):null;
+function steps(l){const g=eduGroup(l);return l.acts.map((a,i)=>({a,i})).filter(({i})=>!g||!g.indices.includes(i)||i===Math.min(...g.indices));}
+function groupLabel(l,i){const g=eduGroup(l);return g&&g.indices.includes(i)?'Grammar & Vocabulary':l.acts[i].title;}
+function updateMini(){const st=steps(L);$('#mini').innerHTML=st.map(({a,i},j)=>`<button class="k-${a.kind}" title="${esc(groupLabel(L,i))}" data-i="${i}">${j+1}</button>`).join('');$('#mini button').forEach(b=>b.onclick=()=>open(+b.dataset.i));}
+function selectEducationLesson(id){const next=L.eduWorkspace?.[id];if(!next||next===L)return;clearLayouts();clearT();unbig();L=next;cur=-1;document.title=L.title+' · Arina EGE - Teacher';$('.pTitle').innerHTML=esc(L.title)+' <span>· '+esc(L.sub||'')+'</span>';$('#programBack').href=L.backHref;const u=new URL(location.href);u.searchParams.set('id',id);history.replaceState(null,'',u.href);updateMini();}
+function workspaceHTML(){const entries=Object.entries(L.eduWorkspace);return `<div class="edu-workspace-head"><div><h1>Education and learning</h1><p>Общий рабочий экран · 30.11 – 07.12</p></div><span>Выберите любое упражнение</span></div><div class="edu-workspace">${entries.map(([id,l])=>{const g=eduGroup(l),st=steps(l);return `<section class="edu-lesson-column${l===L?' active':''}"><header><b>${esc(id==='edu-4'?'Lesson 4 · '+l.title.replace('Education · ', ''):l.title.replace('Education · ',''))}</b><small>${esc(l.sub||'')}</small></header><div class="edu-activity-list">${st.map(({a,i},j)=>{const paired=g&&g.indices.includes(i);return `<button type="button" class="edu-activity k-${a.kind}" data-edu-id="${esc(id)}" data-edu-i="${i}" title="${esc(paired?'Грамматика и лексика на одном экране':a.note||a.title)}"><span class="edu-activity-number">${String(j+1).padStart(2,'0')}</span><span class="edu-activity-title">${esc(groupLabel(l,i))}</span><small>${esc(paired?'GRAM / LEX':a.ege||KIND[a.kind])}</small></button>`;}).join('')}</div>${l.footer?`<details class="edu-homework"><summary>Домашнее задание</summary><p>${l.footer}</p></details>`:''}</section>`;}).join('')}</div>`;}
+
 function clearT(){try{speechSynthesis.cancel()}catch(e){}timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[];$$('audio').forEach(a=>a.pause());if(window.__au)window.__au.pause()}
 function every(fn,ms){const t=setInterval(fn,ms);timers.push(t);return t}
 function after(fn,ms){const t=setTimeout(fn,ms);timers.push(t);return t}
@@ -23,33 +29,34 @@ function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%
 window.renderLesson=function(lesson){
  L=lesson;document.body.classList.add('teacher-program-lesson');document.body.classList.toggle('education-lesson',isEdu());document.title=L.title+' · Arina EGE - Teacher';
  document.body.innerHTML=`<header class="pTop"><span class="pTag">Teacher</span><div class="pTitle">${esc(L.title)} <span>· ${esc(L.sub||'')}</span></div><div class="mini" id="mini"></div><span class="sp"></span>
- <button class="pBtn" id="lessonHome" style="display:none">${ICON.back} Урок</button><a class="pBtn" href="${esc(L.backHref||'index.html')}">${ICON.home} Программа</a>${isEdu()?'<a class="pBtn edu-hub" href="../index.html">Home</a>':''}</header>
+ <button class="pBtn" id="lessonHome" style="display:none">${ICON.back} Урок</button><a class="pBtn" id="programBack" href="${esc(L.backHref||'index.html')}">${ICON.home} Программа</a>${isEdu()?'<a class="pBtn edu-hub" href="../index.html">Home</a>':''}</header>
  <main class="pMain" id="main"></main><div class="shade" id="shade"></div>`;
  $('#lessonHome').onclick=home;$('#shade').onclick=unbig;
- $('#mini').innerHTML=L.acts.map((a,i)=>`<button class="k-${a.kind}" title="${esc(a.title)}" data-i="${i}">${i+1}</button>`).join('');
- $$('#mini button').forEach(b=>b.onclick=()=>open(+b.dataset.i));
+ updateMini();
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.body.classList.contains('bigOn'))unbig();else if(cur>-1)home()}});
  home();scrollTo(0,0);
 };
 function home(){
- clearLayouts();clearT();unbig();cur=-1;$('#lessonHome').style.display='none';$('#mini').style.display='none';
+ clearLayouts();clearT();unbig();cur=-1;standalone=false;$('#lessonHome').style.display='none';$('#mini').style.display='none';
+ if(L.eduWorkspace){$('#main').innerHTML=workspaceHTML();$('[data-edu-id]').forEach(b=>b.onclick=()=>{selectEducationLesson(b.dataset.eduId);open(+b.dataset.eduI)});return;}
  $('#main').innerHTML=`<div class="lHead"><h1>${esc(L.head||L.title)}</h1><p>${esc(L.goal||'')}</p></div>
- <div class="tiles">${L.acts.map((a,i)=>`<button class="tile k-${a.kind}${a.optional?' opt':''}" data-i="${i}"><span class="mech">${isEdu()?String(i+1).padStart(2,'0')+' · ':''}${esc(KIND[a.kind]||'')}${a.mech&&a.mech!==KIND[a.kind]?' · '+esc(a.mech):''}</span><b>${esc(a.title)}</b><small>${esc(a.note||'')}</small>${a.ege?`<span class="n">${esc(a.ege)}</span>`:''}</button>`).join('')}</div>
+ <div class="tiles">${steps(L).map(({a,i},j)=>`<button class="tile k-${a.kind}${a.optional?' opt':''}" data-i="${i}"><span class="mech">${isEdu()?String(j+1).padStart(2,'0')+' · ':''}${esc(KIND[a.kind]||'')}${a.mech&&a.mech!==KIND[a.kind]?' · '+esc(a.mech):''}</span><b>${esc(groupLabel(L,i))}</b><small>${esc(eduGroup(L)?.indices.includes(i)?'Две независимые панели · грамматика и лексика':a.note||'')}</small>${a.ege?`<span class="n">${esc(a.ege)}</span>`:''}</button>`).join('')}</div>
  ${L.footer?(isEdu()?`<details class="edu-homework"><summary>Домашнее задание и материалы</summary><p class="lNote">${L.footer}</p></details>`:`<p class="lNote">${L.footer}</p>`):''}`;
  $$('.tile').forEach(t=>t.onclick=()=>open(+t.dataset.i));
 }
-function open(i){
- clearLayouts();clearT();unbig();cur=i;const a=L.acts[i];
+function open(i,solo=false){
+ clearLayouts();clearT();unbig();standalone=solo;const g=eduGroup(L),st=steps(L);if(g&&!solo&&g.indices.includes(i))i=Math.min(...g.indices);const pos=st.findIndex(x=>x.i===(g&&g.indices.includes(i)?Math.min(...g.indices):i));cur=i;const a=L.acts[i];if(!a)return;
  $('#lessonHome').style.display='';$('#mini').style.display='';
- $$('#mini button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+ $('#mini button').forEach(b=>b.classList.toggle('on',+b.dataset.i===(st[pos]?.i??i)));
  $('#main').innerHTML=`<section class="act k-${a.kind}" id="act"><div class="aHead"><span class="mech">${esc(a.mech||KIND[a.kind])}</span>${a.ege?`<span class="ege">${esc(a.ege)}</span>`:''}<h2>${esc(a.title)}</h2><span class="sp"></span><span class="cnt" id="cnt"></span>
- ${isEdu()?`<button class="pBtn edu-step" id="eduPrev" ${i===0?'disabled':''} title="Предыдущее упражнение">←</button><button class="pBtn edu-step" id="eduNext" ${i===L.acts.length-1?'disabled':''} title="Следующее упражнение">→</button>`:''}<button class="iconBtn" id="restart" title="Сначала">${ICON.restart}</button><button class="iconBtn" id="big" title="Развернуть / свернуть">${ICON.expand}</button></div>
+ ${isEdu()?`<button class="pBtn edu-step" id="eduPrev" ${pos<=0?'disabled':''} title="Предыдущее упражнение">←</button><button class="pBtn edu-step" id="eduNext" ${pos>=st.length-1?'disabled':''} title="Следующее упражнение">→</button>`:''}<button class="iconBtn" id="restart" title="Сначала">${ICON.restart}</button><button class="iconBtn" id="big" title="Развернуть / свернуть">${ICON.expand}</button></div>
  ${a.pred?`<div class="pred"><i>Prediction</i><span>${esc(a.pred)}</span></div>`:''}<div id="body"></div>
  ${a.keys?`<div style="margin-top:10px"><button class="keysBtn" id="keysBtn">Ключи</button><div class="keys" id="keys">${a.keys}</div></div>`:''}</section>`;
- $('#restart').onclick=()=>open(i);$('#big').onclick=toggleBig;if(isEdu()){$('#eduPrev').onclick=()=>{if(i>0)open(i-1)};$('#eduNext').onclick=()=>{if(i<L.acts.length-1)open(i+1)}}
+ $('#restart').onclick=()=>open(i,solo);$('#big').onclick=toggleBig;if(isEdu()){$('#eduPrev').onclick=()=>{if(pos>0)open(st[pos-1].i)};$('#eduNext').onclick=()=>{if(pos<st.length-1)open(st[pos+1].i)}}
  if(a.keys)$('#keysBtn').onclick=()=>$('#keys').classList.toggle('on');
- const group=isEdu()?null:pairedLanguageActivities(L.acts);
- if(group&&group.indices.includes(i)){renderLanguagePair(group,i,$('#body'));}else if(isEdu()||!renderSpeakingPair(a,i,$('#body'))){const f=a.render||TYPES[a.type];if(f)f(a,$('#body'));else $('#body').textContent='Тип задания не найден: '+a.type;}
+ const group=solo?null:pairedLanguageActivities(L.acts);
+ if(group&&group.indices.includes(i)){renderLanguagePair(group,i,$('#body'));if(isEdu()){const game=group.left.find(({a})=>a.timer);if(game){const b=document.createElement('button');b.className='pBtn';b.textContent='Speed Game';b.onclick=()=>open(game.i,true);$('.aHead .sp').before(b);}}}else if(isEdu()||!renderSpeakingPair(a,i,$('#body'))){const f=a.render||TYPES[a.type];if(f)f(a,$('#body'));else $('#body').textContent='Тип задания не найден: '+a.type;}
+ if(solo&&isEdu()&&g){const b=document.createElement('button');b.className='pBtn';b.textContent='Грамматика + лексика';b.onclick=()=>open(i);$('.aHead .sp').before(b);}
  if(a.keys){const keys=$('#keys');$('#keysBtn').onclick=()=>{const dialog=document.createElement('dialog');dialog.className='lesson-keys-dialog';dialog.innerHTML='<form method="dialog"><button class="pBtn">Закрыть</button></form><h3>Ключи для учителя</h3>'+keys.innerHTML;document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal()};}
  scrollTo(0,0);
 }
@@ -168,7 +175,7 @@ TYPES.kahoot=function(a,el){
  function result(){
   clearT();$('#kq').style.display='none';const wrong=items.map((x,k)=>({x,o:ans[k]})).filter(r=>r.o!==r.x.a);
   $('#kd').innerHTML=`<div class="done"><h3>Result</h3><b class="big">${score} / ${items.length}</b>${wrong.length?`<ul>${wrong.map(r=>`<li>${esc(r.x.q).replace('___',r.o&&r.o!=='—'?`<s>${esc(r.o)}</s> `:'')} <em>${esc(r.x.a)}</em></li>`).join('')}</ul>`:'<p>Без ошибок.</p>'}
-  <div class="qnav"><button class="main" id="again">Play again</button></div></div>`;$('#again').onclick=()=>open(cur);
+  <div class="qnav"><button class="main" id="again">Play again</button></div></div>`;$('#again').onclick=()=>open(cur,standalone);
  }
  $('#pv').onclick=()=>{if(i>0){i--;show()}};$('#nx').onclick=()=>{if(i<items.length-1){i++;show()}else result()};
  show();
