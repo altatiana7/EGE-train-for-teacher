@@ -64,7 +64,7 @@ function open(i,solo=false){
  Array.from(document.querySelectorAll('#mini button')).forEach(b=>b.classList.toggle('on',+b.dataset.i===(st[pos]?.i??i)));
  $('#main').innerHTML=`<section class="act k-${a.kind}" id="act"><div class="aHead"><span class="mech">${esc(a.mech||KIND[a.kind])}</span>${a.ege?`<span class="ege">${esc(a.ege)}</span>`:''}<h2>${esc(a.title)}</h2><span class="sp"></span><span class="cnt" id="cnt"></span>
  ${isEdu()?`<button class="pBtn edu-step" id="eduPrev" ${pos<=0?'disabled':''} title="Предыдущее упражнение">←</button><button class="pBtn edu-step" id="eduNext" ${pos>=st.length-1?'disabled':''} title="Следующее упражнение">→</button>`:''}<button class="iconBtn" id="restart" title="Сначала">${ICON.restart}</button><button class="iconBtn" id="big" title="Развернуть / свернуть">${ICON.expand}</button></div>
- ${a.pred?`<div class="pred"><i>Prediction</i><span>${esc(a.pred)}</span></div>`:''}<div id="body"></div>
+ ${a.pred?`<div class="pred"><i>${esc(a.predLabel||'Prediction')}</i><span>${esc(a.pred)}</span></div>`:''}<div id="body"></div>
  ${keysHtml?`<div style="margin-top:10px"><button class="keysBtn" id="keysBtn">Ключи</button><div class="keys" id="keys">${keysHtml}</div></div>`:''}</section>`;
  $('#restart').onclick=()=>open(i,solo);$('#big').onclick=toggleBig;if(isEdu()){$('#eduPrev').onclick=()=>{if(pos>0)open(st[pos-1].i)};$('#eduNext').onclick=()=>{if(pos<st.length-1)open(st[pos+1].i)}}
  if(keysHtml)$('#keysBtn').onclick=()=>$('#keys').classList.toggle('on');
@@ -93,7 +93,7 @@ function bindKeys(button,keys){
 }
 function panelHTML(a,i){
  return `<section class="edu-panel k-${a.kind}" data-act="${i}"><header class="edu-panel-head"><span class="mech">${esc(a.mech||KIND[a.kind])}</span>${a.ege?`<span class="ege">${esc(a.ege)}</span>`:''}<h3>${esc(a.title)}</h3>${a.optional?'<span class="edu-optional">если останется время</span>':''}<span class="sp"></span><span class="cnt edu-panel-cnt"></span>${a.keys?'<button class="keysBtn" type="button">Ключи</button>':''}</header>
- ${a.pred?`<div class="pred"><i>Prediction</i><span>${esc(a.pred)}</span></div>`:''}<div class="edu-panel-body"></div>${a.keys?`<div class="keys" hidden>${a.keys}</div>`:''}</section>`;
+ ${a.pred?`<div class="pred"><i>${esc(a.predLabel||'Prediction')}</i><span>${esc(a.pred)}</span></div>`:''}<div class="edu-panel-body"></div>${a.keys?`<div class="keys" hidden>${a.keys}</div>`:''}</section>`;
 }
 function renderPanel(a,panel){
  if(!a||!panel)return;
@@ -132,7 +132,8 @@ function openPage(p){
  $('#lessonHome').style.display='';$('#mini').style.display='';
  $$('#mini button').forEach(b=>b.classList.toggle('on',+b.dataset.i===p));
  const template=page.widths&&page.widths.length===page.cols.length?page.widths.map(w=>'minmax(0,'+w+'fr)').join(' '):page.cols.map(()=>'minmax(0,1fr)').join(' ');
- $('#main').innerHTML=`<section class="act edu-page-act" id="act"><div class="aHead"><span class="mech">Страница ${p+1} / ${pages.length}</span><h2>${esc(page.title)}</h2><span class="sp"></span>
+ const tools=(page.tools||[]).map(({i,label})=>{const a=L.acts[i],link=a&&a.links&&a.links[0];return link?`<a class="pBtn edu-tool" href="${esc(link[1])}" target="_blank" rel="noopener" title="${esc(a.title)}">${esc(label||a.title)}</a>`:''}).join('');
+ $('#main').innerHTML=`<section class="act edu-page-act" id="act"><div class="aHead"><span class="mech">Страница ${p+1} / ${pages.length}</span><h2>${esc(page.title)}</h2><span class="sp"></span>${tools}
  <button class="pBtn edu-step" id="eduPrev" ${p<=0?'disabled':''} title="Предыдущая страница">←</button><button class="pBtn edu-step" id="eduNext" ${p>=pages.length-1?'disabled':''} title="Следующая страница">→</button><button class="iconBtn" id="restart" title="Сначала">${ICON.restart}</button><button class="iconBtn" id="big" title="Развернуть / свернуть">${ICON.expand}</button></div>
  <div class="edu-page" id="body" style="grid-template-columns:${template}">${page.cols.map(col=>`<div class="edu-col">${col.map(i=>panelHTML(L.acts[i],i)).join('')}</div>`).join('')}</div></section>`;
  $('#restart').onclick=()=>openPage(p);$('#big').onclick=toggleBig;

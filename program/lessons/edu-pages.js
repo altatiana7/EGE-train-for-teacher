@@ -118,6 +118,34 @@ const MINI_TEST=[
  ['reach a conclusion','прийти к выводу','After comparing the results, the students reached a conclusion about their experiment.',{blank:'reached a conclusion'}]
 ];
 
+/* Аргументы за и против школьной формы: карточки с переводом вместо вкладок. */
+const UNIFORMS=[
+ ['promote equality','способствовать равенству','Uniforms reduce visible differences in clothing and brands.'],
+ ['create a sense of belonging','создавать чувство общности','A uniform helps students feel part of a school community.'],
+ ['encourage discipline','воспитывать дисциплину','A shared dress code supports discipline and expectations.'],
+ ['save time','экономить время','A uniform reduces the time spent choosing clothes.'],
+ ['reduce fashion pressure','снижать давление моды','Uniforms discourage competition over expensive brands.'],
+ ['limit self-expression','ограничивать самовыражение','Strict rules restrict students’ clothing choices.'],
+ ['create expenses','создавать расходы','Special uniforms may be costly for families.'],
+ ['cause discomfort','вызывать дискомфорт','Some clothing may be unsuitable for the weather or activities.'],
+ ['fail to solve bullying','не решать проблему травли','Identical clothing does not eliminate discrimination.'],
+ ['reduce choice','уменьшать выбор','Strict rules may leave students feeling unheard.'],
+ ['argument → explanation → example','аргумент → объяснение → пример','Uniforms may promote equality. When students follow the same dress code, differences in clothing brands are less noticeable.']
+];
+/* Описания фотографий (Устное 4): у каждого задания второй пример на той же странице. */
+const PHOTO_PROJECTS=[
+ ['edu-2',{kind:'speak',type:'speak4',mech:'Photo project',ege:'Устное 4',title:'Learning English',note:'второй пример · 2 фото · 2,5 минуты',img:'img/edu-photos-english.jpg',
+  task:'You and your friend are doing a school project “Learning English”. Leave a voice message explaining your choice of the photos. In 2.5 minutes be ready to:',
+  plan:['explain the choice of the illustrations by briefly describing them and noting the differences','mention the advantages (1–2) of the two ways of learning English','mention the disadvantages (1–2) of the two ways of learning English','express your opinion: which way of learning English you prefer and why'],
+  phrases:['you can study at your own pace','lessons fit your timetable','you can practise speaking with classmates','a teacher explains things face to face','the Internet connection may fail','it is harder to stay focused at home'],
+  keys:'<b>Suggested answer</b><p>Hi Dima, it’s Masha. I’ve found two suitable pictures for our project “Learning English”. I’d like to tell you about the pictures and what I think about the ways of learning English. I guess we should take these illustrations because both of them show teenagers who are learning English. In the first picture, I can see a girl sitting at her desk at home. She is having an online lesson, and there is a teacher on the laptop screen. In the second picture, there are three students in a classroom. They are talking to their teacher, who is standing near the whiteboard. The difference between the pictures is in the place of the lessons: the girl is studying online at home, while the students are having a face-to-face lesson at school. There are some advantages of both ways of learning English. Online lessons are flexible, and you can study at your own pace. In a classroom, you can practise speaking with classmates, and the teacher can explain difficult things face to face. However, both ways also have some disadvantages. The Internet connection may fail, and it is harder to stay focused at home. As for classroom lessons, they are not always convenient because you have to follow a fixed timetable. Personally, I prefer online lessons because they fit my schedule, and I can revise the material later. That’s all for now. Call me back in the evening to discuss the project. Bye.</p>'}],
+ ['edu-5',{kind:'speak',type:'speak4',mech:'Photo project',ege:'Устное 4',title:'Reading for pleasure',note:'второй пример · 2 фото · 2,5 минуты',img:'img/edu-photos-reading.jpg',
+  task:'You and your friend are doing a school project “Reading for pleasure”. Leave a voice message explaining your choice of the photos. In 2.5 minutes be ready to:',
+  plan:['explain the choice of the illustrations by briefly describing them and noting the differences','mention the advantages (1–2) of the two ways of reading','mention the disadvantages (1–2) of the two ways of reading','express your opinion: which way of reading you prefer and why'],
+  phrases:['paper books are pleasant to hold','they do not need a battery','one device can hold hundreds of books','you can read anywhere','paper books are heavy','the battery may run out'],
+  keys:'<b>Suggested answer</b><p>Hi Sveta, it’s Masha. I’ve found two suitable pictures for our project “Reading for pleasure”. I’d like to tell you about the pictures and what I think about the ways of reading. I guess we should take these illustrations because both of them show teenagers who are reading. In the first picture, I can see a boy sitting on a sofa by the window. He is reading a thick paper book. In the second picture, there is a girl on a bus. She is reading an e-book on a tablet. The difference between the pictures is in what the teenagers are reading: a paper book or an electronic book. There are some advantages of both ways of reading. Paper books are pleasant to hold, and they do not need a battery. An e-book is light, and one device can hold hundreds of books, so you can read anywhere. However, both ways also have some disadvantages. Paper books are heavy, and they take a lot of space at home. As for e-books, the battery may run out, and some people find it tiring to read from a screen. Personally, I prefer paper books because I like the smell of a new book and I can make notes in the margins. That’s all for now. Call me back in the evening to discuss the project. Bye.</p>'}]
+];
+
 /* ---------- замена упражнений на карточки ---------- */
 const find=(lesson,title)=>lesson.acts.findIndex(a=>a.title===title);
 function toCards(lesson,title,items,extra){
@@ -137,6 +165,7 @@ if(L['edu-2']){
  toCards(L['edu-2'],'Choose the word · Prepositions',PREPOSITIONS.concat(WORD_PATTERNS),{title:'Prepositions & word patterns',note:'TOPIC CORE · PDF 105–106 · 12 предлогов + 5 сочетаний'});
  toCards(L['edu-2'],'Do or make?',DO_MAKE,{note:'18 выражений · PDF 105'});
  drop(L['edu-2'],'Education · Word patterns in context');
+ toCards(L['edu-2'],'School uniforms · Pros & Cons',UNIFORMS,{note:'11 карточек · TOPIC CORE · PDF 108–109',pred:'Should school uniforms be compulsory? Choose one argument for and one against. Explain each in your own words.',predLabel:'Task',keys:'<b>Example</b><p>Uniforms may promote equality. When students follow the same dress code, differences in clothing brands are less noticeable. For instance, teenagers may feel less pressure to buy expensive clothes.</p>'});
 }
 if(L['edu-4']){
  toCards(L['edu-4'],'University words · linking words',UNIVERSITY_WORDS,{note:'15 слов и связок'});
@@ -148,12 +177,16 @@ if(L['edu-6']){
  toCards(L['edu-6'],'Mini-test · Education',MINI_TEST,{quiz:true,note:'15 фраз · перевод виден, английская фраза скрыта'});
 }
 
+/* ---------- вторые примеры описания фотографий ---------- */
+PHOTO_PROJECTS.forEach(([id,act])=>{const lesson=L[id];if(lesson&&!lesson.acts.some(a=>a.title===act.title))lesson.acts.push(act);});
+
 /* ---------- страницы: 2–3 упражнения на каждой ---------- */
 function setPages(id,defs){
  const lesson=L[id];if(!lesson)return;
  lesson.pages=defs.map(d=>({
   title:d.title,
   widths:d.widths,
+  tools:(d.tools||[]).map(([title,label])=>{const i=find(lesson,title);return i>=0?{i,label}:null}).filter(Boolean),
   cols:d.cols.map(col=>col.map(title=>find(lesson,title)).filter(i=>i>=0))
  })).filter(page=>page.cols.some(col=>col.length));
 }
@@ -163,11 +196,11 @@ setPages('edu-1',[
  {title:'Listening 3–9 · Word formation',cols:[['First weeks at university'],['Remembering for exams']],widths:[1.6,1]}
 ]);
 setPages('edu-2',[
- {title:'Phrasal verbs · Confusing words',cols:[['Phrasal verbs'],['Confusing words · Education']]},
+ {title:'Phrasal verbs · Confusing words · School uniforms',cols:[['Phrasal verbs'],['Confusing words · Education'],['School uniforms · Pros & Cons']],widths:[1.1,1.1,1]},
  {title:'Устное 2 · Three teachers',cols:[['Study with us anywhere at any time!'],['German Language Courses for Teenagers'],['Three teachers']],widths:[1,1,1.3]},
  {title:'Grammar & Vocabulary',cols:[['Further Education · College life'],['Do or make?'],['Prepositions & word patterns']]},
  {title:'Exam Preparation in Russia · Savants',cols:[['Exam Preparation in Russia'],['Savants']]},
- {title:'School uniforms · Taking notes for learning',cols:[['School uniforms · Pros & Cons'],['Taking notes for learning']]}
+ {title:'Photo project · Taking notes · Learning English',cols:[['Taking notes for learning'],['Learning English']]}
 ]);
 setPages('edu-3',[
  {title:'Word families · Interview',cols:[['Word families'],['Interview · Learning habits']]},
@@ -181,8 +214,8 @@ setPages('edu-4',[
 ]);
 setPages('edu-5',[
  {title:'Speaking toolkit · Reading aloud',cols:[['Speaking toolkit · Learning methods'],['Education in Russia']]},
- {title:'Устное 2 · Устное 3',cols:[['Summer Science Workshops'],['Interview · Future of education']]},
- {title:'Устное 4 · Build a comparison',cols:[['Studying'],['Build a comparison · Study methods','Тренировка по ошибкам СтатГрада']],widths:[1.2,1]}
+ {title:'Устное 2 · Устное 3 · Build a comparison',cols:[['Summer Science Workshops'],['Interview · Future of education'],['Build a comparison · Study methods']],widths:[1,1.25,1],tools:[['Тренировка по ошибкам СтатГрада','Тренировка по ошибкам']]},
+ {title:'Photo project · Studying · Reading for pleasure',cols:[['Studying'],['Reading for pleasure']]}
 ]);
 setPages('edu-6',[
  {title:'Письмо 37 · Тренажёр',cols:[['Learning strategies · ответ Милы'],['Письмо 37 по тренажёру','Cheatsheet · Education']],widths:[1.5,1]},
