@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson · Arina EGE - Teacher</title>
-<link rel="stylesheet" href="engine.css?v=20261211pages2">
+<link rel="stylesheet" href="engine.css?v=20261211pages3">
 </head>
 <body>
-<link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="engine.js?v=20261211pages2"></script>
+<link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="engine.js?v=20261211pages3"></script>
 <script src="data/program.js?v=20261210education"></script>
 <script>
 (function(){
@@ -66,12 +66,12 @@
   return;
  }
  /* Education: материалы урока → TOPIC CORE → порядок страниц → урок. */
- load('lessons/edu.js?v=20261211pages2',function(){
-  load('lessons/edu-topic-core.js?v=20261211pages2',function(){
-   load('lessons/edu-pages.js?v=20261211pages2',launch);
+ load('lessons/edu.js?v=20261211pages3',function(){
+  load('lessons/edu-topic-core.js?v=20261211pages3',function(){
+   load('lessons/edu-pages.js?v=20261211pages3',launch);
   },function(){
    window.LESSONS['edu-2'].footer='Не удалось загрузить TOPIC CORE. Обновите страницу. '+(window.LESSONS['edu-2'].footer||'');
-   load('lessons/edu-pages.js?v=20261211pages2',launch);
+   load('lessons/edu-pages.js?v=20261211pages3',launch);
   });
  },()=>showError('Не удалось загрузить материалы урока.'));
 })();

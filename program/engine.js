@@ -92,7 +92,8 @@ function bindKeys(button,keys){
  button.onclick=()=>{const dialog=document.createElement('dialog');dialog.className='lesson-keys-dialog';dialog.innerHTML='<form method="dialog"><button class="pBtn">Закрыть</button></form><h3>Ключи для учителя</h3>'+keys.innerHTML;document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal()};
 }
 function panelHTML(a,i){
- return `<section class="edu-panel k-${a.kind}" data-act="${i}"><header class="edu-panel-head"><span class="mech">${esc(a.mech||KIND[a.kind])}</span>${a.ege?`<span class="ege">${esc(a.ege)}</span>`:''}<h3>${esc(a.title)}</h3>${a.optional?'<span class="edu-optional">если останется время</span>':''}<span class="sp"></span><span class="cnt edu-panel-cnt"></span>${a.keys?'<button class="keysBtn" type="button">Ключи</button>':''}</header>
+ return `<section class="edu-panel k-${a.kind}" data-act="${i}"><header class="edu-panel-head"><span class="mech">${esc(a.mech||KIND[a.kind])}</span>${a.ege?`<span class="ege">${esc(a.ege)}</span>`:''}<h3>${esc(a.title)}</h3>${a.optional?'<span class="edu-optional">если останется время</span>':''}<span class="sp"></span>${a.keys?'<button class="keysBtn" type="button">Ключи</button>':''}</header>
+ <div class="edu-panel-status"><span class="cnt edu-panel-cnt"></span></div>
  ${a.pred?`<div class="pred"><i>${esc(a.predLabel||'Prediction')}</i><span>${esc(a.pred)}</span></div>`:''}<div class="edu-panel-body"></div>${a.keys?`<div class="keys" hidden>${a.keys}</div>`:''}</section>`;
 }
 function renderPanel(a,panel){
@@ -107,6 +108,7 @@ function renderPanel(a,panel){
    const pane=taskSheetPane([{a,i:index}],KIND[a.kind],{current:index,pager:false,title:false});
    body.replaceChildren(pane);
    if(a.type==='kahoot'&&a.timer)attachSpeedGame(pane,a);
+   else if(a.game&&a.game.items)attachSpeedGame(pane,a.game,true);
   }else{
    const f=a.render||TYPES[a.type];
    if(f)f(a,body);else body.textContent='Тип задания не найден: '+a.type;
@@ -114,15 +116,15 @@ function renderPanel(a,panel){
  }finally{scope=null}
  bindKeys($('.keysBtn',panel),$('.keys',panel));
 }
-function attachSpeedGame(pane,a){
- const top=$('.language-pane-top',pane),sheet=$('.language-sheet',pane),footer=$('.language-footer',pane);
+function attachSpeedGame(pane,a,merged){
+ const top=$('.language-pane-top',pane),sheet=$('.language-sheet',pane),footer=$('.language-footer',pane),panel=pane.closest('.edu-panel'),ownPred=panel?$(':scope > .pred',panel):null;
  const game=document.createElement('div'),play=document.createElement('button'),back=document.createElement('button');
  game.className='language-game';game.hidden=true;
- play.type=back.type='button';play.className='pBtn';play.textContent='Speed Game';
+ play.type=back.type='button';play.className='pBtn';play.textContent=merged?'Speed Game · '+a.title:'Speed Game';
  back.className='pBtn';back.textContent='← К списку';back.hidden=true;
- const start=()=>{replay=()=>TYPES.kahoot(a,game);replay()};
- play.onclick=()=>{top.hidden=true;sheet.hidden=true;footer.hidden=true;game.hidden=false;back.hidden=false;start()};
- back.onclick=()=>{replay=null;clearT();game.replaceChildren();game.hidden=true;back.hidden=true;top.hidden=false;sheet.hidden=false;footer.hidden=false};
+ const start=()=>{replay=()=>{game.replaceChildren();if(merged&&a.pred){const p=document.createElement('div');p.className='pred';p.innerHTML='<i>'+esc(a.predLabel||'Prediction')+'</i><span>'+esc(a.pred)+'</span>';game.append(p)}const host=document.createElement('div');game.append(host);TYPES.kahoot(a,host)};replay()};
+ play.onclick=()=>{top.hidden=true;sheet.hidden=true;footer.hidden=true;game.hidden=false;back.hidden=false;if(merged&&ownPred)ownPred.hidden=true;start()};
+ back.onclick=()=>{replay=null;clearT();game.replaceChildren();game.hidden=true;back.hidden=true;top.hidden=false;sheet.hidden=false;footer.hidden=false;if(ownPred)ownPred.hidden=false;if(merged)setCnt('')};
  top.append(play);top.hidden=false;pane.append(game,back);
  layoutClosers.push(()=>{replay=null});
 }
@@ -161,10 +163,31 @@ function renderCardRows(a,el){
  $$('.card-say',el).forEach(b=>b.onclick=()=>say(a.items[+b.dataset.k][0]));
  setCnt(a.items.length+' карточек');
 }
+/* Quizlet deck for Education: one card at a time; the term is on the front, the translation and the example on the back. */
+function renderCardDeck(a,el){
+ const q=s=>el.querySelector(s);
+ const base=a.items.map(x=>x.slice());let items=base,i=0;
+ const rootOf=x=>{const extra=x[3]||'';return typeof extra==='string'?extra:''};
+ const front=x=>{const root=rootOf(x),text=root||x[0];return `<span class="deck-side">${root?'Корень':'Слово'}</span><b class="${text.length>20?'long':''}">${esc(text)}</b>`};
+ const back=x=>{const root=rootOf(x);return `<span class="deck-side">Перевод</span>${root?`<b class="deck-word">${esc(x[0])}</b>`:''}<span class="deck-ru${x[1].length>24?' long':''}">${esc(x[1])}</span>${x[2]?`<small>${esc(x[2])}</small>`:''}`};
+ el.innerHTML=`<div class="qz qzDeck"><div class="card-rows-top"><span>${esc(a.note||'')}</span><button type="button" class="pBtn" data-deck="shuffle" aria-pressed="false">Перемешать</button></div>
+ <div class="qzCard" data-deck="card" tabindex="0" role="button"><div class="qzIn"><div class="qzF"></div><div class="qzB"></div></div></div>
+ <div class="row qzRow"><button type="button" class="pBtn" data-deck="prev" aria-label="Предыдущая карточка">←</button><span class="cnt" data-deck="num"></span><button type="button" class="pBtn" data-deck="flip">Перевернуть</button><button type="button" class="pBtn" data-deck="say">Listen</button><button type="button" class="pBtn" data-deck="next" aria-label="Следующая карточка">→</button></div></div>`;
+ const card=q('[data-deck="card"]'),frontEl=q('.qzF'),backEl=q('.qzB'),num=q('[data-deck="num"]'),shuffle=q('[data-deck="shuffle"]');
+ const show=()=>{const x=items[i];card.classList.remove('flip');frontEl.innerHTML=front(x);backEl.innerHTML=back(x);backEl.setAttribute('aria-hidden','true');frontEl.setAttribute('aria-hidden','false');num.textContent=(i+1)+' / '+items.length;card.setAttribute('aria-label','Карточка '+(i+1)+' из '+items.length+'. Нажмите, чтобы перевернуть')};
+ const go=d=>{i=(i+d+items.length)%items.length;show()};
+ const flip=()=>{const on=card.classList.toggle('flip');frontEl.setAttribute('aria-hidden',String(on));backEl.setAttribute('aria-hidden',String(!on))};
+ card.onclick=flip;q('[data-deck="flip"]').onclick=flip;
+ q('[data-deck="prev"]').onclick=()=>go(-1);q('[data-deck="next"]').onclick=()=>go(1);
+ q('[data-deck="say"]').onclick=()=>say(items[i][0]);
+ card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}else if(e.key==='ArrowLeft')go(-1);else if(e.key==='ArrowRight')go(1)};
+ shuffle.onclick=()=>{const on=shuffle.getAttribute('aria-pressed')!=='true';shuffle.setAttribute('aria-pressed',String(on));items=on?shuf(base):base;i=0;show()};
+ show();setCnt('');
+}
 /* Quizlet cards: items [front, back, example] */
 TYPES.cards=function(a,el){
  const $=(s,r)=>(r||el).querySelector(s),$$=(s,r)=>[...(r||el).querySelectorAll(s)];
- if(isEdu()){renderCardRows(a,el);return;}
+ if(isEdu()){if(a.quiz)renderCardRows(a,el);else renderCardDeck(a,el);return;}
  let i=0;const it=a.shuffle===false?a.items:shuf(a.items);
  el.innerHTML=`<div class="qz"><div><div class="qzCard" id="qc"><div class="qzIn"><div class="qzF" id="qf"></div><div class="qzB" id="qb"></div></div></div>
  <div class="row qzRow"><button class="pBtn" id="qp">←</button><span class="cnt" id="qn"></span><button class="pBtn" id="qflip">Перевернуть</button><button class="pBtn" id="qsay">Listen</button><button class="pBtn" id="qx">→</button></div></div></div>`;

@@ -659,3 +659,35 @@ body.education-lesson .edu-panel .linkAct a{font-size:14px;padding:9px 14px}
  body.education-lesson .card-say{grid-column:3;grid-row:1}
  body.education-lesson .edu-panel .ord,body.education-lesson .edu-panel .mt{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Education: Quizlet deck — one card at a time, flip on click. */
+body.education-lesson .edu-panel .qz.qzDeck{display:block}
+body.education-lesson .edu-panel .qzDeck .card-rows-top{margin-bottom:6px}
+body.education-lesson .edu-panel .qzDeck .card-rows-top .pBtn{font-size:12px;padding:3px 8px}
+body.education-lesson .edu-panel .qzDeck .card-rows-top .pBtn[aria-pressed="true"]{background:var(--k);border-color:var(--k);color:#fff}
+body.education-lesson .edu-panel .qzDeck .qzCard{height:clamp(190px,34vh,250px);outline-offset:3px}
+body.education-lesson .edu-panel .qzDeck .qzF,body.education-lesson .edu-panel .qzDeck .qzB{padding:14px 18px;gap:6px;overflow:auto}
+body.education-lesson .edu-panel .qzDeck .qzF{font-size:clamp(24px,6.2cqw,34px);font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+body.education-lesson .edu-panel .qzDeck .qzF b.long{font-size:.78em}
+body.education-lesson .edu-panel .qzDeck .qzB{font-size:clamp(21px,5.2cqw,28px);line-height:1.2;gap:4px}
+body.education-lesson .edu-panel .qzDeck .qzB .deck-ru.long{font-size:.82em}
+body.education-lesson .edu-panel .qzDeck .qzB small{font-size:clamp(14px,3.6cqw,17px);line-height:1.35;margin-top:6px;max-width:34em}
+body.education-lesson .edu-panel .qzDeck .deck-side{font:700 10.5px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--k);opacity:.75}
+body.education-lesson .edu-panel .qzDeck .deck-word{font-weight:700;color:#203b34}
+body.education-lesson .edu-panel .qzDeck .deck-ru{color:#17634d;font-weight:600}
+body.education-lesson .edu-panel .qzDeck .qzRow{margin-top:10px;gap:6px;flex-wrap:wrap}
+body.education-lesson .edu-panel .qzDeck .qzRow .pBtn{font-size:14px;padding:5px 9px}
+body.education-lesson .edu-panel .qzDeck .qzRow .cnt{font-size:14px;min-width:54px}
+
+/* Education: the score counter sits on its own line under the panel title. */
+body.education-lesson .edu-panel-status{display:flex;justify-content:flex-end;margin:-3px 0 3px}
+body.education-lesson .edu-panel-cnt{font-size:12px;color:#566c63;white-space:nowrap}
+body.education-lesson .edu-panel-cnt:empty{display:none}
+
+/* Education: reading texts are set for reading — larger type, looser lines. */
+body.education-lesson .edu-panel .master-passage p{font-size:16px;line-height:1.6}
+body.education-lesson .edu-panel .master-part-list .part{font-size:16px;line-height:1.3;padding:6px 8px}
+body.education-lesson .edu-panel .language-sheet{font:16px/1.75 "Segoe UI",Arial,sans-serif}
+body.education-lesson .edu-panel .language-input{font-size:15px;height:28px}
+body.education-lesson .edu-panel .language-number{height:22px;min-width:22px}
+body.education-lesson .edu-panel .language-base{font-size:13px}

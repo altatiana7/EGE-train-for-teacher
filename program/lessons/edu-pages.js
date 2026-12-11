@@ -1,6 +1,6 @@
 /* Education · порядок страниц.
-   1. Все слова, глаголы и связки — карточками (слово · перевод · пример), как в Quizlet.
-   2. На странице всегда два-три упражнения, а не одно.
+   1. Все слова, глаголы и связки — карточками Quizlet: одна карточка на экране, переворот по клику.
+   2. На странице два-три упражнения; чтение 11 стоит отдельно, чтобы текст читался целиком.
    3. Повторы убраны: слово остаётся в одном упражнении урока. */
 (function(){
 'use strict';
@@ -158,6 +158,13 @@ function drop(lesson,title){const i=find(lesson,title);if(i>=0)lesson.acts.splic
 
 if(L['edu-1']){
  toCards(L['edu-1'],'Study routines · Collocations',STUDY_ROUTINES,{note:'10 сочетаний · авторская практика'});
+ /* Speed Game «Gerund or infinitive» открывается внутри «Remembering for exams», отдельной панелью не стоит. */
+ const game=find(L['edu-1'],'Gerund or infinitive'),wf=find(L['edu-1'],'Remembering for exams');
+ if(game>=0&&wf>=0){
+  const g=L['edu-1'].acts[game];
+  L['edu-1'].acts[wf].game={kind:g.kind,type:'kahoot',mech:g.mech,title:g.title,timer:g.timer,pred:g.pred,items:g.items};
+  L['edu-1'].acts.splice(game,1);
+ }
 }
 if(L['edu-2']){
  /* «Choose the correct word» повторяет Confusing words и Phrasal verbs, «Prepositions» и
@@ -192,8 +199,8 @@ function setPages(id,defs){
 }
 setPages('edu-1',[
  {title:'Topic vocabulary · Study routines · Interview',cols:[['Topic vocabulary'],['Study routines · Collocations'],['Interview · Education']],widths:[1,1,1.15]},
- {title:'Reading 11 · Gerund or infinitive',cols:[['Singing can help when learning a foreign language'],['Gerund or infinitive']]},
- {title:'Listening 3–9 · Word formation',cols:[['First weeks at university'],['Remembering for exams']],widths:[1.6,1]}
+ {title:'Reading 11 · Singing can help',cols:[['Singing can help when learning a foreign language']]},
+ {title:'Listening 3–9 · Word formation · Speed Game',cols:[['First weeks at university'],['Remembering for exams']],widths:[1.4,1]}
 ]);
 setPages('edu-2',[
  {title:'Phrasal verbs · Confusing words · School uniforms',cols:[['Phrasal verbs'],['Confusing words · Education'],['School uniforms · Pros & Cons']],widths:[1.1,1.1,1]},
