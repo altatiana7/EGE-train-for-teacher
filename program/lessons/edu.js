@@ -1,24 +1,24 @@
 /* Блок 1 · Education and learning (30.11–12.12.2026).
    Источники: курс Крыловой «07 Education and learning» (Lesson 1–3, Homework 1–3, Vocabulary),
-   «ЕГЭ EXPERT» (Крылова), тема Education and learning: устная часть 1–4, аудио интервью 13.mp3 / 14.mp3 (нарезаны по вопросам);
+   «ЕГЭ EXPERT» (Крылова), тема Education and learning: устная часть 1–4, аудио интервью 13.mp3 / 14.mp3 (нарезаны по вопросам: объявление отдельно, каждый вопрос целиком вместе с сигналом);
    ФИПИ 19–29 — задания открытого банка ФИПИ с сайта (раздел «Задания ФИПИ»), темы, которые на уроках ещё не давались.
    Ничего не сохраняется: урок всегда открывается с начала. */
 window.LESSONS=window.LESSONS||{};
 (function(){
-const A='audio/',I='img/';
+const A='audio/',AV='?v=20261211',I='img/';
 const INT=[
- {name:'Interview 1 · Education',intro:A+'edu-int1-intro.mp3',qs:[
-  {sourceAudio:A+'edu-int1-q1.mp3',text:'What is your favourite subject at school? Why?'},
-  {audio:A+'edu-int1-q2.mp3',text:'Do you usually remember things that you have studied?'},
-  {audio:A+'edu-int1-q3.mp3',text:'What sort of techniques do you use to help you remember what you have studied?'},
-  {audio:A+'edu-int1-q4.mp3',text:'How important do you think it is to go to university?'},
-  {audio:A+'edu-int1-q5.mp3',text:'What is the best way to make teenagers motivated to learn?'}]},
- {name:'Interview 2 · Studying in Russia',intro:A+'edu-int2-intro.mp3',qs:[
-  {audio:A+'edu-int2-q1.mp3',text:'Do you enjoy studying? What is your favourite subject at school and why?'},
-  {audio:A+'edu-int2-q2.mp3',text:'When was the last time you took an exam? How was it?'},
-  {audio:A+'edu-int2-q3.mp3',text:'How do you usually revise before the exam? How long does it usually take?'},
-  {audio:A+'edu-int2-q4.mp3',text:'Are any of your friends interested in studying English? Why or why not?'},
-  {audio:A+'edu-int2-q5.mp3',text:'Why is online education getting to be more and more popular? Do you think people will only study online one day?'}]}
+ {name:'Interview 1 · Education',intro:A+'edu-int1-intro.mp3'+AV,qs:[
+  {audio:A+'edu-int1-q1.mp3'+AV,text:'What is your favourite subject at school? Why?'},
+  {audio:A+'edu-int1-q2.mp3'+AV,text:'Do you usually remember things that you have studied?'},
+  {audio:A+'edu-int1-q3.mp3'+AV,text:'What sort of techniques do you use to help you remember what you have studied?'},
+  {audio:A+'edu-int1-q4.mp3'+AV,text:'How important do you think it is to go to university?'},
+  {audio:A+'edu-int1-q5.mp3'+AV,text:'What is the best way to make teenagers motivated to learn?'}]},
+ {name:'Interview 2 · Studying in Russia',intro:A+'edu-int2-intro.mp3'+AV,qs:[
+  {audio:A+'edu-int2-q1.mp3'+AV,text:'Do you enjoy studying? What is your favourite subject at school and why?'},
+  {audio:A+'edu-int2-q2.mp3'+AV,text:'When was the last time you took an exam? How was it?'},
+  {audio:A+'edu-int2-q3.mp3'+AV,text:'How do you usually revise before the exam? How long does it usually take?'},
+  {audio:A+'edu-int2-q4.mp3'+AV,text:'Are any of your friends interested in studying English? Why or why not?'},
+  {audio:A+'edu-int2-q5.mp3'+AV,text:'Why is online education getting to be more and more popular? Do you think people will only study online one day?'}]}
 ];
 const INT_KEYS1='<b>EXPERT · Suggested answers, Part 3 Task 1</b><ol><li>My favourite subject is maths. I like counting and dealing with formulas.</li><li>I remember all the things I have studied quite well. Whenever I need to learn something, I do it quickly. It’s not hard to remember things for me.</li><li>I usually use associations to remember things. For example, when I need to remember some facts, I think of the facts I already know and try to figure out the connection.</li><li>I believe it’s of utmost importance for people to go to university. It teaches certain skills people don’t usually learn at school. People also meet deadlines better if they have studied at university.</li><li>The best way is to give them topics that they are interested in or asking them to draw a parallel between the subject and something they like. This way it’s easier for teenagers to study and they remember things better.</li></ol>';
 const INT_KEYS2='<b>EXPERT · Suggested answers, Part 3 Task 2</b><ol><li>I enjoy studying very much. I do it all the time. My favourite subject at school is English. I have to learn lots of words all the time and this is what I enjoy.</li><li>The last time I took an exam was last week. I took a Literature exam. It was not very hard. I think I’ll get a good grade but I don’t know the results yet.</li><li>I usually use my notebooks to revise. I take lots of notes when I study and it’s very convenient to revise using these notes. It usually takes a few days.</li><li>All of my friends are interested in studying English. It’s a global language and speaking it can give all of us an opportunity to get a decent job. My friends understand this and this is why they learn it.</li><li>Surely, online education is getting more and more popular. It’s very convenient. You can study wherever you want. I don’t think people will only study online though. The advantages of studying in person still outweigh some of the benefits of studying online.</li></ol>';
