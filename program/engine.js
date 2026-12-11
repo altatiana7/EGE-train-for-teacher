@@ -74,29 +74,23 @@ const TYPES={};
 
 /* Education flashcards: every card as one compact row (phrase · translation · example). */
 function renderCardRows(a,el){
- const sp=L.acts.map((x,k)=>({x,k})).filter(o=>/Устное/.test(o.x.ege||'')&&o.k!==cur);
- el.innerHTML=`<div class="qz qzRows${sp.length?'':' solo'}"><div><div class="card-rows-top"><span>${esc(a.note||'')}</span><button type="button" class="pBtn" id="cardToggle" aria-pressed="false">Скрыть переводы</button></div>
- <div class="card-rows" id="cardRows">${a.items.map((x,k)=>`<div class="card-row"><span class="card-n">${k+1}</span><b>${esc(x[0])}</b><span class="card-ru">${esc(x[1])}</span><i>${esc(x[2]||'')}</i><button type="button" class="card-say" data-k="${k}" aria-label="Listen: ${esc(x[0])}" title="Listen">${ICON.say}</button></div>`).join('')}</div></div>
- <div class="qzSide">${sp.length?`<div class="spBox"><i>Speaking</i>${sp.map(o=>`<button class="spBtn k-${o.x.kind}" data-k="${o.k}"><b>${esc(o.x.ege)}</b>${esc(o.x.title)}</button>`).join('')}</div>`:''}</div></div>`;
+ el.innerHTML=`<div class="qz qzRows"><div><div class="card-rows-top"><span>${esc(a.note||'')}</span><button type="button" class="pBtn" id="cardToggle" aria-pressed="false">Скрыть переводы</button></div>
+ <div class="card-rows" id="cardRows">${a.items.map((x,k)=>`<div class="card-row"><span class="card-n">${k+1}</span><b>${esc(x[0])}</b><span class="card-ru">${esc(x[1])}</span><i>${esc(x[2]||'')}</i><button type="button" class="card-say" data-k="${k}" aria-label="Listen: ${esc(x[0])}" title="Listen">${ICON.say}</button></div>`).join('')}</div></div></div>`;
  const toggle=$('#cardToggle',el),rows=$('#cardRows',el);
  toggle.onclick=()=>{const hidden=rows.classList.toggle('hide-ru');toggle.setAttribute('aria-pressed',String(hidden));toggle.textContent=hidden?'Показать переводы':'Скрыть переводы';};
  $$('.card-say',el).forEach(b=>b.onclick=()=>say(a.items[+b.dataset.k][0]));
- $$('.spBtn[data-k]',el).forEach(b=>b.onclick=()=>open(+b.dataset.k));
  setCnt(a.items.length+' карточек');
 }
 /* Quizlet cards: items [front, back, example] */
-TYPES.cards=function(a,el,paired=false){
+TYPES.cards=function(a,el){
  if(isEdu()){renderCardRows(a,el);return;}
  let i=0;const it=a.shuffle===false?a.items:shuf(a.items);
- const sp=paired?[]:L.acts.map((x,k)=>({x,k})).filter(o=>/Устное/.test(o.x.ege||'')&&o.k!==cur);
  el.innerHTML=`<div class="qz"><div><div class="qzCard" id="qc"><div class="qzIn"><div class="qzF" id="qf"></div><div class="qzB" id="qb"></div></div></div>
- <div class="row qzRow"><button class="pBtn" id="qp">←</button><span class="cnt" id="qn"></span><button class="pBtn" id="qflip">Перевернуть</button><button class="pBtn" id="qsay">Listen</button><button class="pBtn" id="qx">→</button></div></div>
- <div class="qzSide">${sp.length?`<div class="spBox"><i>Speaking</i>${sp.map(o=>`<button class="spBtn k-${o.x.kind}" data-k="${o.k}"><b>${esc(o.x.ege)}</b>${esc(o.x.title)}</button>`).join('')}</div>`:''}</div></div></div>`;
+ <div class="row qzRow"><button class="pBtn" id="qp">←</button><span class="cnt" id="qn"></span><button class="pBtn" id="qflip">Перевернуть</button><button class="pBtn" id="qsay">Listen</button><button class="pBtn" id="qx">→</button></div></div></div>`;
  const show=()=>{const x=it[i];$('#qc').classList.remove('flip');$('#qf').textContent=x[0];$('#qb').innerHTML=esc(x[1])+(x[2]?`<small>${esc(x[2])}</small>`:'');$('#qn').textContent=(i+1)+' / '+it.length;setCnt('')};
  $('#qc').onclick=()=>$('#qc').classList.toggle('flip');$('#qflip').onclick=()=>$('#qc').classList.toggle('flip');
  $('#qp').onclick=()=>{i=(i-1+it.length)%it.length;show()};$('#qx').onclick=()=>{i=(i+1)%it.length;show()};
  $('#qsay').onclick=()=>say(it[i][0]);
- $$('.spBtn[data-k]',el).forEach(b=>b.onclick=()=>open(+b.dataset.k));
  show();
 };
 function say(t){try{const S=window.speechSynthesis;if(!S)return;S.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;
@@ -169,7 +163,7 @@ function renderSpeakingPair(a,i,host){
  $('.aHead h2').textContent='Topic Vocabulary · Interview';
  $('.aHead .mech').textContent='Speaking';
  host.innerHTML='<div class="master-speaking"><section class="master-panel"><h3>'+esc(cards.title)+'</h3><div id="master-vocab"></div></section><section class="master-panel"><h3>'+esc(interview.title)+'</h3><p class="master-statement"><b>Task:</b> Listen and answer each question. You have 40 seconds per answer. Give two or three sentences.</p><div id="master-interview"></div></section></div>';
- TYPES.cards(cards,$('#master-vocab'),true);
+ TYPES.cards(cards,$('#master-vocab'));
  TYPES.interview(interview,$('#master-interview'));
  return true;
 }
