@@ -14,19 +14,28 @@ const ICON={
  say:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 6v4H5l3.5 3V3L5 6z"/><path d="M11 5.6a3.4 3.4 0 0 1 0 4.8M12.9 3.9a6 6 0 0 1 0 8.2"/></svg>'
 };
 const KIND={warm:'Warm-up',listen:'Listening',vocab:'Vocabulary',gram:'Grammar',read:'Reading',write:'Writing',speak:'Speaking'};
-let L,cur=-1,timers=[],standalone=false;const isEduLesson=l=>/#edu$/.test(l?.backHref||'');const isEdu=()=>isEduLesson(L);const eduGroup=l=>isEduLesson(l)?pairedLanguageActivities(l.acts):null;
+let L,cur=-1,timers=[],standalone=false,replay=null,scope=null,speechScope=null,panelScopes=[];const isEduLesson=l=>/#edu$/.test(l?.backHref||'');const isEdu=()=>isEduLesson(L);const eduGroup=l=>isEduLesson(l)?pairedLanguageActivities(l.acts):null;
 const pad2=n=>String(n).padStart(2,'0');
 /* Speaking 2 + 3: four direct questions followed by their interview share one screen. */
 function speakingPair(l){const acts=l?.acts||[];for(let i=0;i<acts.length-1;i++){const a=acts[i],b=acts[i+1];if(a.type==='speak2'&&b.type==='interview'&&!a.render&&!b.render)return {left:a,right:b,indices:[i,i+1]};}return null;}
-function steps(l){const g=eduGroup(l),s=speakingPair(l);return l.acts.map((a,i)=>({a,i})).filter(({i})=>!g||!g.indices.includes(i)||i===Math.min(...g.indices)).filter(({i})=>!s||!s.indices.includes(i)||i===s.indices[0]).map((st,j)=>{const pair=!!s&&s.indices.includes(st.i);return {...st,pair,n:s?(pair?s.indices.map(k=>pad2(k+1)).join('–'):pad2(st.i+1)):pad2(j+1),short:s?(pair?s.indices.map(k=>k+1).join('–'):String(st.i+1)):String(j+1)};});}
-function groupLabel(l,i){const g=eduGroup(l),s=speakingPair(l);return g&&g.indices.includes(i)?'Grammar & Vocabulary':s&&s.indices.includes(i)?s.left.title+' + '+s.right.title:l.acts[i].title;}
+function steps(l){if(l.pages)return pageEntries(l);const g=eduGroup(l),s=speakingPair(l);return l.acts.map((a,i)=>({a,i})).filter(({i})=>!g||!g.indices.includes(i)||i===Math.min(...g.indices)).filter(({i})=>!s||!s.indices.includes(i)||i===s.indices[0]).map((st,j)=>{const pair=!!s&&s.indices.includes(st.i);return {...st,pair,n:s?(pair?s.indices.map(k=>pad2(k+1)).join('–'):pad2(st.i+1)):pad2(j+1),short:s?(pair?s.indices.map(k=>k+1).join('–'):String(st.i+1)):String(j+1)};});}
+function groupLabel(l,i){if(l.pages)return l.pages[i]?.title||'';const g=eduGroup(l),s=speakingPair(l);return g&&g.indices.includes(i)?'Grammar & Vocabulary':s&&s.indices.includes(i)?s.left.title+' + '+s.right.title:l.acts[i].title;}
 function updateMini(){const st=steps(L);$('#mini').innerHTML=st.map(({a,i,short,pair})=>`<button class="k-${a.kind}${pair?' wide':''}" title="${esc(groupLabel(L,i))}" data-i="${i}">${short}</button>`).join('');Array.from(document.querySelectorAll('#mini button')).forEach(b=>b.onclick=()=>open(+b.dataset.i));}
 function selectEducationLesson(id){const next=L.eduWorkspace?.[id];if(!next||next===L)return;clearLayouts();clearT();unbig();L=next;cur=-1;document.title=L.title+' · Arina EGE - Teacher';$('.pTitle').innerHTML=esc(L.title)+' <span>· '+esc(L.sub||'')+'</span>';$('#programBack').href=L.backHref;const u=new URL(location.href);u.searchParams.set('id',id);history.replaceState(null,'',u.href);updateMini();}
-function workspaceHTML(){const entries=Object.entries(L.eduWorkspace);return `<div class="edu-workspace-head"><div><h1>Education and learning</h1><p>Общий рабочий экран · 30.11 – 07.12</p></div><span>Выберите любое упражнение</span></div><div class="edu-workspace">${entries.map(([id,l])=>{const g=eduGroup(l),st=steps(l);return `<section class="edu-lesson-column${l===L?' active':''}"><header><b>${esc(id==='edu-4'?'Урок 4':l.title.replace('Education · ',''))}</b><small>${esc(l.sub||'')}</small></header><div class="edu-activity-list">${st.map(({a,i,n,pair})=>{const paired=g&&g.indices.includes(i);return `<button type="button" class="edu-activity k-${a.kind}" data-edu-id="${esc(id)}" data-edu-i="${i}" title="${esc(paired?'Грамматика и лексика на одном экране':pair?'Устное 2 и 3 на одном экране':a.note||a.title)}"><span class="edu-activity-number">${n}</span><span class="edu-activity-title">${esc(groupLabel(l,i))}</span><small>${esc(paired?'GRAM / LEX':pair?'SPEAK 2–3':a.ege||KIND[a.kind])}</small></button>`;}).join('')}</div>${l.footer?`<details class="edu-homework"><summary>Домашнее задание</summary><p>${l.footer}</p></details>`:''}</section>`;}).join('')}</div>`;}
+function workspaceHTML(){const entries=Object.entries(L.eduWorkspace);return `<div class="edu-workspace-head"><div><h1>Education and learning</h1><p>Общий рабочий экран · 30.11 – 07.12</p></div><span>Выберите любую страницу</span></div><div class="edu-workspace">${entries.map(([id,l])=>{const g=eduGroup(l),st=steps(l);return `<section class="edu-lesson-column${l===L?' active':''}"><header><b>${esc(id==='edu-4'?'Урок 4':l.title.replace('Education · ',''))}</b><small>${esc(l.sub||'')}</small></header><div class="edu-activity-list">${st.map(({a,i,n,pair,count})=>{const paired=g&&g.indices.includes(i);return `<button type="button" class="edu-activity k-${a.kind}" data-edu-id="${esc(id)}" data-edu-i="${i}" title="${esc(l.pages?a.note:paired?'Грамматика и лексика на одном экране':pair?'Устное 2 и 3 на одном экране':a.note||a.title)}"><span class="edu-activity-number">${n}</span><span class="edu-activity-title">${esc(groupLabel(l,i))}</span><small>${esc(l.pages?count+' упр.':paired?'GRAM / LEX':pair?'SPEAK 2–3':a.ege||KIND[a.kind])}</small></button>`;}).join('')}</div>${l.footer?`<details class="edu-homework"><summary>Домашнее задание</summary><p>${l.footer}</p></details>`:''}</section>`;}).join('')}</div>`;}
 
-function clearT(){try{speechSynthesis.cancel()}catch(e){}timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[];$$('audio').forEach(a=>a.pause());if(window.__au)window.__au.pause()}
-function every(fn,ms){const t=setInterval(fn,ms);timers.push(t);return t}
-function after(fn,ms){const t=setTimeout(fn,ms);timers.push(t);return t}
+/* Timers, speech and audio belong to the panel that started them; without a panel everything is global. */
+function scoped(fn){const s=scope;return()=>{const prev=scope;scope=s;try{fn()}finally{scope=prev}}}
+function clearT(){
+ const s=scope;
+ try{if(!s||speechScope===s)speechSynthesis.cancel()}catch(e){}
+ (s?[s.timers]:[timers,...panelScopes.map(p=>p.timers)]).forEach(list=>list.forEach(t=>{clearInterval(t);clearTimeout(t)}));
+ if(s)s.timers.length=0;else{timers=[];panelScopes.forEach(p=>p.timers.length=0)}
+ $$('audio',s?s.panel:document).forEach(a=>a.pause());
+ if(window.__au&&(!s||window.__au.__panel===s.panel))window.__au.pause();
+}
+function every(fn,ms){const s=scope,t=setInterval(scoped(fn),ms);(s?s.timers:timers).push(t);return t}
+function after(fn,ms){const s=scope,t=setTimeout(scoped(fn),ms);(s?s.timers:timers).push(t);return t}
 function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 
 /* ---------- page ---------- */
@@ -44,11 +53,12 @@ function home(){
  clearLayouts();clearT();unbig();cur=-1;standalone=false;$('#lessonHome').style.display='none';$('#mini').style.display='none';
  if(L.eduWorkspace){$('#main').innerHTML=workspaceHTML();Array.from(document.querySelectorAll('[data-edu-id]')).forEach(b=>b.onclick=()=>{selectEducationLesson(b.dataset.eduId);open(+b.dataset.eduI)});scrollTo(0,0);return;}
  $('#main').innerHTML=`<div class="lHead"><h1>${esc(L.head||L.title)}</h1><p>${esc(L.goal||'')}</p></div>
- <div class="tiles">${steps(L).map(({a,i,n,pair})=>`<button class="tile k-${a.kind}${a.optional?' opt':''}${pair?' pair':''}" data-i="${i}"><span class="mech">${isEdu()?n+' · ':''}${esc(KIND[a.kind]||'')}${a.mech&&a.mech!==KIND[a.kind]?' · '+esc(a.mech):''}</span><b>${esc(groupLabel(L,i))}</b><small>${esc(pair?'Устное 2 и 3 на одном экране · модели ответов':eduGroup(L)?.indices.includes(i)?'Две независимые панели · грамматика и лексика':a.note||'')}</small>${pair?'<span class="n">Устное 2–3</span>':a.ege?`<span class="n">${esc(a.ege)}</span>`:''}</button>`).join('')}</div>
+ <div class="tiles">${steps(L).map(({a,i,n,pair,count})=>`<button class="tile k-${a.kind}${a.optional?' opt':''}${pair?' pair':''}" data-i="${i}"><span class="mech">${isEdu()?n+' · ':''}${esc(KIND[a.kind]||'')}${a.mech&&a.mech!==KIND[a.kind]?' · '+esc(a.mech):''}</span><b>${esc(groupLabel(L,i))}</b><small>${esc(pair?'Устное 2 и 3 на одном экране · модели ответов':eduGroup(L)?.indices.includes(i)?'Две независимые панели · грамматика и лексика':a.note||'')}</small>${L.pages?`<span class="n">${count} упр.</span>`:pair?'<span class="n">Устное 2–3</span>':a.ege?`<span class="n">${esc(a.ege)}</span>`:''}</button>`).join('')}</div>
  ${L.footer?(isEdu()?`<details class="edu-homework"><summary>Домашнее задание и материалы</summary><p class="lNote">${L.footer}</p></details>`:`<p class="lNote">${L.footer}</p>`):''}`;
  $$('.tile').forEach(t=>t.onclick=()=>open(+t.dataset.i));
 }
 function open(i,solo=false){
+ if(L.pages){openPage(i);return}
  clearLayouts();clearT();unbig();standalone=solo;const g=eduGroup(L),sp=solo?null:speakingPair(L),st=steps(L);if(g&&!solo&&g.indices.includes(i))i=Math.min(...g.indices);if(sp&&sp.indices.includes(i))i=sp.indices[0];const pos=st.findIndex(x=>x.i===i);cur=i;const a=L.acts[i];if(!a)return;const keysHtml=sp&&sp.indices.includes(i)?a.keys||sp.right.keys:a.keys;
  $('#lessonHome').style.display='';$('#mini').style.display='';
  Array.from(document.querySelectorAll('#mini button')).forEach(b=>b.classList.toggle('on',+b.dataset.i===(st[pos]?.i??i)));
@@ -62,27 +72,97 @@ function open(i,solo=false){
  if(sp&&sp.indices.includes(i)){renderSpeakingCombo(sp,$('#body'));}
  else if(group&&group.indices.includes(i)){renderLanguagePair(group,i,$('#body'));if(isEdu()){const game=group.left.find(({a})=>a.timer);if(game){const b=document.createElement('button');b.className='pBtn';b.textContent='Speed Game';b.onclick=()=>open(game.i,true);$('.aHead .sp').before(b);}}}else if(isEdu()||!renderSpeakingPair(a,i,$('#body'))){const f=a.render||TYPES[a.type];if(f)f(a,$('#body'));else $('#body').textContent='Тип задания не найден: '+a.type;}
  if(solo&&isEdu()&&g){const b=document.createElement('button');b.className='pBtn';b.textContent='Грамматика + лексика';b.onclick=()=>open(i);$('.aHead .sp').before(b);}
- if(keysHtml){const keys=$('#keys');$('#keysBtn').onclick=()=>{const dialog=document.createElement('dialog');dialog.className='lesson-keys-dialog';dialog.innerHTML='<form method="dialog"><button class="pBtn">Закрыть</button></form><h3>Ключи для учителя</h3>'+keys.innerHTML;document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal()};}
+ if(keysHtml)bindKeys($('#keysBtn'),$('#keys'));
  scrollTo(0,0);
 }
 function toggleBig(){const act=$('#act');const on=act.classList.toggle('big');document.body.classList.toggle('bigOn',on)}
 function unbig(){const act=$('#act');if(act)act.classList.remove('big');document.body.classList.remove('bigOn')}
-const setCnt=t=>{const c=$('#cnt');if(c)c.innerHTML=t};
+const setCnt=t=>{const c=(scope&&scope.count)||document.querySelector('#cnt');if(c)c.innerHTML=t};
+
+/* ---------- Education pages: two or three activity panels share every screen ---------- */
+const plural=(n,forms)=>{const m=n%100;if(m>10&&m<20)return forms[2];const k=n%10;return k===1?forms[0]:k>1&&k<5?forms[1]:forms[2]};
+function pageEntries(l){
+ return l.pages.map((page,p)=>{
+  const acts=page.cols.flat().map(i=>l.acts[i]).filter(Boolean),first=acts[0]||{};
+  return {a:{kind:first.kind||'warm',title:page.title,mech:acts.length+' '+plural(acts.length,['упражнение','упражнения','упражнений']),note:acts.map(a=>a.title).join(' · '),ege:'',optional:false},i:p,n:pad2(p+1),short:String(p+1),page:p,count:acts.length};
+ });
+}
+function bindKeys(button,keys){
+ if(!button||!keys)return;
+ button.onclick=()=>{const dialog=document.createElement('dialog');dialog.className='lesson-keys-dialog';dialog.innerHTML='<form method="dialog"><button class="pBtn">Закрыть</button></form><h3>Ключи для учителя</h3>'+keys.innerHTML;document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal()};
+}
+function panelHTML(a,i){
+ return `<section class="edu-panel k-${a.kind}" data-act="${i}"><header class="edu-panel-head"><span class="mech">${esc(a.mech||KIND[a.kind])}</span>${a.ege?`<span class="ege">${esc(a.ege)}</span>`:''}<h3>${esc(a.title)}</h3>${a.optional?'<span class="edu-optional">если останется время</span>':''}<span class="sp"></span><span class="cnt edu-panel-cnt"></span>${a.keys?'<button class="keysBtn" type="button">Ключи</button>':''}</header>
+ ${a.pred?`<div class="pred"><i>Prediction</i><span>${esc(a.pred)}</span></div>`:''}<div class="edu-panel-body"></div>${a.keys?`<div class="keys" hidden>${a.keys}</div>`:''}</section>`;
+}
+function renderPanel(a,panel){
+ if(!a||!panel)return;
+ const body=$('.edu-panel-body',panel),count=$('.edu-panel-cnt',panel),index=+panel.dataset.act;
+ const s=panel.__scope||(panel.__scope={panel,count,timers:[]});
+ if(!panelScopes.includes(s))panelScopes.push(s);
+ ['click','input','change','keydown','focusin','pointerdown'].forEach(type=>panel.addEventListener(type,()=>{scope=s},true));
+ scope=s;
+ try{
+  if(!a.render&&['fipi','kahoot','sort'].includes(a.type)&&a.panel!=='quiz'){
+   const pane=taskSheetPane([{a,i:index}],KIND[a.kind],{current:index,pager:false,title:false});
+   body.replaceChildren(pane);
+   if(a.type==='kahoot'&&a.timer)attachSpeedGame(pane,a);
+  }else{
+   const f=a.render||TYPES[a.type];
+   if(f)f(a,body);else body.textContent='Тип задания не найден: '+a.type;
+  }
+ }finally{scope=null}
+ bindKeys($('.keysBtn',panel),$('.keys',panel));
+}
+function attachSpeedGame(pane,a){
+ const top=$('.language-pane-top',pane),sheet=$('.language-sheet',pane),footer=$('.language-footer',pane);
+ const game=document.createElement('div'),play=document.createElement('button'),back=document.createElement('button');
+ game.className='language-game';game.hidden=true;
+ play.type=back.type='button';play.className='pBtn';play.textContent='Speed Game';
+ back.className='pBtn';back.textContent='← К списку';back.hidden=true;
+ const start=()=>{replay=()=>TYPES.kahoot(a,game);replay()};
+ play.onclick=()=>{top.hidden=true;sheet.hidden=true;footer.hidden=true;game.hidden=false;back.hidden=false;start()};
+ back.onclick=()=>{replay=null;clearT();game.replaceChildren();game.hidden=true;back.hidden=true;top.hidden=false;sheet.hidden=false;footer.hidden=false};
+ top.append(play);top.hidden=false;pane.append(game,back);
+ layoutClosers.push(()=>{replay=null});
+}
+function openPage(p){
+ clearLayouts();clearT();unbig();standalone=false;replay=null;cur=p;
+ const pages=L.pages,page=pages[p];if(!page)return;
+ $('#lessonHome').style.display='';$('#mini').style.display='';
+ $$('#mini button').forEach(b=>b.classList.toggle('on',+b.dataset.i===p));
+ const template=page.widths&&page.widths.length===page.cols.length?page.widths.map(w=>'minmax(0,'+w+'fr)').join(' '):page.cols.map(()=>'minmax(0,1fr)').join(' ');
+ $('#main').innerHTML=`<section class="act edu-page-act" id="act"><div class="aHead"><span class="mech">Страница ${p+1} / ${pages.length}</span><h2>${esc(page.title)}</h2><span class="sp"></span>
+ <button class="pBtn edu-step" id="eduPrev" ${p<=0?'disabled':''} title="Предыдущая страница">←</button><button class="pBtn edu-step" id="eduNext" ${p>=pages.length-1?'disabled':''} title="Следующая страница">→</button><button class="iconBtn" id="restart" title="Сначала">${ICON.restart}</button><button class="iconBtn" id="big" title="Развернуть / свернуть">${ICON.expand}</button></div>
+ <div class="edu-page" id="body" style="grid-template-columns:${template}">${page.cols.map(col=>`<div class="edu-col">${col.map(i=>panelHTML(L.acts[i],i)).join('')}</div>`).join('')}</div></section>`;
+ $('#restart').onclick=()=>openPage(p);$('#big').onclick=toggleBig;
+ $('#eduPrev').onclick=()=>{if(p>0)openPage(p-1)};$('#eduNext').onclick=()=>{if(p<pages.length-1)openPage(p+1)};
+ page.cols.forEach(col=>col.forEach(i=>renderPanel(L.acts[i],$(`.edu-panel[data-act="${i}"]`))));
+ scrollTo(0,0);
+}
 
 /* ---------- types ---------- */
 const TYPES={};
 
 /* Education flashcards: every card as one compact row (phrase · translation · example). */
 function renderCardRows(a,el){
- el.innerHTML=`<div class="qz qzRows"><div><div class="card-rows-top"><span>${esc(a.note||'')}</span><button type="button" class="pBtn" id="cardToggle" aria-pressed="false">Скрыть переводы</button></div>
- <div class="card-rows" id="cardRows">${a.items.map((x,k)=>`<div class="card-row"><span class="card-n">${k+1}</span><b>${esc(x[0])}</b><span class="card-ru">${esc(x[1])}</span><i>${esc(x[2]||'')}</i><button type="button" class="card-say" data-k="${k}" aria-label="Listen: ${esc(x[0])}" title="Listen">${ICON.say}</button></div>`).join('')}</div></div></div>`;
+ const quiz=!!a.quiz;
+ const row=(x,k)=>{
+  const extra=x[3]||{},root=typeof extra==='string'?extra:'',blank=extra.blank||'';
+  const example=blank?esc(x[2]||'').replace(esc(blank),`<span class="card-gap">${esc(blank)}</span>`):esc(x[2]||'');
+  return `<div class="card-row${quiz?' quiz':''}" data-k="${k}"><span class="card-n">${k+1}</span><b>${root?`<span class="card-root">${esc(root)}</span>`:''}${esc(x[0])}</b><span class="card-ru">${esc(x[1])}</span><i>${example}</i><button type="button" class="card-say" data-k="${k}" aria-label="Listen: ${esc(x[0])}" title="Listen">${ICON.say}</button></div>`;
+ };
+ el.innerHTML=`<div class="qz qzRows${quiz?' qzQuiz':''}"><div><div class="card-rows-top"><span>${esc(a.note||'')}</span><button type="button" class="pBtn" id="cardToggle" aria-pressed="${quiz?'true':'false'}">${quiz?'Показать ответы':'Скрыть переводы'}</button></div>
+ <div class="card-rows${quiz?' hide-en':''}" id="cardRows">${a.items.map(row).join('')}</div></div></div>`;
  const toggle=$('#cardToggle',el),rows=$('#cardRows',el);
- toggle.onclick=()=>{const hidden=rows.classList.toggle('hide-ru');toggle.setAttribute('aria-pressed',String(hidden));toggle.textContent=hidden?'Показать переводы':'Скрыть переводы';};
+ toggle.onclick=()=>{const hidden=rows.classList.toggle(quiz?'hide-en':'hide-ru');toggle.setAttribute('aria-pressed',String(hidden));toggle.textContent=quiz?(hidden?'Показать ответы':'Скрыть ответы'):(hidden?'Показать переводы':'Скрыть переводы');};
+ if(quiz)$$('.card-row',el).forEach(r=>r.onclick=e=>{if(!e.target.closest('.card-say'))r.classList.toggle('revealed')});
  $$('.card-say',el).forEach(b=>b.onclick=()=>say(a.items[+b.dataset.k][0]));
  setCnt(a.items.length+' карточек');
 }
 /* Quizlet cards: items [front, back, example] */
 TYPES.cards=function(a,el){
+ const $=(s,r)=>(r||el).querySelector(s),$$=(s,r)=>[...(r||el).querySelectorAll(s)];
  if(isEdu()){renderCardRows(a,el);return;}
  let i=0;const it=a.shuffle===false?a.items:shuf(a.items);
  el.innerHTML=`<div class="qz"><div><div class="qzCard" id="qc"><div class="qzIn"><div class="qzF" id="qf"></div><div class="qzB" id="qb"></div></div></div>
@@ -93,17 +173,18 @@ TYPES.cards=function(a,el){
  $('#qsay').onclick=()=>say(it[i][0]);
  show();
 };
-function say(t){try{const S=window.speechSynthesis;if(!S)return;S.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;
+function say(t){try{const S=window.speechSynthesis;if(!S)return;speechScope=scope;S.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;
  const v=S.getVoices().filter(v=>/en-GB/i.test(v.lang));u.voice=v.find(v=>/Natural|Online|Google UK/i.test(v.name))||v[0]||null;S.speak(u)}catch(e){}}
 /* Interview: one card at a time, question only sounds; text on the back; 40 s ring */
 TYPES.interview=function(a,el){
+ const $=(s,r)=>(r||el).querySelector(s),$$=(s,r)=>[...(r||el).querySelectorAll(s)];
  let v=0,q=0,left=40,run=null;const V=a.variants;
  el.innerHTML=`<div class="iv"><div><div class="ring" id="ring"><div><span><b id="sec">40</b><small>секунд</small></span></div></div></div>
  <div><div class="ivCard${V.some(v=>v.qs.some(q=>q.model))?' has-model':''}" id="ivc"><div class="qzIn"><div class="ivF" id="ivFront"><span>Question</span><b id="qnum">1</b><span id="vname"></span></div><div class="ivB" id="ivBack" aria-hidden="true"><div class="ivQuestion" id="qtext"></div><div class="ivModel" id="ivModel" hidden><span>Sample answer</span><p id="ivAnswer"></p></div></div></div></div>
  <div class="ctl"><select id="vsel">${V.map((x,k)=>`<option value="${k}">${esc(x.name)}</option>`).join('')}</select><select id="qsel"></select>
  <button id="intro">Intro</button><button class="main" id="play">Play</button><button id="pauseIv" type="button" disabled>Pause</button><button id="replay">Replay</button><button id="stop">Stop</button></div>
  <div class="ctl"><button id="prev">← Назад</button><button id="flip">Перевернуть карточку</button><button id="next">Вперёд →</button></div></div></div>`;
- const au=new Audio(), pauseIv=$('#pauseIv');let utterance=null, speechRun=0;const stopSpeech=()=>{speechRun++;utterance=null;try{window.speechSynthesis?.cancel()}catch{}};layoutClosers.push(stopSpeech);
+ const au=new Audio(), pauseIv=$('#pauseIv');let utterance=null, speechRun=0;const stopSpeech=()=>{speechRun++;utterance=null;try{window.speechSynthesis?.cancel()}catch{}};layoutClosers.push(()=>{stopSpeech();au.pause()});
  const syncPause=()=>{if(utterance){pauseIv.disabled=false;return}pauseIv.disabled=!au.getAttribute('src')||au.ended;pauseIv.textContent=pauseIv.disabled||!au.paused?'Pause':'Resume';};
  au.addEventListener('play',syncPause);au.addEventListener('pause',syncPause);
  pauseIv.onclick=()=>{if(utterance){const s=window.speechSynthesis;if(s.paused){s.resume();pauseIv.textContent='Pause'}else{s.pause();pauseIv.textContent='Resume'}return}if(au.paused)au.play().catch(()=>{});else au.pause();};
@@ -123,12 +204,12 @@ TYPES.interview=function(a,el){
  $('#flip').onclick=()=>{const flipped=$('#ivc').classList.toggle('flip');$('#ivFront').setAttribute('aria-hidden',String(flipped));$('#ivBack').setAttribute('aria-hidden',String(!flipped));$('#flip').setAttribute('aria-pressed',String(flipped));$('#flip').textContent=flipped?'Скрыть ответ':'Перевернуть карточку'};
  $('#prev').onclick=()=>{if(q>0){q--;show()}};$('#next').onclick=()=>{if(q<V[v].qs.length-1){q++;show()}};
  $('#vsel').onchange=e=>{v=+e.target.value;q=0;fillSel();show()};$('#qsel').onchange=e=>{q=+e.target.value;show()};
- window.__au=au;fillSel();show();
+ au.__panel=el.closest('.edu-panel');window.__au=au;fillSel();show();
 };
 
 
 let layoutClosers=[];
-function clearLayouts(){for(const close of layoutClosers)close();layoutClosers=[];}
+function clearLayouts(){scope=null;for(const close of layoutClosers)close();layoutClosers=[];panelScopes=[];}
 function pagerFor(sheet, slot, items, sticky){
  const nav=document.createElement('div');nav.className='compact-pager';nav.hidden=true;
  const prev=document.createElement('button'),next=document.createElement('button'),label=document.createElement('span');
@@ -179,6 +260,7 @@ function renderSpeakingCombo(pair,host){
 }
 /* Kahoot: one question at a time, options in 2 columns. items {q (with ___), a, d[], x?, root?} */
 TYPES.kahoot=function(a,el){
+ const $=(s,r)=>(r||el).querySelector(s),$$=(s,r)=>[...(r||el).querySelectorAll(s)];
  const items=(a.shuffle===false?a.items:shuf(a.items)).map(x=>Object.assign({},x,{o:shuf([x.a].concat(x.d))}));
  let i=0,score=0;const ans=[];
  el.innerHTML=`<div id="kq"><div class="qbox"><div class="qtext" id="qt"></div>${a.root?'<div class="root" id="qr"></div>':''}</div>${a.timer?'<div class="timer"><i id="tb"></i></div>':''}
@@ -197,7 +279,7 @@ TYPES.kahoot=function(a,el){
  function result(){
   clearT();$('#kq').style.display='none';const wrong=items.map((x,k)=>({x,o:ans[k]})).filter(r=>r.o!==r.x.a);
   $('#kd').innerHTML=`<div class="done"><h3>Result</h3><b class="big">${score} / ${items.length}</b>${wrong.length?`<ul>${wrong.map(r=>`<li>${esc(r.x.q).replace('___',r.o&&r.o!=='—'?`<s>${esc(r.o)}</s> `:'')} <em>${esc(r.x.a)}</em></li>`).join('')}</ul>`:'<p>Без ошибок.</p>'}
-  <div class="qnav"><button class="main" id="again">Play again</button></div></div>`;$('#again').onclick=()=>open(cur,standalone);
+  <div class="qnav"><button class="main" id="again">Play again</button></div></div>`;$('#again').onclick=()=>{if(replay)replay();else open(cur,standalone)};
  }
  $('#pv').onclick=()=>{if(i>0){i--;show()}};$('#nx').onclick=()=>{if(i<items.length-1){i++;show()}else result()};
  show();
@@ -205,11 +287,12 @@ TYPES.kahoot=function(a,el){
 
 /* FIPI continuous text: texts [{title, items:[[sentence with ___, ROOT, answer]]}] ; gap opens on click */
 TYPES.fipi=function(a,el){
+ const $=(s,r)=>(r||el).querySelector(s),$$=(s,r)=>[...(r||el).querySelectorAll(s)];
  let t=0;const T=a.texts.map(x=>x.src?fromBank(x.src,x.title,x.first):x);
  const drafts=T.map(()=>Object.create(null));
  const normalize=v=>String(v??'').toUpperCase().replace(/\s+/g,'').replace(/[’‘]/g,"'");
  el.innerHTML='<div class="fTabs" id="ft"></div><div id="fb" class="program-fipi-screen"></div><div class="qnav program-fipi-footer"><span id="fresult" role="status"></span><button class="main" id="fcheck">Проверить задание</button></div>';
- if(a.keys){const keys=$('#keysBtn');if(keys)keys.parentElement.hidden=true;}
+ if(a.keys){const keys=document.querySelector('#keysBtn');if(keys)keys.parentElement.hidden=true;}
  $('#ft').innerHTML=T.length>1?T.map((x,k)=>`<button data-k="${k}">${esc(x.title)}</button>`).join(''):'';
  $('#ft').hidden=T.length<2;
  $$('#ft button').forEach(b=>b.onclick=()=>{t=+b.dataset.k;show()});
@@ -256,65 +339,68 @@ function pairedLanguageActivities(acts){
 }
 function renderLanguagePair(group,current,host){
  const node=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
- const norm=v=>String(v??'').toUpperCase().replace(/\s+/g,'').replace(/[’‘]/g,"'");
  const aHead=$('.aHead h2');aHead.textContent='Грамматика и лексика';
  const mech=$('.aHead .mech');if(mech)mech.textContent='ЕГЭ';
  const badge=$('.aHead .ege');if(badge)badge.hidden=true;
  const pred=$('.pred');if(pred)pred.hidden=true;
  const keys=$('#keysBtn');if(keys)keys.parentElement.hidden=true;
  const wrap=node('div','language-pair');
- function makeSide(entries,label){
-  const pane=node('section','language-pane'),top=node('div','language-pane-top'),heading=node('strong','',label),tabs=node('div','language-tabs'),sheet=node('div','language-sheet'),footer=node('div','language-footer'),status=node('span','language-status'),check=node('button','language-check','Проверить раздел');
-  check.type='button';status.setAttribute('role','status');top.append(heading,tabs);footer.append(status,check);pane.append(top,sheet,footer);
-  const variants=entries.flatMap(({a,i})=>a.type==='fipi'?a.texts.map((x,j)=>({a,i,j,x:x.src?fromBank(x.src,x.title,x.first):x})): [{a,i,j:0}]);
-  const drafts=variants.map(()=>Object.create(null));const choices=variants.map(v=>v.a.type==='kahoot'?v.a.items.map(q=>shuf([q.a,...q.d])):null);
-  let active=Math.max(0,variants.findIndex(v=>v.i===current)),controls=[],pager=null;
-  function render(){
-   if(pager){pager.close();pager=null;}const v=variants[active],a=v.a,d=drafts[active];controls=[];sheet.replaceChildren();status.textContent='';
-   [...tabs.children].forEach((b,k)=>{b.classList.toggle('on',k===active);b.setAttribute('aria-pressed',String(k===active));});
-   const title=node('h3','',v.x?.title||a.title);sheet.append(title);
-   function field(key,number,answer,options){
-    const e=node(options?'select':'input','language-input');e.setAttribute('aria-label','Ответ '+number);
-    if(options)e.append(new Option('…',''),...options.map(s=>new Option(s,s)));
-    else{e.type='text';e.autocomplete='off';e.spellcheck=false;}
-    e.value=d[key]||'';e.addEventListener('input',()=>{d[key]=e.value;e.classList.remove('ok','bad');status.textContent='';});
-    e.addEventListener('change',()=>{d[key]=e.value;e.classList.remove('ok','bad');status.textContent='';});
-    controls.push({e,answer});return e;
-   }
-   function gap(number,key,answer,base,options){
-    const g=node('span','language-gap');g.append(node('b','language-number',number),field(key,number,answer,options));
-    if(base)g.append(node('b','language-base','('+base+')'));return g;
-   }
-   if(a.type==='fipi'){
-    let n=v.x.first||a.first|| (a.ege==='25–29'?25:19),p;
-    v.x.items.forEach((r,j)=>{
-     if(j%3===0){p=node('p','language-paragraph');sheet.append(p);}else p.append(' ');
-     const [before,...rest]=r[0].split('___');p.append(before);
-     if(rest.length&&r[1])p.append(gap(n++,j,r[2],r[1]));
-     else if(rest.length)p.append('___');
-     p.append(rest.join('___'));
-    });
-   }else if(a.type==='kahoot'){
-    a.items.forEach((q,j)=>{
-     const p=node('p','language-question'),[before,...rest]=q.q.split('___'),num=j+1;
-     p.append(node('b','language-number',num),' '+before);
-     const input=field(j,num,q.a,q.root?null:choices[active][j]);p.append(input);
-     if(q.root)p.append(node('b','language-base','('+q.root+')'));
-     if(rest.length)p.append(rest.join('___'));sheet.append(p);
-    });
-   }else if(a.type==='sort'){
-    a.items.forEach((q,j)=>{const p=node('p','language-question');p.append(node('b','language-number',j+1),' ',field(j,j+1,a.cols[q[1]],a.cols),' '+q[0]);sheet.append(p);});
-   }
-   sheet.scrollTop=0;
-   pager=pagerFor(sheet,footer,[...sheet.children].slice(1),title);
-  }
-  variants.forEach((v,k)=>{const b=node('button','',v.x?.title||v.a.title);b.type='button';b.onclick=()=>{active=k;render();};tabs.append(b);});
-  if(variants.length===1)tabs.hidden=true;
-  check.onclick=()=>{let correct=0,filled=0;controls.forEach(({e,answer})=>{const val=norm(e.value),ok=!!val&&val===norm(answer);if(val)filled++;if(ok)correct++;e.classList.toggle('ok',ok);e.classList.toggle('bad',!!val&&!ok);});status.textContent='Верно: '+correct+' / '+controls.length+(filled<controls.length?' · заполнено '+filled:'');};
-  render();return pane;
- }
- wrap.append(makeSide(group.left,group.left.every(v=>v.a.kind==='vocab')?'Словообразование':'Грамматика'),makeSide(group.right,'Лексика и словообразование'));
+ wrap.append(taskSheetPane(group.left,group.left.every(v=>v.a.kind==='vocab')?'Словообразование':'Грамматика',{current,heading:true}),taskSheetPane(group.right,'Лексика и словообразование',{current,heading:true}));
  host.replaceChildren(wrap);setCnt('');
+}
+/* One scrollable sheet with every answer visible: FIPI texts, gap sentences, sorting. */
+function taskSheetPane(entries,label,opts={}){
+ const node=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+ const norm=v=>String(v??'').toUpperCase().replace(/\s+/g,'').replace(/[’‘]/g,"'");
+ const pane=node('section','language-pane'),top=node('div','language-pane-top'),heading=node('strong','',label),tabs=node('div','language-tabs'),sheet=node('div','language-sheet'),footer=node('div','language-footer'),status=node('span','language-status'),check=node('button','language-check','Проверить раздел');
+ check.type='button';status.setAttribute('role','status');top.append(heading,tabs);footer.append(status,check);pane.append(top,sheet,footer);
+ const variants=entries.flatMap(({a,i})=>a.type==='fipi'?a.texts.map((x,j)=>({a,i,j,x:x.src?fromBank(x.src,x.title,x.first):x})):[{a,i,j:0}]);
+ const drafts=variants.map(()=>Object.create(null));const choices=variants.map(v=>v.a.type==='kahoot'?v.a.items.map(q=>shuf([q.a,...q.d])):null);
+ const many=variants.length>1;
+ let active=Math.max(0,variants.findIndex(v=>v.i===opts.current)),controls=[],pager=null;
+ function render(){
+  if(pager){pager.close();pager=null;}const v=variants[active],a=v.a,d=drafts[active];controls=[];sheet.replaceChildren();status.textContent='';
+  [...tabs.children].forEach((b,k)=>{b.classList.toggle('on',k===active);b.setAttribute('aria-pressed',String(k===active));});
+  const title=node('h3','',v.x?.title||a.title);if(many&&opts.title!==false)sheet.append(title);
+  function field(key,number,answer,options){
+   const e=node(options?'select':'input','language-input');e.setAttribute('aria-label','Ответ '+number);
+   if(options)e.append(new Option('…',''),...options.map(s=>new Option(s,s)));
+   else{e.type='text';e.autocomplete='off';e.spellcheck=false;}
+   e.value=d[key]||'';e.addEventListener('input',()=>{d[key]=e.value;e.classList.remove('ok','bad');status.textContent='';});
+   e.addEventListener('change',()=>{d[key]=e.value;e.classList.remove('ok','bad');status.textContent='';});
+   controls.push({e,answer});return e;
+  }
+  function gap(number,key,answer,base,options){
+   const g=node('span','language-gap');g.append(node('b','language-number',number),field(key,number,answer,options));
+   if(base)g.append(node('b','language-base','('+base+')'));return g;
+  }
+  if(a.type==='fipi'){
+   let n=v.x.first||a.first||(a.ege==='25–29'?25:19),p;
+   v.x.items.forEach((r,j)=>{
+    if(j%3===0){p=node('p','language-paragraph');sheet.append(p);}else p.append(' ');
+    const [before,...rest]=r[0].split('___');p.append(before);
+    if(rest.length&&r[1])p.append(gap(n++,j,r[2],r[1]));
+    else if(rest.length)p.append('___');
+    p.append(rest.join('___'));
+   });
+  }else if(a.type==='kahoot'){
+   a.items.forEach((q,j)=>{
+    const p=node('p','language-question'),[before,...rest]=q.q.split('___'),num=j+1;
+    p.append(node('b','language-number',num),' '+before);
+    const input=field(j,num,q.a,q.root?null:choices[active][j]);p.append(input);
+    if(q.root)p.append(node('b','language-base','('+q.root+')'));
+    if(rest.length)p.append(rest.join('___'));sheet.append(p);
+   });
+  }else if(a.type==='sort'){
+   a.items.forEach((q,j)=>{const p=node('p','language-question');p.append(node('b','language-number',j+1),' ',field(j,j+1,a.cols[q[1]],a.cols),' '+q[0]);sheet.append(p);});
+  }
+  sheet.scrollTop=0;
+  if(opts.pager!==false)pager=pagerFor(sheet,footer,[...sheet.children].filter(el=>el!==title),title);
+ }
+ variants.forEach((v,k)=>{const b=node('button','',v.x?.title||v.a.title);b.type='button';b.onclick=()=>{active=k;render();};tabs.append(b);});
+ tabs.hidden=!many;heading.hidden=!many||!opts.heading;top.hidden=!many&&!opts.heading;
+ check.onclick=()=>{let correct=0,filled=0;controls.forEach(({e,answer})=>{const val=norm(e.value),ok=!!val&&val===norm(answer);if(val)filled++;if(ok)correct++;e.classList.toggle('ok',ok);e.classList.toggle('bad',!!val&&!ok);});status.textContent='Верно: '+correct+' / '+controls.length+(filled<controls.length?' · заполнено '+filled:'');};
+ render();return pane;
 }
 
 function fromBank(sec,title,first){
@@ -326,18 +412,19 @@ function fixCase(s){return String(s).replace(/^(arespoken|isspoken|wasbuilt|were
 
 /* Gap match: text with [A]..; parts []; key {A:n} */
 TYPES.gapmatch=function(a,el){
+ const $=(s,r)=>(r||el).querySelector(s),$$=(s,r)=>[...(r||el).querySelectorAll(s)];
  let sel=null,done=0;const N=Object.keys(a.key).length;
  el.innerHTML='<div class="master-reading"><section class="master-panel"><h3>'+esc(a.textTitle||'Reading')+'</h3><div class="master-passage read" id="gt"></div><div class="reading-footer"></div></section><section class="master-panel"><h3>Варианты ответа</h3><div id="gp" class="master-part-list"></div></section></div>';
  const passage=$('#gt'), choiceList=$('#gp');
  a.text.forEach(p=>{const el=document.createElement('p');el.innerHTML=esc(p).replace(/\[([A-G1-9])\]/g,(_,g)=>'<button type="button" class="gbtn slot" data-g="'+g+'">'+g+'</button>');passage.append(el);});
  a.parts.forEach((part,k)=>{const b=document.createElement('button');b.type='button';b.className='part';b.dataset.n=k+1;b.innerHTML='<b class="pn">'+esc(a.partLabels?a.partLabels[k]:k+1)+'</b>'+esc(part);choiceList.append(b);});
- const readPager=pagerFor(passage,$('.reading-footer'),[...passage.children]);
+ const readPager=el.closest('.edu-panel')?null:pagerFor(passage,$('.reading-footer'),[...passage.children]);
  const cnt=()=>setCnt(done+' / '+N);cnt();
  $$('#gt .slot').forEach(s=>s.onclick=()=>{if(s.classList.contains('fill'))return;$$('#gt .slot').forEach(x=>x.classList.remove('sel','on'));s.classList.add('sel','on');sel=s});
  $$('#gp .part').forEach(b=>b.onclick=()=>{
   if(!sel){const first=$$('#gt .slot').find(s=>!s.classList.contains('fill')&&!s.closest('[hidden]'));if(first){first.classList.add('sel','on');sel=first}else return}
   const g=sel.dataset.g,n=+b.dataset.n;
-  if(a.key[g]===n){sel.classList.remove('sel','on');sel.classList.add('fill','ok');sel.textContent=a.parts[n-1];b.classList.add('used');sel=null;done++;cnt();readPager.measure()}
+  if(a.key[g]===n){sel.classList.remove('sel','on');sel.classList.add('fill','ok');sel.textContent=a.parts[n-1];b.classList.add('used');sel=null;done++;cnt();if(readPager)readPager.measure()}
   else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
  });
 };
@@ -345,6 +432,7 @@ TYPES.gapmatch=function(a,el){
 /* Listening: audio + kahoot questions with explanation */
 
 function renderEducationListening(a,host){
+ const $=(s,r)=>(r||host).querySelector(s),$$=(s,r)=>[...(r||host).querySelectorAll(s)];
  const items=a.items.map(x=>({x,options:shuf([x.a,...x.d])})),answers=items.map(()=>null);
  const first=a.ege==='3–9'?3:1;
  host.innerHTML='<div class="master-listen edu-listen"><div class="master-player"><button class="pBtn" id="eduAudioPlay" type="button">Play</button><span id="eduAudioTime">0:00 / 0:00</span><input id="eduAudioSeek" type="range" min="0" max="1" step="0.05" value="0" aria-label="Положение записи" disabled><button id="eduAudioStart" class="pBtn" type="button">С начала</button><audio id="eduAudioTrack" preload="metadata"></audio></div><div class="edu-listen-grid" id="eduListenGrid"></div><div class="edu-listen-bottom"><button id="eduListenCheck" class="pBtn" type="button">Проверить ответы</button><button id="eduListenReset" class="pBtn" type="button">Сбросить ответы</button><span id="eduListenScore" role="status"></span></div></div>';
@@ -358,7 +446,7 @@ function renderEducationListening(a,host){
  $('#eduAudioStart').onclick=()=>{if(Number.isFinite(audio.duration))audio.currentTime=0;update()};
  const grid=$('#eduListenGrid');
  grid.innerHTML=items.map(({x,options},i)=>'<section class="edu-listen-question"><label for="eduListen'+i+'"><b>'+(first+i)+'.</b> '+esc(x.q)+'</label><select id="eduListen'+i+'" data-i="'+i+'"><option value="">Выберите ответ…</option>'+options.map((o,j)=>'<option value="'+j+'">'+(j+1)+'. '+esc(o)+'</option>').join('')+'</select><details class="edu-listen-explanation" hidden><summary>Разбор ответа</summary><p></p></details></section>').join('');
- const fields=Array.from(document.querySelectorAll('#eduListenGrid select'));
+ const fields=$$('#eduListenGrid select');
  function progress(){setCnt(answers.filter(x=>x!==null).length+' / '+items.length)}
  fields.forEach((field,i)=>field.onchange=()=>{answers[i]=field.value===''?null:+field.value;field.classList.remove('ok','bad');field.closest('section').querySelector('details').hidden=true;status.textContent='';progress()});
  $('#eduListenCheck').onclick=()=>{let correct=0,filled=0;fields.forEach((field,i)=>{const a=answers[i],item=items[i],ok=a!==null&&item.options[a]===item.x.a;if(a!==null)filled++;if(ok)correct++;field.classList.toggle('ok',ok);field.classList.toggle('bad',a!==null&&!ok);const d=field.closest('section').querySelector('details');d.hidden=a===null;d.open=false;d.querySelector('p').textContent=(ok?'Верно. ':'Правильный ответ: '+item.x.a+'. ')+(item.x.x||'');});status.textContent='Верно: '+correct+' / '+items.length+' · заполнено '+filled};
@@ -368,6 +456,7 @@ function renderEducationListening(a,host){
 }
 
 TYPES.listen=function(a,host){
+ const $=(s,r)=>(r||host).querySelector(s),$$=(s,r)=>[...(r||host).querySelectorAll(s)];
  if(isEdu()){renderEducationListening(a,host);return;}
  const items=a.items.map(x=>({x,options:shuf([x.a,...x.d])})),answers=items.map(()=>null);
  let index=0,checked=false;
@@ -395,6 +484,7 @@ TYPES.listen=function(a,host){
 
 /* Error hunter: text with {wrong|right} tokens */
 TYPES.errorhunt=function(a,el){
+ const $=(s,r)=>(r||el).querySelector(s),$$=(s,r)=>[...(r||el).querySelectorAll(s)];
  let found=0;const parts=[];let N=0;
  const html=a.text.split(/(\{[^}]*\})/).map(seg=>{
   const m=seg.match(/^\{([^|]*)\|([^}]*)\}$/);
@@ -410,6 +500,7 @@ TYPES.errorhunt=function(a,el){
 
 /* Sort: one item at a time into columns */
 TYPES.sort=function(a,el){
+ const $=(s,r)=>(r||el).querySelector(s),$$=(s,r)=>[...(r||el).querySelectorAll(s)];
  const it=shuf(a.items);let i=0,score=0;
  el.innerHTML=`<div class="qbox"><div class="qtext" id="st" style="text-align:center"></div></div><div class="opts">${a.cols.map((c,k)=>`<button class="opt" data-k="${k}" style="justify-content:center;font-weight:700">${esc(c)}</button>`).join('')}</div>
  <div class="so">${a.cols.map((c,k)=>`<div class="col"><h4>${esc(c)}</h4><div id="sc${k}"></div></div>`).join('')}</div>`;
@@ -422,12 +513,13 @@ TYPES.sort=function(a,el){
 
 /* Speaking 4: photos + plan + phrases + timers */
 TYPES.speak4=function(a,el){
+ const $=(s,r)=>(r||el).querySelector(s),$$=(s,r)=>[...(r||el).querySelectorAll(s)];
  el.innerHTML=`<div class="sp4"><div><img src="${esc(a.img)}" alt="Photo 1 and Photo 2"><div class="tmr"><span class="clock" id="clk">2:30</span><button class="main" id="prep">Подготовка 2:30</button><button id="go">Ответ 3:00</button><button id="st">Стоп</button></div></div>
  <div><p style="font-size:16.5px;margin-bottom:8px">${esc(a.task)}</p><ul class="plan">${a.plan.map((p,k)=>`<li><b>${k+1}.</b> ${esc(p)}</li>`).join('')}</ul>${a.phrases?`<div class="chips">${a.phrases.map(p=>`<span>${esc(p)}</span>`).join('')}</div>`:''}</div></div>`;
- clock($('#clk'),{prep:150,go:180});
+ clock($('#clk'),{prep:150,go:180},el);
 };
-function clock(c,set){let run=null;const start=s=>{if(run)clearInterval(run);const t0=Date.now();c.textContent=fmt(s);run=every(()=>{const l=s-(Date.now()-t0)/1000;c.textContent=fmt(l);if(l<=0){clearInterval(run);c.style.color='var(--red)'}},200);c.style.color=''};
- $('#prep').onclick=()=>start(set.prep);$('#go').onclick=()=>start(set.go);$('#st').onclick=()=>{if(run)clearInterval(run)}}
+function clock(c,set,root){const q=s=>(root||document).querySelector(s);let run=null;const start=s=>{if(run)clearInterval(run);const t0=Date.now();c.textContent=fmt(s);run=every(()=>{const l=s-(Date.now()-t0)/1000;c.textContent=fmt(l);if(l<=0){clearInterval(run);c.style.color='var(--red)'}},200);c.style.color=''};
+ q('#prep').onclick=()=>start(set.prep);q('#go').onclick=()=>start(set.go);q('#st').onclick=()=>{if(run)clearInterval(run)}}
 
 /* Speaking 2: ad + 4 points, 20 s each, model question opens on click */
 TYPES.speak2=function(a,el){
@@ -442,6 +534,7 @@ TYPES.speak2=function(a,el){
 
 /* Headings (reading 10): heads [], texts [{label,text}], key {A:n} */
 TYPES.headings=function(a,el){
+ const $=(s,r)=>(r||el).querySelector(s),$$=(s,r)=>[...(r||el).querySelectorAll(s)];
  let t=0,score=0;const got={};
  el.innerHTML=`<div class="hdTabs" id="ht">${a.texts.map((x,k)=>`<button data-k="${k}">${esc(x.label)}</button>`).join('')}</div>
  <div class="hd"><div class="hdText" id="hx"></div><div class="hdList" id="hl">${a.heads.map((h,k)=>`<button class="part" data-n="${k+1}"><span class="pn">${k+1}</span>${esc(h)}</button>`).join('')}</div></div>`;
@@ -456,10 +549,11 @@ TYPES.headings=function(a,el){
 
 /* Image (EXPERT page) with optional timers & audio */
 TYPES.image=function(a,el){
+ const $=(s,r)=>(r||el).querySelector(s),$$=(s,r)=>[...(r||el).querySelectorAll(s)];
  el.innerHTML=`<div class="imgAct"><img src="${esc(a.img)}" alt="${esc(a.title)}"><div class="side">${a.audio?`<div class="player" style="flex-direction:column;align-items:stretch"><span>${esc(a.audioLabel||'Audio')}</span><audio controls preload="metadata" src="${esc(a.audio)}"></audio></div>`:''}
  ${a.timers?`<div class="box"><div class="tmr" style="margin:0;flex-wrap:wrap"><span class="clock" id="clk">${fmt(a.timers[0])}</span><button class="main" id="prep">${esc(a.tl?a.tl[0]:'Подготовка')}</button><button id="go">${esc(a.tl?a.tl[1]:'Ответ')}</button><button id="st">Стоп</button></div></div>`:''}
  ${a.side?`<div class="box">${a.side}</div>`:''}</div></div>`;
- if(a.timers)clock($('#clk'),{prep:a.timers[0],go:a.timers[1]});
+ if(a.timers)clock($('#clk'),{prep:a.timers[0],go:a.timers[1]},el);
 };
 
 /* Sequence: put items in order */
