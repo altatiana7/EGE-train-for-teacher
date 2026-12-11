@@ -43,7 +43,42 @@
   script.onerror=fail||ok;
   document.body.appendChild(script);
  }
+ function limitLessonPages(lesson){
+  if(!Array.isArray(lesson.pages))return;
+  lesson.pages=lesson.pages.flatMap(page=>{
+   let order=page.cols.flat();
+   if(order.length<=2)return [page];
+   // Keep the topic vocabulary with its interview; the extra cards get a separate page.
+   if(lesson===window.LESSONS['edu-1']&&order.some(i=>lesson.acts[i]?.title==='Interview · Education')){
+    const interview=order.find(i=>lesson.acts[i]?.title==='Interview · Education');
+    order=[order[0],interview,...order.filter(i=>i!==order[0]&&i!==interview)];
+   }
+   const tools=[...(page.tools||[])];
+   // A reference link is a shortcut, not a third exercise.
+   order=order.filter(i=>{
+    const a=lesson.acts[i];
+    if(a?.type==='link'&&a.mech==='Cheatsheet'&&a.links?.[0]){
+     tools.push({i,label:'Cheatsheet · Education'});return false;
+    }
+    return true;
+   });
+   const split=[];
+   const heading=i=>{
+    const a=lesson.acts[i];
+    if(a.kind==='gram'&&a.ege)return 'Grammar '+a.ege;
+    if(a.type==='fipi'&&a.ege==='25–29')return 'Word formation '+a.ege;
+    return a.title;
+   };
+   for(let i=0;i<order.length;i+=2){
+    const pair=order.slice(i,i+2);
+    split.push({...page,title:[...new Set(pair.map(heading))].join(' · '),
+      cols:pair.map(act=>[act]),widths:undefined,tools:i===0?tools:[]});
+   }
+   return split;
+  });
+ }
  function launch(){
+  Object.values(window.LESSONS||{}).forEach(limitLessonPages);
   const lesson=Object.hasOwn(window.LESSONS||{},id)?window.LESSONS[id]:null;
   if(!lesson||typeof renderLesson!=='function'){
    showError('Не удалось открыть урок.');
