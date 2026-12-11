@@ -10,15 +10,19 @@ const ICON={
  home:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 7.5 8 2l6 5.5M3.5 6.5V14h9V6.5"/></svg>',
  back:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3 5 8l5 5"/></svg>',
  restart:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4M2.5 2.5v3h3"/></svg>',
- expand:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 2h5v5M7 14H2V9M14 2 9 7M2 14l5-5"/></svg>'
+ expand:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 2h5v5M7 14H2V9M14 2 9 7M2 14l5-5"/></svg>',
+ say:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 6v4H5l3.5 3V3L5 6z"/><path d="M11 5.6a3.4 3.4 0 0 1 0 4.8M12.9 3.9a6 6 0 0 1 0 8.2"/></svg>'
 };
 const KIND={warm:'Warm-up',listen:'Listening',vocab:'Vocabulary',gram:'Grammar',read:'Reading',write:'Writing',speak:'Speaking'};
 let L,cur=-1,timers=[],standalone=false;const isEduLesson=l=>/#edu$/.test(l?.backHref||'');const isEdu=()=>isEduLesson(L);const eduGroup=l=>isEduLesson(l)?pairedLanguageActivities(l.acts):null;
-function steps(l){const g=eduGroup(l);return l.acts.map((a,i)=>({a,i})).filter(({i})=>!g||!g.indices.includes(i)||i===Math.min(...g.indices));}
-function groupLabel(l,i){const g=eduGroup(l);return g&&g.indices.includes(i)?'Grammar & Vocabulary':l.acts[i].title;}
-function updateMini(){const st=steps(L);$('#mini').innerHTML=st.map(({a,i},j)=>`<button class="k-${a.kind}" title="${esc(groupLabel(L,i))}" data-i="${i}">${j+1}</button>`).join('');Array.from(document.querySelectorAll('#mini button')).forEach(b=>b.onclick=()=>open(+b.dataset.i));}
+const pad2=n=>String(n).padStart(2,'0');
+/* Speaking 2 + 3: four direct questions followed by their interview share one screen. */
+function speakingPair(l){const acts=l?.acts||[];for(let i=0;i<acts.length-1;i++){const a=acts[i],b=acts[i+1];if(a.type==='speak2'&&b.type==='interview'&&!a.render&&!b.render)return {left:a,right:b,indices:[i,i+1]};}return null;}
+function steps(l){const g=eduGroup(l),s=speakingPair(l);return l.acts.map((a,i)=>({a,i})).filter(({i})=>!g||!g.indices.includes(i)||i===Math.min(...g.indices)).filter(({i})=>!s||!s.indices.includes(i)||i===s.indices[0]).map((st,j)=>{const pair=!!s&&s.indices.includes(st.i);return {...st,pair,n:s?(pair?s.indices.map(k=>pad2(k+1)).join('–'):pad2(st.i+1)):pad2(j+1),short:s?(pair?s.indices.map(k=>k+1).join('–'):String(st.i+1)):String(j+1)};});}
+function groupLabel(l,i){const g=eduGroup(l),s=speakingPair(l);return g&&g.indices.includes(i)?'Grammar & Vocabulary':s&&s.indices.includes(i)?s.left.title+' + '+s.right.title:l.acts[i].title;}
+function updateMini(){const st=steps(L);$('#mini').innerHTML=st.map(({a,i,short,pair})=>`<button class="k-${a.kind}${pair?' wide':''}" title="${esc(groupLabel(L,i))}" data-i="${i}">${short}</button>`).join('');Array.from(document.querySelectorAll('#mini button')).forEach(b=>b.onclick=()=>open(+b.dataset.i));}
 function selectEducationLesson(id){const next=L.eduWorkspace?.[id];if(!next||next===L)return;clearLayouts();clearT();unbig();L=next;cur=-1;document.title=L.title+' · Arina EGE - Teacher';$('.pTitle').innerHTML=esc(L.title)+' <span>· '+esc(L.sub||'')+'</span>';$('#programBack').href=L.backHref;const u=new URL(location.href);u.searchParams.set('id',id);history.replaceState(null,'',u.href);updateMini();}
-function workspaceHTML(){const entries=Object.entries(L.eduWorkspace);return `<div class="edu-workspace-head"><div><h1>Education and learning</h1><p>Общий рабочий экран · 30.11 – 07.12</p></div><span>Выберите любое упражнение</span></div><div class="edu-workspace">${entries.map(([id,l])=>{const g=eduGroup(l),st=steps(l);return `<section class="edu-lesson-column${l===L?' active':''}"><header><b>${esc(id==='edu-4'?'Урок 4':l.title.replace('Education · ',''))}</b><small>${esc(l.sub||'')}</small></header><div class="edu-activity-list">${st.map(({a,i},j)=>{const paired=g&&g.indices.includes(i);return `<button type="button" class="edu-activity k-${a.kind}" data-edu-id="${esc(id)}" data-edu-i="${i}" title="${esc(paired?'Грамматика и лексика на одном экране':a.note||a.title)}"><span class="edu-activity-number">${String(j+1).padStart(2,'0')}</span><span class="edu-activity-title">${esc(groupLabel(l,i))}</span><small>${esc(paired?'GRAM / LEX':a.ege||KIND[a.kind])}</small></button>`;}).join('')}</div>${l.footer?`<details class="edu-homework"><summary>Домашнее задание</summary><p>${l.footer}</p></details>`:''}</section>`;}).join('')}</div>`;}
+function workspaceHTML(){const entries=Object.entries(L.eduWorkspace);return `<div class="edu-workspace-head"><div><h1>Education and learning</h1><p>Общий рабочий экран · 30.11 – 07.12</p></div><span>Выберите любое упражнение</span></div><div class="edu-workspace">${entries.map(([id,l])=>{const g=eduGroup(l),st=steps(l);return `<section class="edu-lesson-column${l===L?' active':''}"><header><b>${esc(id==='edu-4'?'Урок 4':l.title.replace('Education · ',''))}</b><small>${esc(l.sub||'')}</small></header><div class="edu-activity-list">${st.map(({a,i,n,pair})=>{const paired=g&&g.indices.includes(i);return `<button type="button" class="edu-activity k-${a.kind}" data-edu-id="${esc(id)}" data-edu-i="${i}" title="${esc(paired?'Грамматика и лексика на одном экране':pair?'Устное 2 и 3 на одном экране':a.note||a.title)}"><span class="edu-activity-number">${n}</span><span class="edu-activity-title">${esc(groupLabel(l,i))}</span><small>${esc(paired?'GRAM / LEX':pair?'SPEAK 2–3':a.ege||KIND[a.kind])}</small></button>`;}).join('')}</div>${l.footer?`<details class="edu-homework"><summary>Домашнее задание</summary><p>${l.footer}</p></details>`:''}</section>`;}).join('')}</div>`;}
 
 function clearT(){try{speechSynthesis.cancel()}catch(e){}timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[];$$('audio').forEach(a=>a.pause());if(window.__au)window.__au.pause()}
 function every(fn,ms){const t=setInterval(fn,ms);timers.push(t);return t}
@@ -40,24 +44,25 @@ function home(){
  clearLayouts();clearT();unbig();cur=-1;standalone=false;$('#lessonHome').style.display='none';$('#mini').style.display='none';
  if(L.eduWorkspace){$('#main').innerHTML=workspaceHTML();Array.from(document.querySelectorAll('[data-edu-id]')).forEach(b=>b.onclick=()=>{selectEducationLesson(b.dataset.eduId);open(+b.dataset.eduI)});scrollTo(0,0);return;}
  $('#main').innerHTML=`<div class="lHead"><h1>${esc(L.head||L.title)}</h1><p>${esc(L.goal||'')}</p></div>
- <div class="tiles">${steps(L).map(({a,i},j)=>`<button class="tile k-${a.kind}${a.optional?' opt':''}" data-i="${i}"><span class="mech">${isEdu()?String(j+1).padStart(2,'0')+' · ':''}${esc(KIND[a.kind]||'')}${a.mech&&a.mech!==KIND[a.kind]?' · '+esc(a.mech):''}</span><b>${esc(groupLabel(L,i))}</b><small>${esc(eduGroup(L)?.indices.includes(i)?'Две независимые панели · грамматика и лексика':a.note||'')}</small>${a.ege?`<span class="n">${esc(a.ege)}</span>`:''}</button>`).join('')}</div>
+ <div class="tiles">${steps(L).map(({a,i,n,pair})=>`<button class="tile k-${a.kind}${a.optional?' opt':''}${pair?' pair':''}" data-i="${i}"><span class="mech">${isEdu()?n+' · ':''}${esc(KIND[a.kind]||'')}${a.mech&&a.mech!==KIND[a.kind]?' · '+esc(a.mech):''}</span><b>${esc(groupLabel(L,i))}</b><small>${esc(pair?'Устное 2 и 3 на одном экране · модели ответов':eduGroup(L)?.indices.includes(i)?'Две независимые панели · грамматика и лексика':a.note||'')}</small>${pair?'<span class="n">Устное 2–3</span>':a.ege?`<span class="n">${esc(a.ege)}</span>`:''}</button>`).join('')}</div>
  ${L.footer?(isEdu()?`<details class="edu-homework"><summary>Домашнее задание и материалы</summary><p class="lNote">${L.footer}</p></details>`:`<p class="lNote">${L.footer}</p>`):''}`;
  $$('.tile').forEach(t=>t.onclick=()=>open(+t.dataset.i));
 }
 function open(i,solo=false){
- clearLayouts();clearT();unbig();standalone=solo;const g=eduGroup(L),st=steps(L);if(g&&!solo&&g.indices.includes(i))i=Math.min(...g.indices);const pos=st.findIndex(x=>x.i===(g&&g.indices.includes(i)?Math.min(...g.indices):i));cur=i;const a=L.acts[i];if(!a)return;
+ clearLayouts();clearT();unbig();standalone=solo;const g=eduGroup(L),sp=solo?null:speakingPair(L),st=steps(L);if(g&&!solo&&g.indices.includes(i))i=Math.min(...g.indices);if(sp&&sp.indices.includes(i))i=sp.indices[0];const pos=st.findIndex(x=>x.i===i);cur=i;const a=L.acts[i];if(!a)return;const keysHtml=sp&&sp.indices.includes(i)?a.keys||sp.right.keys:a.keys;
  $('#lessonHome').style.display='';$('#mini').style.display='';
  Array.from(document.querySelectorAll('#mini button')).forEach(b=>b.classList.toggle('on',+b.dataset.i===(st[pos]?.i??i)));
  $('#main').innerHTML=`<section class="act k-${a.kind}" id="act"><div class="aHead"><span class="mech">${esc(a.mech||KIND[a.kind])}</span>${a.ege?`<span class="ege">${esc(a.ege)}</span>`:''}<h2>${esc(a.title)}</h2><span class="sp"></span><span class="cnt" id="cnt"></span>
  ${isEdu()?`<button class="pBtn edu-step" id="eduPrev" ${pos<=0?'disabled':''} title="Предыдущее упражнение">←</button><button class="pBtn edu-step" id="eduNext" ${pos>=st.length-1?'disabled':''} title="Следующее упражнение">→</button>`:''}<button class="iconBtn" id="restart" title="Сначала">${ICON.restart}</button><button class="iconBtn" id="big" title="Развернуть / свернуть">${ICON.expand}</button></div>
  ${a.pred?`<div class="pred"><i>Prediction</i><span>${esc(a.pred)}</span></div>`:''}<div id="body"></div>
- ${a.keys?`<div style="margin-top:10px"><button class="keysBtn" id="keysBtn">Ключи</button><div class="keys" id="keys">${a.keys}</div></div>`:''}</section>`;
+ ${keysHtml?`<div style="margin-top:10px"><button class="keysBtn" id="keysBtn">Ключи</button><div class="keys" id="keys">${keysHtml}</div></div>`:''}</section>`;
  $('#restart').onclick=()=>open(i,solo);$('#big').onclick=toggleBig;if(isEdu()){$('#eduPrev').onclick=()=>{if(pos>0)open(st[pos-1].i)};$('#eduNext').onclick=()=>{if(pos<st.length-1)open(st[pos+1].i)}}
- if(a.keys)$('#keysBtn').onclick=()=>$('#keys').classList.toggle('on');
+ if(keysHtml)$('#keysBtn').onclick=()=>$('#keys').classList.toggle('on');
  const group=solo?null:pairedLanguageActivities(L.acts);
- if(group&&group.indices.includes(i)){renderLanguagePair(group,i,$('#body'));if(isEdu()){const game=group.left.find(({a})=>a.timer);if(game){const b=document.createElement('button');b.className='pBtn';b.textContent='Speed Game';b.onclick=()=>open(game.i,true);$('.aHead .sp').before(b);}}}else if(isEdu()||!renderSpeakingPair(a,i,$('#body'))){const f=a.render||TYPES[a.type];if(f)f(a,$('#body'));else $('#body').textContent='Тип задания не найден: '+a.type;}
+ if(sp&&sp.indices.includes(i)){renderSpeakingCombo(sp,$('#body'));}
+ else if(group&&group.indices.includes(i)){renderLanguagePair(group,i,$('#body'));if(isEdu()){const game=group.left.find(({a})=>a.timer);if(game){const b=document.createElement('button');b.className='pBtn';b.textContent='Speed Game';b.onclick=()=>open(game.i,true);$('.aHead .sp').before(b);}}}else if(isEdu()||!renderSpeakingPair(a,i,$('#body'))){const f=a.render||TYPES[a.type];if(f)f(a,$('#body'));else $('#body').textContent='Тип задания не найден: '+a.type;}
  if(solo&&isEdu()&&g){const b=document.createElement('button');b.className='pBtn';b.textContent='Грамматика + лексика';b.onclick=()=>open(i);$('.aHead .sp').before(b);}
- if(a.keys){const keys=$('#keys');$('#keysBtn').onclick=()=>{const dialog=document.createElement('dialog');dialog.className='lesson-keys-dialog';dialog.innerHTML='<form method="dialog"><button class="pBtn">Закрыть</button></form><h3>Ключи для учителя</h3>'+keys.innerHTML;document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal()};}
+ if(keysHtml){const keys=$('#keys');$('#keysBtn').onclick=()=>{const dialog=document.createElement('dialog');dialog.className='lesson-keys-dialog';dialog.innerHTML='<form method="dialog"><button class="pBtn">Закрыть</button></form><h3>Ключи для учителя</h3>'+keys.innerHTML;document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal()};}
  scrollTo(0,0);
 }
 function toggleBig(){const act=$('#act');const on=act.classList.toggle('big');document.body.classList.toggle('bigOn',on)}
@@ -67,8 +72,21 @@ const setCnt=t=>{const c=$('#cnt');if(c)c.innerHTML=t};
 /* ---------- types ---------- */
 const TYPES={};
 
+/* Education flashcards: every card as one compact row (phrase · translation · example). */
+function renderCardRows(a,el){
+ const sp=L.acts.map((x,k)=>({x,k})).filter(o=>/Устное/.test(o.x.ege||'')&&o.k!==cur);
+ el.innerHTML=`<div class="qz qzRows${sp.length?'':' solo'}"><div><div class="card-rows-top"><span>${esc(a.note||'')}</span><button type="button" class="pBtn" id="cardToggle" aria-pressed="false">Скрыть переводы</button></div>
+ <div class="card-rows" id="cardRows">${a.items.map((x,k)=>`<div class="card-row"><span class="card-n">${k+1}</span><b>${esc(x[0])}</b><span class="card-ru">${esc(x[1])}</span><i>${esc(x[2]||'')}</i><button type="button" class="card-say" data-k="${k}" aria-label="Listen: ${esc(x[0])}" title="Listen">${ICON.say}</button></div>`).join('')}</div></div>
+ <div class="qzSide">${sp.length?`<div class="spBox"><i>Speaking</i>${sp.map(o=>`<button class="spBtn k-${o.x.kind}" data-k="${o.k}"><b>${esc(o.x.ege)}</b>${esc(o.x.title)}</button>`).join('')}</div>`:''}</div></div>`;
+ const toggle=$('#cardToggle',el),rows=$('#cardRows',el);
+ toggle.onclick=()=>{const hidden=rows.classList.toggle('hide-ru');toggle.setAttribute('aria-pressed',String(hidden));toggle.textContent=hidden?'Показать переводы':'Скрыть переводы';};
+ $$('.card-say',el).forEach(b=>b.onclick=()=>say(a.items[+b.dataset.k][0]));
+ $$('.spBtn[data-k]',el).forEach(b=>b.onclick=()=>open(+b.dataset.k));
+ setCnt(a.items.length+' карточек');
+}
 /* Quizlet cards: items [front, back, example] */
 TYPES.cards=function(a,el,paired=false){
+ if(isEdu()){renderCardRows(a,el);return;}
  let i=0;const it=a.shuffle===false?a.items:shuf(a.items);
  const sp=paired?[]:L.acts.map((x,k)=>({x,k})).filter(o=>/Устное/.test(o.x.ege||'')&&o.k!==cur);
  el.innerHTML=`<div class="qz"><div><div class="qzCard" id="qc"><div class="qzIn"><div class="qzF" id="qf"></div><div class="qzB" id="qb"></div></div></div>
@@ -154,6 +172,16 @@ function renderSpeakingPair(a,i,host){
  TYPES.cards(cards,$('#master-vocab'),true);
  TYPES.interview(interview,$('#master-interview'));
  return true;
+}
+/* Speaking 2 + 3: four questions and the interview share one screen, each with its model answers. */
+function renderSpeakingCombo(pair,host){
+ const {left,right}=pair;
+ $('.aHead h2').textContent=left.title+' + '+right.title;
+ $('.aHead .mech').textContent='Speaking 2–3';
+ const badge=$('.aHead .ege');if(badge)badge.textContent='Устное 2–3';
+ host.innerHTML='<div class="master-speaking speaking-combo"><section class="master-panel"><h3>'+esc(left.title)+'</h3><div id="comboQuestions"></div></section><section class="master-panel"><h3>'+esc(right.title)+'</h3><p class="master-statement"><b>Task:</b> Listen and answer each question. You have 40 seconds per answer. Give two or three sentences.</p><div id="comboInterview"></div></section></div>';
+ TYPES.speak2(left,$('#comboQuestions'));
+ TYPES.interview(right,$('#comboInterview'));
 }
 /* Kahoot: one question at a time, options in 2 columns. items {q (with ___), a, d[], x?, root?} */
 TYPES.kahoot=function(a,el){
