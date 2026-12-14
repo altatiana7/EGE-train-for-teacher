@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson · Arina EGE - Teacher</title>
-<link rel="stylesheet" href="engine.css?v=20261211pages2">
+<link rel="stylesheet" href="engine.css?v=20261214eduformat1">
 </head>
 <body>
-<link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="engine.js?v=20261211pages2"></script>
+<link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="engine.js?v=20261214eduformat1"></script>
 <script src="data/program.js?v=20261210education"></script>
 <script>
 (function(){
@@ -35,7 +35,7 @@
   return;
  }
  const isEdu=block.id==='edu';
- const combinedIds=['edu-1','edu-2','edu-4'];
+ const combinedIds=['edu-1','edu-2','edu-3','edu-4','edu-5','edu-6'];
  function load(src,ok,fail){
   const script=document.createElement('script');
   script.src=src;
@@ -45,37 +45,50 @@
  }
  function limitLessonPages(lesson){
   if(!Array.isArray(lesson.pages))return;
-  lesson.pages=lesson.pages.flatMap(page=>{
-   let order=page.cols.flat();
-   if(order.length<=2)return [page];
-   // Keep the topic vocabulary with its interview; the extra cards get a separate page.
-   if(lesson===window.LESSONS['edu-1']&&order.some(i=>lesson.acts[i]?.title==='Interview · Education')){
-    const interview=order.find(i=>lesson.acts[i]?.title==='Interview · Education');
-    order=[order[0],interview,...order.filter(i=>i!==order[0]&&i!==interview)];
+  if(!isEdu)return;
+  const seen=new Set(), pages=[], pending=[];
+  const practiceLabels={
+   'Remembering for exams':'Word formation · Practice (9 gaps)',
+   'Three teachers':'Listening · Practice (9 items)',
+   'Do or make?':'Collocations · Do or make?',
+   'University words · linking words':'Vocabulary · University words and linking words',
+   'Word formation · sentences':'Word formation · Practice',
+   'Essay 38 · which sentence is right?':'Writing 38 · Error correction practice',
+   'Mini-test · Education':'Vocabulary · Review',
+   'Essay plan · повтор':'Writing 38 · Planning practice',
+   'Build a comparison · Study methods':'Speaking 4 · Language practice',
+   'Learning strategies · ответ Милы':'Writing 37 · Error correction practice'
+  };
+  lesson.acts.forEach(a=>{
+   if(practiceLabels[a.title]){a.title=practiceLabels[a.title];delete a.ege;}
+   if(a.type==='cards')delete a.ege;
+   if(a.type==='cards'&&!a.quiz){
+    const words=new Set();
+    a.items=a.items.filter(x=>{const key=String(x[0]).trim().toLowerCase();if(words.has(key))return false;words.add(key);return true;});
    }
-   const tools=[...(page.tools||[])];
-   // A reference link is a shortcut, not a third exercise.
-   order=order.filter(i=>{
-    const a=lesson.acts[i];
-    if(a?.type==='link'&&a.mech==='Cheatsheet'&&a.links?.[0]){
-     tools.push({i,label:'Cheatsheet · Education'});return false;
-    }
-    return true;
-   });
-   const split=[];
-   const heading=i=>{
-    const a=lesson.acts[i];
-    if(a.kind==='gram'&&a.ege)return 'Grammar '+a.ege;
-    if(a.type==='fipi'&&a.ege==='25–29')return 'Word formation '+a.ege;
-    return a.title;
-   };
-   for(let i=0;i<order.length;i+=2){
-    const pair=order.slice(i,i+2);
-    split.push({...page,title:[...new Set(pair.map(heading))].join(' · '),
-      cols:pair.map(act=>[act]),widths:undefined,tools:i===0?tools:[]});
-   }
-   return split;
   });
+  const flush=()=>{if(!pending.length)return;const pair=pending.splice(0,2);pages.push({title:pair.map(i=>lesson.acts[i].title).join(' · '),cols:pair.map(i=>[i]),tools:[]});};
+  const add=i=>{
+   const a=lesson.acts[i];if(!a||seen.has(i))return;seen.add(i);
+   const compact=a.type==='cards'&&!a.quiz;
+   if(compact){pending.push(i);if(pending.length===2)flush();return;}
+   flush();
+   pages.push({title:(a.ege?'ЕГЭ '+a.ege+' · ':'')+a.title,cols:[[i]],tools:[]});
+  };
+  const links=[];
+  for(const page of lesson.pages){
+   for(const tool of page.tools||[]){if(!links.some(t=>t.i===tool.i))links.push(tool);}
+   for(const i of page.cols.flat()){
+    const a=lesson.acts[i];
+    if(a?.type==='link'&&a.mech==='Cheatsheet'&&a.links?.[0]){links.push({i,label:'Cheatsheet · Education'});seen.add(i);continue;}
+    add(i);
+   }
+  }
+  for(const t of links)seen.add(t.i);
+  lesson.acts.forEach((a,i)=>add(i));
+  flush();
+  if(pages.length&&links.length)pages[0].tools=links;
+  lesson.pages=pages;
  }
  function launch(){
   Object.values(window.LESSONS||{}).forEach(limitLessonPages);
@@ -101,12 +114,12 @@
   return;
  }
  /* Education: материалы урока → TOPIC CORE → порядок страниц → урок. */
- load('lessons/edu.js?v=20261211pages2',function(){
-  load('lessons/edu-topic-core.js?v=20261211pages2',function(){
-   load('lessons/edu-pages.js?v=20261211pages2',launch);
+ load('lessons/edu.js?v=20261214eduformat1',function(){
+  load('lessons/edu-topic-core.js?v=20261214eduformat1',function(){
+   load('lessons/edu-pages.js?v=20261214eduformat1',launch);
   },function(){
    window.LESSONS['edu-2'].footer='Не удалось загрузить TOPIC CORE. Обновите страницу. '+(window.LESSONS['edu-2'].footer||'');
-   load('lessons/edu-pages.js?v=20261211pages2',launch);
+   load('lessons/edu-pages.js?v=20261214eduformat1',launch);
   });
  },()=>showError('Не удалось загрузить материалы урока.'));
 })();
