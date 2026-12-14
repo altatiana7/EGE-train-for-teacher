@@ -46,12 +46,20 @@ window.renderLesson=function(lesson){
  <main class="pMain" id="main"></main><div class="shade" id="shade"></div>`;
  $('#lessonHome').onclick=home;$('#shade').onclick=unbig;
  updateMini();
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.body.classList.contains('bigOn'))unbig();else if(cur>-1)home()}});
- home();scrollTo(0,0);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){if(document.body.classList.contains('bigOn'))unbig();else if(cur>-1)home()}});
+ if(L.eduWorkspace)openPage(0);else home();scrollTo(0,0);
 };
 function home(){
  clearLayouts();clearT();unbig();cur=-1;standalone=false;$('#lessonHome').style.display='none';$('#mini').style.display='none';
  if(L.eduWorkspace){$('#main').innerHTML=workspaceHTML();
+ $$('.edu-lesson-column').forEach((col,n)=>{
+  const lesson=Object.values(L.eduWorkspace)[n],used=new Set();
+  $$('.edu-activity',col).forEach(b=>{
+   const a=lesson.acts[lesson.pages[+b.dataset.eduI].cols[0][0]],label=sectionName(a);
+   if(used.has(label)){b.remove();return}
+   used.add(label);$('.edu-activity-title',b).textContent=label;$('.edu-activity-number',b).textContent=pad2(used.size);
+  });
+ });
  const tabs=[...document.querySelectorAll('[data-session]')];
  tabs.forEach((tab,i)=>tab.onclick=()=>{
   tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===tab)));
@@ -112,9 +120,9 @@ function renderPanel(a,panel){
  try{
   if(["headings","gapmatch"].includes(a.type))educationReading(a,body);
   else if(!a.render&&['fipi','kahoot','sort'].includes(a.type)&&a.panel!=='quiz'){
-   const pane=taskSheetPane([{a,i:index}],KIND[a.kind],{current:index,pager:false,title:false});
+   const pane=taskSheetPane([{a,i:index}],KIND[a.kind],{current:index,pager:!!L.eduWorkspace,title:false});
    body.replaceChildren(pane);
-   if(a.type==='kahoot'&&a.timer)attachSpeedGame(pane,a);
+   if(!L.eduWorkspace&&a.type==='kahoot'&&a.timer)attachSpeedGame(pane,a);
   }else{
    const f=a.render||TYPES[a.type];
    if(f)f(a,body);else body.textContent='Тип задания не найден: '+a.type;
@@ -134,8 +142,105 @@ function attachSpeedGame(pane,a){
  top.append(play);top.hidden=false;pane.append(game,back);
  layoutClosers.push(()=>{replay=null});
 }
+function sectionName(a){
+ return ({review:'Check-in',cards:a.quiz?'Vocabulary review':'Vocabulary',gapmatch:'Reading 11',headings:'Reading 10',speak2:'Speaking 2',speak4:'Speaking 4',image:'Speaking 1',interview:'Speaking 3',listen:a.ege?'Listening 3–9':'Listening',fipi:a.ege==='19–24'?'Grammar 19–24':'Word formation',kahoot:a.title.includes('Writing')?'Writing 38':'Grammar',topicCoreExam:'Vocabulary 30–36',match:'Speaking practice',sequence:'Writing 38',errorhunt:'Email practice',link:'Email 37'})[a.type]||a.title
+}
+function studyPage(p){
+ const pages=L.pages,act=n=>L.acts[pages[n].cols[0][0]];
+ const groups=new Map();
+ pages.forEach((v,n)=>{
+  const label=sectionName(act(n));
+  if(!groups.has(label))groups.set(label,[]);
+  groups.get(label).push(n);
+ });
+ const current=sectionName(act(p)),set=groups.get(current),a=act(p);
+ const order=[...groups.values()].map(ns=>ns[0]),pos=order.indexOf(set[0]);
+ const ids=Object.keys(L.eduWorkspace),lesson=ids.findIndex(id=>L.eduWorkspace[id]===L);
+ const menu=[...groups].map(([label,ns])=>`<button data-jump="${ns[0]}" class="${current===label?'selected':''}">${label}</button>${label===current&&a.type==='cards'&&ns.length>1?ns.map(n=>`<button data-jump="${n}" class="subset ${p===n?'chosen':''}">${esc(act(n).title.replace('Study routines · Collocations','Collocations').replace('Confusing words · Education','Confusing words').replace('School uniforms · Pros & Cons','School uniforms').replace('Collocations · Do or make?','Do or make?').replace('Prepositions & word patterns','Word patterns').replace('Vocabulary · University words and linking words','University words'))}</button>`).join(''):''}`).join('');
+ const variants=set.length>1?`<select id="subtask" aria-label="Выберите задание">${set.map(n=>`<option value="${n}" ${n===p?'selected':''}>${esc(act(n).title)}</option>`).join('')}</select>`:'';
+ const tools=pages.flatMap(page=>page.tools||[]).map(t=>{const link=L.acts[t.i]?.links?.[0];return link?`<a href="${esc(link[1])}" target="_blank" rel="noopener">${esc(t.label||link[0])}</a>`:''}).join('');
+ $('#main').innerHTML=`<div class="study"><nav class="rail"><select id="session" aria-label="Урок">${ids.map((id,n)=>`<option value="${id}" ${lesson===n?'selected':''}>Lesson ${n+1}</option>`).join('')}</select>
+ <div class="railList">${menu}</div><select id="smallNav" aria-label="Раздел">${[...groups].map(([label,ns])=>`<option value="${ns[0]}" ${label===current?'selected':''}>${label}</option>`).join('')}</select>
+ ${tools}${L.footer?'<button id="assignment">Homework</button>':''}</nav>
+ <div class="desk"><header class="studyTitle"><b>${current}</b>${variants||'<span>'+esc(a.type==='review'?a.review[0]+' · 2 мин':a.title)+'</span>'}
+ <div class="utilities"></div><button class="iconBtn" id="restart" title="Начать заново">${ICON.restart}</button></header>
+ <div id="body" class="edu-page"><div class="edu-col">${panelHTML(a,pages[p].cols[0][0])}</div></div>
+ <div class="steps"><button class="pBtn" id="eduPrev" ${pos?'':'disabled'}>← Back</button><span>${pos+1} / ${order.length}</span><button class="pBtn" id="eduNext">${pos===order.length-1?(lesson===ids.length-1?'Уроки':'Lesson '+(lesson+2)):'Next →'}</button></div></div></div>`;
+ $('#lessonHome').style.display='';$('#mini').style.display='none';
+ const change=id=>{selectEducationLesson(id);openPage(0)};
+ $('#session').onchange=e=>change(e.target.value);
+ $$('.rail [data-jump]').forEach(b=>b.onclick=()=>openPage(+b.dataset.jump));
+ for(const x of $$('#subtask,#smallNav'))x.onchange=()=>openPage(+x.value);
+ $('#eduPrev').onclick=()=>openPage(order[pos-1]);
+ $('#eduNext').onclick=()=>pos<order.length-1?openPage(order[pos+1]):ids[lesson+1]?change(ids[lesson+1]):home();
+ $('#restart').onclick=()=>openPage(p);
+ function info(label,html){
+  const b=document.createElement('button');b.className='pBtn';b.textContent=label;
+  b.onclick=()=>{const d=document.createElement('dialog');d.className='studyInfo';d.innerHTML='<form method="dialog"><button class="pBtn">Закрыть</button></form>'+html;document.body.append(d);d.onclose=()=>d.remove();d.showModal()};
+  $('.utilities').append(b);return b
+ }
+ if($('#assignment'))$('#assignment').replaceWith(info('Homework',L.footer));
+ if(a.pred){info(a.type==='listen'?'Инструкция':'Разминка',esc(a.pred));$('.pred').remove()}
+ if(a.type==='gapmatch'||a.type==='headings')info('Как выполнить', 'Нажмите букву в тексте или в бланке. Выберите подходящий вариант. Используйте каждую цифру один раз. Один вариант лишний.');
+ renderPanel(a,$('.edu-panel'));
+ if(a.type==='speak4'&&$('.sp4 .chips')){
+  const phrases=$('.sp4 .chips');info('Фразы',phrases.outerHTML);phrases.remove();
+ }
+ if(a.type==='image'&&a.img.includes('edu-exp-reading')){
+  const text=document.createElement('article');text.className='aloud';
+  text.innerHTML='<p>Education plays a vital role in the lives of teenagers in Russia. The education system focuses on providing a comprehensive and well-rounded education to prepare them for the future. Teenagers attend secondary schools, where they study a wide range of subjects, including mathematics, sciences, languages, social sciences, and humanities. With a strong emphasis on academic achievement, students are encouraged to excel in their studies.</p><p>In addition to academics, extracurricular activities are an important part of the educational experience for teenagers in Russia. They have access to various clubs, sports teams, and creative outlets, which help them develop their talents and interests. Furthermore, there is an increasing emphasis on digital literacy and technology integration in education. Teenagers are exposed to modern tools and resources to enhance their learning experience. The Russian government also focuses on providing equal opportunities for education. Scholarships and financial aid programs are available to help students from disadvantaged backgrounds access quality education.</p>';
+  $('.imgAct img').replaceWith(text);
+  const pager=document.createElement('div');pager.className='turns';$('.imgAct .side').append(pager);textPages(text,pager);
+  info('Инструкция','Imagine that you are preparing a project with your friend. You have found some interesting material for the presentation and you want to read this text aloud to your friend. You have 1.5 minutes to read the text silently, then be ready to read it out aloud. You will not have more than 1.5 minutes to read it.');
+ }
+ $('.utilities').append(...$$('.edu-panel-head .keysBtn,.edu-panel-head .cnt'));
+ $('.edu-panel-head').remove();
+ scrollTo(0,0);
+}
+// Lay out fixed-height reading pages. Keep the actual answer nodes between page changes.
+function textPages(area,bar){
+ const prev=document.createElement('button'),next=document.createElement('button'),num=document.createElement('span');
+ prev.textContent='‹';next.textContent='›';prev.setAttribute('aria-label','Предыдущая часть текста');next.setAttribute('aria-label','Следующая часть текста');
+ bar.append(prev,num,next);
+ const units=[];
+ for(const p of [...area.children]){
+  const group=document.createElement('span');group.className='para';
+  for(const node of [...p.childNodes]){
+   if(node.nodeType===3){
+    const words=node.textContent.match(/\s*\S+\s*/g)||[];
+    for(let i=0;i<words.length;i+=7){
+     const x=document.createElement('span');x.textContent=words.slice(i,i+7).join('');group.append(x);units.push(x)
+    }
+   }else{group.append(node);units.push(node)}
+  }
+  p.replaceWith(group)
+ }
+ let index=0,starts=[0];
+ function show(n){
+  index=Math.max(0,Math.min(n,starts.length-1));
+  units.forEach((u,i)=>u.hidden=i<starts[index]||i>=(starts[index+1]??units.length));
+  prev.disabled=index===0;next.disabled=index===starts.length-1;num.textContent=(index+1)+' / '+starts.length;
+  area.scrollTop=0;
+ }
+ function measure(){
+  if(!area.isConnected||!area.clientHeight)return;
+  const keep=starts[index];starts=[0];units.forEach(u=>u.hidden=true);
+  units.forEach((u,i)=>{
+   u.hidden=false;
+   if(area.scrollHeight>area.clientHeight+1&&i>starts.at(-1)){
+    for(let j=starts.at(-1);j<i;j++)units[j].hidden=true;
+    starts.push(i)
+   }
+  });
+  show(starts.findLastIndex(x=>x<=keep))
+ }
+ prev.onclick=()=>show(index-1);next.onclick=()=>show(index+1);
+ const ro=new ResizeObserver(measure);ro.observe(area);layoutClosers.push(()=>ro.disconnect());measure();
+ return node=>show(starts.findLastIndex(x=>x<=units.indexOf(node)));
+}
 function openPage(p){
  clearLayouts();clearT();unbig();standalone=false;replay=null;cur=p;
+ if(L.eduWorkspace)return studyPage(p);
  const pages=L.pages,page=pages[p];if(!page)return;
  $('#lessonHome').style.display='';$('#mini').style.display='';
  $$('#mini button').forEach(b=>b.classList.toggle('on',+b.dataset.i===p));
@@ -156,7 +261,7 @@ const TYPES={};
 function educationCards(a,el){
  let i=0,back=false,deck=a.items.slice();
  el.innerHTML=`<div class="deck"><div class="deckBar"><b id="qn"></b><button class="pBtn" id="mix">Перемешать</button><button class="pBtn" id="qsay">Listen</button></div>
- <button class="face" id="qc"><small></small><strong></strong><span></span></button>
+ <progress class="cardProgress" max="${deck.length}" value="1"></progress><button class="face" id="qc"><small></small><strong></strong><span></span></button>
  <div class="deckBar"><button class="pBtn" id="qp" aria-label="Назад">←</button><button class="pBtn" id="qflip">Перевернуть</button><button class="pBtn" id="qx" aria-label="Далее">→</button></div></div>`;
  const find=s=>el.querySelector(s),face=find('#qc');
  function show(flip=false){
@@ -167,7 +272,7 @@ function educationCards(a,el){
   face.querySelector('small').textContent=back?'Ответ':a.quiz?'Вспомните выражение':'English';
   face.querySelector('strong').textContent=back?(a.quiz?word:meaning):prompt;
   face.querySelector('span').textContent=back?example+(typeof extra==='string'?' · '+extra:''):a.quiz&&extra?.blank?example.replace(extra.blank,'_____'):'';
-  find('#qn').textContent=(i+1)+' / '+deck.length;
+  find('.cardProgress').value=i+1;find('#qn').textContent=(i+1)+' / '+deck.length;
   find('#qsay').disabled=!!a.quiz&&!back;
  }
  find('#qsay').onclick=()=>say(deck[i][0]);
@@ -185,11 +290,17 @@ function educationReading(a,el){
  const passage=headings?a.texts.map((x,k)=>'<p>'+slot(k)+' '+esc(x.text)+'</p>'):
  a.text.map(t=>'<p>'+esc(t).replace(/\[([A-G1-9])\]/g,(_,g)=>slot(keys.indexOf(g)))+'</p>').join('');
  el.innerHTML=`<div class="reader"><article lang="en">${headings?passage.join(''):passage}</article>
- <aside><b>${headings?'Заголовки':'Фрагменты'} · один лишний</b>
- ${options.map((x,n)=>'<button class="choice"><b>'+(n+1)+'</b><span>'+esc(x)+'</span></button>').join('')}</aside>
- <footer>${keys.map((_,k)=>slot(k)).join('')}<button class="pBtn grade">Проверить</button><button class="pBtn reset">Сбросить</button><output></output></footer></div>`;
+ <dialog class="pick"><form method="dialog"><button class="pBtn">Закрыть</button></form><strong></strong><b>${headings?'Заголовки':'Фрагменты'} · один лишний</b>
+ ${options.map((x,n)=>'<button class="choice"><b>'+(n+1)+'</b><span>'+esc(x)+'</span></button>').join('')}</dialog>
+ <footer><button class="pBtn choose">Варианты 1–${options.length}</button>${keys.map((_,k)=>slot(k)).join('')}<button class="pBtn grade">Проверить</button><button class="pBtn reset">Сбросить</button><output></output><div class="turns"></div></footer></div>`;
  const slots=[...el.querySelectorAll('.blank')],buttons=[...el.querySelectorAll('.choice')],status=el.querySelector('output');
+ const dialog=el.querySelector('.pick'),jump=textPages(el.querySelector('article'),el.querySelector('.turns'));
  let active=0,checked=false;
+ function choose(){
+  jump(slots[active]);dialog.querySelector('strong').textContent=letters[active]+' · ';
+  dialog.showModal();
+ }
+ el.querySelector('.choose').onclick=choose;
  function paint(){
   slots.forEach(b=>{
    const k=+b.dataset.index,n=answers[k];
@@ -207,16 +318,16 @@ function educationReading(a,el){
  }
  slots.forEach(b=>b.onclick=()=>{
   active=+b.dataset.index;paint();
-  el.querySelector('article [data-index="'+active+'"]').scrollIntoView({block:'nearest'});
+  choose();
  });
  buttons.forEach((b,j)=>b.onclick=()=>{
   checked=false;
-  const old=answers.indexOf(j+1);
+  dialog.close();const old=answers.indexOf(j+1);
   if(old>=0)answers[old]=0;
   answers[active]=old===active?0:j+1;
   if(answers[active]&&answers.includes(0)){
    do{active=(active+1)%keys.length}while(answers[active]);
-   if(innerWidth>760)slots[active].scrollIntoView({block:'nearest'});
+   jump(slots[active]);
   }
   paint();
  });
@@ -224,7 +335,7 @@ function educationReading(a,el){
   if(answers.includes(0)){active=answers.indexOf(0);paint();status.textContent='Заполните '+letters[active];return}
   checked=true;paint();
  };
- el.querySelector('.reset').onclick=()=>{answers.fill(0);active=0;checked=false;paint();el.querySelector('article').scrollTop=0};
+ el.querySelector('.reset').onclick=()=>{answers.fill(0);active=0;checked=false;paint();jump(null)};
  paint();
 }
 /* Quizlet cards: items [front, back, example] */
@@ -521,25 +632,34 @@ function renderEducationListening(a,host){
  ${options.map((o,j)=>`<label><input type="radio" name="listen${i}" value="${j}"> ${j+1}) ${esc(o)}</label>`).join('')}
  <details hidden><summary>Разбор ответа</summary><p></p></details></section>`).join('');
  const rows=[...grid.children];
+ const strip=document.createElement('div');strip.className='trackNav';grid.before(strip);
+ const links=rows.map((row,i)=>{
+  const b=document.createElement('button');b.textContent=first+i;b.className='pBtn';strip.append(b);
+  b.onclick=()=>select(i);return b
+ });
+ function select(n){rows.forEach((row,i)=>{row.hidden=i!==n;links[i].classList.toggle('here',i===n)})}
+ select(0);
+ function flag(){links.forEach((b,i)=>{b.classList.toggle('filled',answers[i]!==null);b.classList.remove('miss')})}
+ 
  function progress(){setCnt(answers.filter(x=>x!==null).length+' / '+items.length)}
  function clearReview(){
   rows.forEach(row=>{row.classList.remove('right','wrong');row.querySelector('details').hidden=true});
   status.textContent='';
  }
- rows.forEach((row,i)=>row.onchange=e=>{answers[i]=+e.target.value;clearReview();progress()});
+ rows.forEach((row,i)=>row.onchange=e=>{answers[i]=+e.target.value;clearReview();flag();progress()});
  $('#eduListenCheck').onclick=()=>{
-  if(answers.includes(null)){status.textContent='Выберите ответ на вопрос '+(first+answers.indexOf(null));return}
+  if(answers.includes(null)){select(answers.indexOf(null));status.textContent='Выберите ответ на вопрос '+(first+answers.indexOf(null));return}
   let correct=0;
   rows.forEach((row,i)=>{
    const item=items[i],ok=item.options[answers[i]]===item.x.a;
    if(ok)correct++;
-   row.classList.add(ok?'right':'wrong');
+   row.classList.add(ok?'right':'wrong');links[i].classList.toggle('miss',!ok);
    const d=row.querySelector('details');d.hidden=false;d.open=false;
    d.querySelector('p').textContent=(ok?'Верно. ':'Правильный ответ: '+item.x.a+'. ')+(item.x.x||'');
   });
   status.textContent='Верно '+correct+' / '+items.length;
  };
- $('#eduListenReset').onclick=()=>{answers.fill(null);grid.querySelectorAll('input').forEach(f=>f.checked=false);clearReview();progress()};
+ $('#eduListenReset').onclick=()=>{answers.fill(null);grid.querySelectorAll('input').forEach(f=>f.checked=false);clearReview();flag();progress()};
  layoutClosers.push(()=>{audio.pause()});
  progress();
 }
