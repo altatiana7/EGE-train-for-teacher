@@ -5,6 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson · Arina EGE - Teacher</title>
 <link rel="stylesheet" href="engine.css?v=20261214eduformat2">
+<style>
+.recap{max-width:1180px;margin:auto;padding:6px 12px;color:#143e34;font:18px/1.42 "Segoe UI",sans-serif}
+.recapBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.recapBar strong{margin-right:auto;font-size:21px}
+.recapBar time{font-weight:bold;font-variant-numeric:tabular-nums}
+.recapGrid{display:grid;grid-template-columns:1.9fr 1fr;gap:16px;margin:12px 0}
+.recap fieldset,.recap aside{min-width:0;padding:12px;border:1px solid #c8dcd1;border-radius:12px;background:white}
+.recap fieldset+fieldset{margin-top:12px}
+.recap legend{font-weight:600;padding:0 6px}
+.recap label{display:inline-block;padding:6px 10px;margin:2px 6px 2px 0;background:#f1f5f2;border-radius:7px;cursor:pointer}
+.recap input{accent-color:#17634d}
+.recap label:has(:checked){outline:2px solid #17634d}
+.recap label.yes{background:#d6f1dc;color:#175536}
+.recap label.no{background:#ffe5df;color:#963027;outline-color:#963027}
+.recap aside{background:#edf5ef;padding:18px}
+.recap p{margin:12px 0}
+.recap summary{cursor:pointer;color:#17634d;font-weight:600}
+.recap .grade{background:#c59f53;color:#232616}
+body.education-lesson .edu-activity[data-edu-i="0"]{background:#e2f1e8;border-color:#94bda9}
+@media(max-width:760px){.recapGrid{grid-template-columns:1fr}.recap{padding:3px}.recapBar{gap:6px}}
+</style>
 </head>
 <body>
 <link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="engine.js?v=20261214eduformat2"></script>
@@ -86,12 +107,107 @@
   if(pages.length&&links.length)pages[0].tools=links;
   lesson.pages=pages;
  }
+ // Brief retrieval practice, separate from numbered exam tasks.
+ const reviews=[
+  ['Устная диагностика','Direct questions',
+   ['Как спросить о марках планшетов?','Which brands are available?','Which brands available?','Which brands do available?'],
+   ['What ___ the largest screen size available?','is','does','are'],
+   ['___ any discounts for students?','Are there','Is there','Do there'],
+   'Спросите продавца о диапазоне цен. Затем в двух фразах расскажите, как используете интернет для учёбы.',
+   'What is the price range? I use the Internet to check pronunciation. I often listen to a word and repeat it aloud.'],
+  ['Lesson 1','Study routines',
+   ['I took the exam but didn’t get enough marks to ___ it.','pass','revise','teach'],
+   ['I always ___ notes during lectures.','take','do','make up'],
+   ['It is important ___ your assignment on time.','to submit','submitting','submit'],
+   'Describe how you prepare for an exam. Use “revise” and “make progress”.',
+   'I revise a little every day. Short practice tests help me see whether I’m making progress.'],
+  ['Lesson 2','Phrasal verbs & collocations',
+   ['Please hand ___ your essays by Friday.','in','on','over to'],
+   ['I missed two lessons, so I need to catch up ___ my coursework.','on','at','from'],
+   ['We need to ___ a decision about school uniforms.','make','do','take up'],
+   'Give one argument for or against school uniforms. Explain it with an example.',
+   'Uniforms can promote equality. For example, pupils may feel less pressure to wear expensive brands.'],
+  ['Lesson 3','Word families',
+   ['The school has found a practical ___ to the problem. (SOLVE)','solution','solvable','solve'],
+   ['There has been a noticeable ___ in my writing. (IMPROVE)','improvement','improved','improving'],
+   ['Regular ___ at these classes is compulsory. (ATTEND)','attendance','attentive','attend'],
+   'Name one learning habit that works for you. Explain how it has helped you improve.',
+   'I record myself speaking once a week. I’ve noticed an improvement in my pronunciation.'],
+  ['Lesson 4','Distance learning',
+   ['It’s hard to pay attention ___ a long online lecture.','to','at','on'],
+   ['I failed my exam in June, so I’ll have to ___ it in September.','resit','graduate','attend to'],
+   ['___ the course was demanding, I enjoyed it.','Although','Therefore','Furthermore'],
+   'Compare online lessons and classroom lessons in one sentence using “whereas”. Then give your preference.',
+   'Online lessons save travel time, whereas classroom lessons make group work easier. I prefer learning in class because I enjoy working with others.'],
+  ['Lesson 5','Learning methods',
+   ['Recorded lessons let you learn ___ your own pace.','at','on','by'],
+   ['By doing the experiments themselves, students gain ___ experience.','hands-on','second-hand','theoretical'],
+   ['I put my phone away to stay focused ___ the task.','on','to','for'],
+   'Choose a way to study for an exam. Give a reason and an example using “feedback” or “workload”.',
+   'I prefer studying with a partner because I get immediate feedback. For example, my friend spots mistakes when I practise speaking.']
+ ];
+ function renderReview(a,el){
+  const [source,topic,...data]=a.review;
+  const rows=data.slice(0,3);
+  el.innerHTML=`<div class="recap"><div class="recapBar"><strong>${topic}</strong><time>02:00</time><button class="pBtn start">Старт</button><button class="pBtn reset">Сбросить</button></div>
+  <div class="recapGrid"><div class="quickQuestions"></div><aside><b>4 · Speak · 30 sec</b><p>${data[3]}</p><details><summary>Пример ответа</summary><p>${data[4]}</p></details></aside></div>
+  <div class="recapBar"><button class="pBtn grade">Проверить 1–3</button><output aria-live="polite"></output></div></div>`;
+  const find=s=>el.querySelector(s),score=find('output'),start=find('.start'),clock=find('time');
+  const groups=rows.map(([question,...answers],i)=>{
+   const group=document.createElement('fieldset');
+   const title=document.createElement('legend');title.textContent=(i+1)+'. '+question;group.append(title);
+   for(let j=answers.length-1;j>0;j--){
+    const k=Math.floor(Math.random()*(j+1));[answers[j],answers[k]]=[answers[k],answers[j]];
+   }
+   answers.forEach(answer=>{
+    const label=document.createElement('label'),input=document.createElement('input');
+    input.type='radio';input.name='review'+i;input.value=answer;
+    label.append(input,' '+answer);group.append(label);
+   });
+   find('.quickQuestions').append(group);return group;
+  });
+  const clean=()=>{score.textContent='';groups.forEach(g=>g.querySelectorAll('label').forEach(l=>l.className=''))};
+  el.onchange=clean;
+  find('.grade').onclick=()=>{
+   clean();
+   if(groups.some(g=>!g.querySelector(':checked'))){score.textContent='Выберите три ответа';return}
+   let correct=0;
+   groups.forEach((g,i)=>g.querySelectorAll('input').forEach(x=>{
+    if(x.value===rows[i][1]){x.parentNode.className='yes';if(x.checked)correct++}
+    else if(x.checked)x.parentNode.className='no';
+   }));
+   score.textContent='Верно '+correct+' / 3';
+  };
+  let left=120000,end=0,interval;
+  function tick(){
+   left=Math.max(0,end-Date.now());
+   const n=Math.ceil(left/1000);
+   clock.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+   if(!left){clearInterval(interval);interval=null;start.disabled=true;start.textContent='Время вышло'}
+  }
+  start.onclick=()=>{
+   if(interval){clearInterval(interval);interval=null;tick();if(left)start.textContent='Продолжить';return}
+   end=Date.now()+left;start.textContent='Пауза';interval=setInterval(tick,200);
+  };
+  const observer=new MutationObserver(()=>{if(!el.isConnected){clearInterval(interval);observer.disconnect()}});
+  observer.observe(document.getElementById('main'),{childList:true});
+  find('.reset').onclick=()=>{
+   clearInterval(interval);interval=null;left=120000;start.disabled=false;start.textContent='Старт';clock.textContent='02:00';
+   el.querySelectorAll('input').forEach(x=>x.checked=false);find('details').open=false;clean();
+  };
+ }
+ function insertReview(lesson,index){
+  const review=reviews[index],title='Check-in · '+review[0]+' · 2 мин';
+  const i=lesson.acts.push({kind:'warm',type:'review',title,review,mech:'Check-in',render:renderReview})-1;
+  lesson.pages.unshift({title,cols:[[i]],tools:[]});
+ }
  function launch(){
   if(isEdu){
    const terms=new Map();
    for(const id of combinedIds){
     const l=window.LESSONS[id];if(!l)continue;
     limitLessonPages(l);
+    insertReview(l,combinedIds.indexOf(id));
     for(const a of l.acts){
      if(a.type!=='cards'||a.quiz||a.title==='Word families')continue;
      a.items=a.items.filter(x=>{
