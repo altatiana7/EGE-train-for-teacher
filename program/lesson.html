@@ -25,10 +25,19 @@
 .recap .grade{background:#c59f53;color:#232616}
 body.education-lesson .edu-activity[data-edu-i="0"]{background:#e2f1e8;border-color:#94bda9}
 @media(max-width:760px){.recapGrid{grid-template-columns:1fr}.recap{padding:3px}.recapBar{gap:6px}}
+.pairedDecks{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.pairedDecks section{min-width:0;padding:14px;background:#f4f8f5;border:1px solid #d5e4d9;border-radius:12px}
+.pairedDecks h3{margin:0 auto 6px;max-width:436px;color:#104536;font:650 19px/1.3 "Segoe UI",sans-serif}
+body.education-lesson .study .pairedDecks .face{background:#fff;min-height:145px}
+body.education-lesson .study .pairedDecks .reverse{background:#e5f1e9}
+.study .pairedDecks .deckBar{gap:5px}
+.study .pairedDecks .pBtn{padding:7px 10px}
+@media(max-width:1000px){.pairedDecks{gap:8px}.pairedDecks section{padding:8px}.study .pairedDecks .pBtn{padding:6px;font-size:13px}}
+@media(max-width:760px){.pairedDecks{grid-template-columns:1fr}body.education-lesson .study .pairedDecks .face{min-height:100px;padding:10px}}
 </style>
 </head>
 <body>
-<link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="engine.js?v=20261214study7"></script>
+<link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="engine.js?v=20261214pair8"></script>
 <script src="data/program.js?v=20261210education"></script>
 <script>
 (function(){
@@ -235,6 +244,17 @@ body.education-lesson .edu-activity[data-edu-i="0"]{background:#e2f1e8;border-co
   if(!combinedIds.includes(id)){
    renderLesson(lesson);
    return;
+  }
+  const first=window.LESSONS['edu-1'];
+  if(first){
+   const [words,phrases]=['Topic vocabulary','Study routines · Collocations'].map(title=>first.acts.findIndex(a=>a.type==='cards'&&a.title===title));
+   if(words>=0&&phrases>=0){
+    const pairedDecks=[first.acts[words],first.acts[phrases]];
+    first.acts[words]={...pairedDecks[0],title:'Education',pairedDecks};
+    first.pages=first.pages.filter(page=>page.cols[0][0]!==phrases);
+    const page=first.pages.find(page=>page.cols[0][0]===words);
+    if(page)page.title='Vocabulary & Collocations';
+   }
   }
   const workspace=Object.fromEntries(combinedIds.map(key=>[key,window.LESSONS[key]]).filter(([,value])=>!!value));
   for(const [key,value] of Object.entries(workspace)){
