@@ -628,10 +628,10 @@ function renderEducationListening(a,host){
  host.innerHTML='<div class="master-listen edu-listen"><div class="master-player"><button class="pBtn" id="eduAudioPlay" type="button">Play</button><span id="eduAudioTime">0:00 / 0:00</span><input id="eduAudioSeek" type="range" min="0" max="1" step="0.05" value="0" aria-label="Положение записи" disabled><button id="eduAudioStart" class="pBtn" type="button">С начала</button><audio id="eduAudioTrack" preload="metadata"></audio></div><div class="edu-listen-grid" id="eduListenGrid"></div><div class="edu-listen-bottom"><button id="eduListenCheck" class="pBtn" type="button">Проверить ответы</button><button id="eduListenReset" class="pBtn" type="button">Сбросить ответы</button><span id="eduListenScore" role="status"></span></div></div>';
  const audio=$('#eduAudioTrack'),seek=$('#eduAudioSeek'),play=$('#eduAudioPlay'),status=$('#eduListenScore');
  audio.src=a.audio;
- function update(){if(!audio.isConnected)return;const valid=Number.isFinite(audio.duration)&&audio.duration>0;seek.disabled=!valid;seek.max=valid?audio.duration:1;seek.value=audio.currentTime||0;$('#eduAudioTime').textContent=fmt(audio.currentTime||0)+' / '+fmt(valid?audio.duration:0);play.textContent=audio.paused?'Play':'Pause';}
+ function update(){if(!audio.isConnected)return;const valid=Number.isFinite(audio.duration)&&audio.duration>0;seek.disabled=!valid;seek.max=valid?audio.duration:1;seek.value=audio.currentTime||0;audio.parentNode.querySelector('#eduAudioTime').textContent=fmt(audio.currentTime||0)+' / '+fmt(valid?audio.duration:0);play.textContent=audio.paused?'Play':'Pause';}
  ['loadedmetadata','durationchange','timeupdate','play','pause','ended'].forEach(event=>audio.addEventListener(event,update));
- audio.addEventListener('error',()=>{if(audio.isConnected)$('#eduAudioTime').textContent='Аудио недоступно'});
- play.onclick=()=>{if(audio.paused)audio.play().catch(()=>{if(audio.isConnected)$('#eduAudioTime').textContent='Не удалось запустить аудио'});else audio.pause()};
+ audio.addEventListener('error',()=>{if(audio.isConnected)audio.parentNode.querySelector('#eduAudioTime').textContent='Аудио недоступно'});
+ play.onclick=()=>{if(audio.paused)audio.play().catch(()=>{if(audio.isConnected)audio.parentNode.querySelector('#eduAudioTime').textContent='Не удалось запустить аудио'});else audio.pause()};
  seek.oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=+seek.value};
  $('#eduAudioStart').onclick=()=>{if(Number.isFinite(audio.duration))audio.currentTime=0;update()};
  const speed=document.createElement('select');
@@ -644,34 +644,43 @@ function renderEducationListening(a,host){
  ${options.map((o,j)=>`<label><input type="radio" name="listen${i}" value="${j}"> ${j+1}) ${esc(o)}</label>`).join('')}
  <details hidden><summary>Разбор ответа</summary><p></p></details></section>`).join('');
  const rows=[...grid.children];
- const strip=document.createElement('div');strip.className='trackNav';grid.before(strip);
- const links=rows.map((row,i)=>{
-  const b=document.createElement('button');b.textContent=first+i;b.className='pBtn';strip.append(b);
-  b.onclick=()=>select(i);return b
- });
- function select(n){rows.forEach((row,i)=>{row.hidden=i!==n;links[i].classList.toggle('here',i===n)})}
- select(0);
- function flag(){links.forEach((b,i)=>{b.classList.toggle('filled',answers[i]!==null);b.classList.remove('miss')})}
- 
+ grid.classList.toggle('seven',rows.length===7);
+ const desk=host.closest('.desk');
+ if(desk){
+  const toolbar=desk.querySelector('.studyTitle');
+  toolbar.insertBefore($('.master-player'),toolbar.querySelector('.utilities'));
+  desk.querySelector('.steps span').replaceWith($('.edu-listen-bottom'));
+ }
+ const review=document.createElement('button');
+ review.type='button';review.className='pBtn';review.textContent='Разбор';review.hidden=true;status.before(review);
+ review.onclick=()=>{
+  const dialog=document.createElement('dialog');dialog.className='studyInfo listenReview';
+  dialog.innerHTML='<form method="dialog"><button class="pBtn">Закрыть</button></form><h3>Разбор ответов</h3>';
+  rows.forEach((row,i)=>{
+   const p=document.createElement('p');p.textContent=(first+i)+'. '+row.querySelector('details p').textContent;
+   p.className=row.classList.contains('right')?'correct':'error';dialog.append(p);
+  });
+  document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal();
+ };
  function progress(){setCnt(answers.filter(x=>x!==null).length+' / '+items.length)}
  function clearReview(){
-  rows.forEach(row=>{row.classList.remove('right','wrong');row.querySelector('details').hidden=true});
-  status.textContent='';
+  rows.forEach(row=>{row.classList.remove('right','wrong');row.classList.remove('missing')});
+  review.hidden=true;status.textContent='';
  }
- rows.forEach((row,i)=>row.onchange=e=>{answers[i]=+e.target.value;clearReview();flag();progress()});
- $('#eduListenCheck').onclick=()=>{
-  if(answers.includes(null)){select(answers.indexOf(null));status.textContent='Выберите ответ на вопрос '+(first+answers.indexOf(null));return}
+ rows.forEach((row,i)=>row.onchange=e=>{answers[i]=+e.target.value;clearReview();progress()});
+ $('#eduListenCheck',desk||host).onclick=()=>{
+  if(answers.includes(null)){rows[answers.indexOf(null)].classList.add('missing');status.textContent='Выберите ответ на вопрос '+(first+answers.indexOf(null));return}
   let correct=0;
   rows.forEach((row,i)=>{
    const item=items[i],ok=item.options[answers[i]]===item.x.a;
    if(ok)correct++;
-   row.classList.add(ok?'right':'wrong');links[i].classList.toggle('miss',!ok);
-   const d=row.querySelector('details');d.hidden=false;d.open=false;
-   d.querySelector('p').textContent=(ok?'Верно. ':'Правильный ответ: '+item.x.a+'. ')+(item.x.x||'');
+   row.classList.add(ok?'right':'wrong');review.hidden=false;
+   const d=row.querySelector('details');d.hidden=true;d.open=false;
+   d.querySelector('p').textContent=(ok?'✓ ':'✗ ')+item.x.a+' '+(item.x.x||'');
   });
   status.textContent='Верно '+correct+' / '+items.length;
  };
- $('#eduListenReset').onclick=()=>{answers.fill(null);grid.querySelectorAll('input').forEach(f=>f.checked=false);clearReview();flag();progress()};
+ $('#eduListenReset',desk||host).onclick=()=>{answers.fill(null);grid.querySelectorAll('input').forEach(f=>f.checked=false);clearReview();progress()};
  layoutClosers.push(()=>{audio.pause()});
  progress();
 }
