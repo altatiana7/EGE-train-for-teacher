@@ -721,3 +721,118 @@ body.education-lesson .edu-listen-question.right{border-color:#238359}
  .reader article,.reader aside{max-height:30dvh}
  .sessions{margin-top:8px}
 }
+/* Education study desk */
+body.education-lesson:has(.study){background:#f7f8f5}
+body.education-lesson:has(.study) #main{padding:9px 14px;max-width:1560px;width:100%;margin:auto}
+.study{display:grid;grid-template-columns:clamp(170px,17vw,224px) minmax(0,1fr);gap:14px;min-height:0;flex:1;color:#193e35}
+.rail,.desk{min-width:0;min-height:0;display:flex;flex-direction:column;gap:7px}
+.rail{padding:12px 9px;border-radius:12px;background:#e6eee8;overflow:auto}
+.railList{display:grid;gap:3px}
+.rail button,.rail a,.study select:not(.language-input){font:500 15px/1.26 "Segoe UI",sans-serif;text-align:left;color:#23483f;border:0;background:transparent;padding:8px 10px;border-radius:7px;cursor:pointer;text-decoration:none}
+.rail button:hover,.rail a:hover{background:#d1e4d8}
+.rail button.selected,.study #eduNext,.study .here{background:#17634d;color:white}
+.study select#session,.study select#subtask,.study select#smallNav{border:1px solid #cddcd2;background:#fff;max-width:100%;padding:6px 9px;font-weight:600;min-width:0}
+.railList button:first-child{margin-bottom:4px}
+.railList button:nth-child(2){margin-bottom:4px}
+#smallNav{display:none}
+.studyTitle,.steps,.utilities,.turns,.trackNav{display:flex;gap:8px;align-items:center}
+.studyTitle{min-height:34px}
+.studyTitle>b{white-space:nowrap;color:#17634d;font-size:17px}
+.studyTitle>span{font-size:16px;line-height:1.2}
+.utilities{margin-left:auto;white-space:nowrap}
+.utilities .cnt:empty{display:none}
+.steps{justify-content:space-between;font-size:13px;color:#577468}
+.study .pBtn{font:600 14px/1.2 "Segoe UI",sans-serif;padding:7px 12px;border-radius:8px}
+body.education-lesson .study .edu-panel{background:white;border:1px solid #d5e0d9;padding:10px 13px}
+.study .edu-panel-body:has(.language-pane){display:flex;flex-direction:column}
+.study [hidden]{display:none!important}
+body.education-lesson .study .deck{width:min(100%,436px);gap:9px;padding:4px}
+body.education-lesson .study .face{min-height:138px;padding:17px 18px;gap:8px;border-radius:13px;background:#f8fbf8;box-shadow:0 3px 8px #1835270b}
+body.education-lesson .study .face.reverse{background:#e8f3ec}
+.study .face strong{font:650 25px/1.22 "Segoe UI",sans-serif}
+.study .face span{font:18px/1.32 Georgia}
+.study .face small{font-size:12px}
+.study .cardProgress{accent-color:#17634d;width:100%;height:5px}
+.study .reader{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:100%;gap:8px}
+.study .reader article,.aloud{min-height:0;max-height:none;overflow:hidden;padding:4px 12px;border:0;scrollbar-gutter:auto;width:min(100%,88ch);margin:auto;height:100%;font:clamp(19px,1.56vw,23px)/1.52 Georgia,serif;color:#203832}
+.study .para:has(> :not([hidden])){display:block;margin-bottom:.52em}
+.study .para:last-child{margin-bottom:0}
+.study .reader footer{border-top:1px solid #d5e0d9;justify-content:flex-start;padding-top:8px;gap:6px}
+.study .reader .blank{min-width:52px;padding:3px 6px;font-size:16px}
+.study .reader footer .blank{width:53px;height:33px}
+.turns{margin-left:auto;font:600 14px "Segoe UI";white-space:nowrap}
+.turns button{border:1px solid #ccded2;background:#f3f8f4;border-radius:7px;color:#135440;font-size:21px;width:32px;height:30px;cursor:pointer}
+.turns button:disabled{opacity:.42}
+.pick,.studyInfo{margin:auto;max-width:min(90vw,780px);width:100%;padding:18px;background:white;border:1px solid #cbdcd2;border-radius:13px;color:#184434;font:16px/1.4 "Segoe UI",sans-serif}
+.pick::backdrop,.studyInfo::backdrop{background:#12382d55}
+.pick form,.studyInfo form{float:right;margin-left:10px}
+.pick .choice:first-of-type{clear:both}
+.study .pick .choice{padding:6px 9px;font-size:16px}
+body.education-lesson .study .edu-listen{grid-template-rows:auto auto 1fr auto;align-content:start;max-width:860px;margin:auto}
+body.education-lesson .study .edu-listen .master-player{width:min(100%,495px);margin:0 auto 4px;padding:4px 7px;grid-template-columns:auto auto minmax(0,1fr) auto auto}
+.study .master-player input{min-width:0;width:100%}
+.trackNav{justify-content:center;flex-wrap:wrap}
+.trackNav .filled{box-shadow:inset 0 -3px #68b58b}
+.trackNav .miss{box-shadow:inset 0 -3px #c34c42}
+body.education-lesson .study .edu-listen-grid{grid-template-columns:1fr;align-content:center}
+body.education-lesson .study .edu-listen-question{font-size:18px;border:0;padding:8px}
+body.education-lesson .study .edu-listen-question label{font-size:17px;padding:6px 10px;background:#f5f8f5}
+body.education-lesson .study .edu-listen-question label:has(:checked){background:#d8eadf}
+body.education-lesson .study .edu-panel :is(.sp4,.s2){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:15px}
+body.education-lesson .study .edu-panel .imgAct{height:100%;grid-template-rows:auto minmax(0,1fr)}
+.study .iv{width:min(100%,730px);margin:12px auto}
+.study .recap{padding:0;font-size:17px}
+.study .recapGrid{gap:10px;margin:6px 0}
+.study .recap fieldset{padding:6px}
+.study .recap fieldset+fieldset{margin-top:5px}
+.study .recap label{padding:4px 6px}
+@media(max-height:630px){
+ .rail{padding:6px;gap:4px}
+ .rail button,.rail a{padding:6px 9px}
+ .study .reader article,.study .aloud{font-size:19px;line-height:1.4}
+ .study .pick .choice{margin-top:4px;padding:4px 8px}
+ .study .pBtn{font-size:13px;padding:6px 9px}
+ .study .edu-panel .iv{margin:0 auto}
+}
+@media(max-width:980px){
+ .study{grid-template-columns:155px minmax(0,1fr);gap:7px}
+ .studyTitle{flex-wrap:wrap}
+ .rail button{font-size:14px}
+ .study .reader footer{gap:4px}
+ .study .reader footer .blank{width:43px;min-width:0;font-size:14px;padding:3px}
+}
+@media(max-width:760px){
+ .study{display:flex;flex-direction:column}
+ .study .rail{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap}
+ .railList{display:none}
+ #smallNav{display:block}
+ .study .reader{height:auto;display:flex}
+ .study .reader article,.study .aloud{height:42dvh;padding:0}
+ body.education-lesson .study .edu-panel :is(.sp4,.s2){grid-template-columns:1fr}
+ body.education-lesson .study .edu-listen .master-player{grid-template-columns:auto 1fr auto auto}
+ .study .reader footer{justify-content:center}
+ .study .studyTitle{font-size:14px}
+ .study .utilities{white-space:normal;flex-wrap:wrap}
+ .study .recapGrid{grid-template-columns:1fr}
+}
+.rail button.subset{font-size:14px;padding:5px 8px 5px 18px;line-height:1.15;color:#49645a}
+.rail button.subset.chosen{color:#104536;background:#d1e4d8;font-weight:650}
+.study .reader .blank{width:55px;white-space:nowrap;line-height:1.2}
+.study .reader .pick{max-height:94dvh}
+.studyInfo .chips{display:grid;gap:8px}
+.studyInfo .chips span{font-size:17px}
+@media(min-width:761px){
+ .study .railList{gap:2px}
+ .study .railList button{padding-top:clamp(4px,1.1vh,9px);padding-bottom:clamp(4px,1.1vh,9px)}
+ .study .railList button.subset{padding-block:4px}
+ .study .railList:has(.subset) button{padding-block:4px}
+ .study .edu-panel-body:has(.deck){display:flex;align-items:center}
+ body.education-lesson .study .deck{min-height:0}
+ .study .iv .ivF b{font-size:38px}
+ body.education-lesson .study .iv .ivCard:not(.has-model){height:130px}
+ .study .iv .ivF{font-size:17px}
+}
+@media(min-width:761px){.study:has(.subset) #subtask{display:none}}
+.study .reader .pick[open]{position:fixed;inset:0}
+.study .reader .pick[open] .choice{width:100%}
+.study .utilities .keysBtn{font-size:13px}
