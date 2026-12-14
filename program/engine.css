@@ -659,3 +659,65 @@ body.education-lesson .edu-panel .linkAct a{font-size:14px;padding:9px 14px}
  body.education-lesson .card-say{grid-column:3;grid-row:1}
  body.education-lesson .edu-panel .ord,body.education-lesson .edu-panel .mt{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Education: single deck, reading sheet and compact transport */
+body.education-lesson .edu-panel-head :is(h3,.ege){display:none}
+.education-lesson .deck{width:min(100%,660px);margin:auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:12px 4px}
+.deckBar,.reader footer{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.deckBar b{margin-right:auto;font-size:17px}
+.education-lesson .face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;border:1px solid #bdd6ca;border-radius:18px;background:#fff;color:#104536;box-shadow:0 6px 16px #10453610;min-height:clamp(210px,36vh,340px);padding:24px;width:100%;cursor:pointer;overflow-wrap:anywhere}
+.face small{font:600 14px system-ui;color:#487466}
+.face strong{font:650 clamp(23px,3vw,38px)/1.18 system-ui}
+.face span{font:400 20px/1.5 Georgia}
+.face span:empty{display:none}
+.education-lesson .face.reverse{background:#e7f2eb}
+.reader{height:100%;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px;color:#183831}
+.reader article,.reader aside{overflow:auto;scrollbar-gutter:stable;padding:10px 14px;border:1px solid #d3e2d9;border-radius:10px;background:white}
+.reader article p{max-width:76ch;margin:0 auto .8em;font:clamp(19px,1.55vw,24px)/1.55 Georgia,serif}
+.reader aside{background:#f3f7f4;padding:10px}
+.reader button.choice,.reader button.blank{font:500 17px/1.35 "Segoe UI",sans-serif;border:1px solid #bdd3c8;border-radius:8px;background:white;color:#193e34;padding:6px 10px;cursor:pointer}
+.reader button.choice{display:flex;gap:10px;width:100%;text-align:left;margin-top:7px;align-items:baseline}
+.reader .choice b{white-space:nowrap;color:#17634d}
+.reader button.taken,.reader button.choice:hover{background:#e0eee6}
+.reader button.blank{font-weight:bold;min-width:60px;padding:4px 8px;white-space:nowrap}
+.reader button.current{background:#17634d;color:white}
+.reader button.right{background:#d6f1dc;color:#175536}
+.reader button.wrong{background:#ffe5df;color:#963027}
+.reader footer{grid-column:1/-1}
+.education-lesson .reader .grade,.education-lesson #eduListenCheck{background:#c59f53;color:#232616;border:none}
+body.education-lesson .edu-listen .master-player{width:min(100%,720px);margin:0 auto 6px;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:9px;background:#e7eee8;border-radius:10px;padding:6px 10px}
+.edu-listen .master-player select{font-size:16px;border:1px solid #aec9bb;border-radius:6px;padding:4px}
+body.education-lesson .edu-listen-question select{font-size:16px;min-height:34px}
+body.education-lesson .edu-listen-bottom{justify-content:center;padding:6px}
+@media(max-width:760px){
+ .reader{height:auto;display:flex;flex-direction:column}
+ .reader article,.reader aside{max-height:40dvh;padding:8px}
+ .reader footer{gap:4px}
+ .reader button.blank{min-width:40px;font-size:15px;padding:4px}
+ body.education-lesson .edu-listen .master-player{grid-template-columns:auto 1fr auto auto;gap:4px;padding:4px}
+ .edu-listen #eduAudioTime{font-size:12px}
+ .edu-listen .master-player input{grid-column:1/-1;grid-row:2}
+}
+.sessions{display:flex;flex-wrap:wrap;gap:6px}
+.sessions [aria-pressed=true]{background:#17634d;color:white}
+body.education-lesson .edu-workspace{display:block;max-width:1180px;margin:auto}
+body.education-lesson .edu-lesson-column:not(.active){display:none}
+body.education-lesson .edu-activity-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body.education-lesson .edu-activity{min-height:48px}
+body.education-lesson .edu-activity-title{font-size:17px}
+.edu-activity small:empty{display:none}
+body.education-lesson .edu-listen{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+body.education-lesson .edu-listen-grid{overflow:auto;align-content:start}
+body.education-lesson .edu-listen-question{font:600 17px/1.35 "Segoe UI",sans-serif;border-left-color:#17634d}
+body.education-lesson .edu-listen-question label{font:400 16px/1.35 "Segoe UI",sans-serif;cursor:pointer;padding:2px 6px;border-radius:4px}
+.edu-listen-question input{accent-color:#17634d}
+.edu-listen-question label:has(:checked){background:#e2eee8}
+body.education-lesson .edu-listen-question.wrong{border-color:#b44936}
+body.education-lesson .edu-listen-question.right{border-color:#238359}
+@media(max-width:760px){
+ body.education-lesson .edu-activity-list{grid-template-columns:1fr}
+ body.education-lesson .edu-listen{height:auto;display:block}
+ body.education-lesson .edu-listen .master-player{position:sticky;top:0;z-index:2}
+ .reader article,.reader aside{max-height:30dvh}
+ .sessions{margin-top:8px}
+}
