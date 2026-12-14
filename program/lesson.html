@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson · Arina EGE - Teacher</title>
-<link rel="stylesheet" href="engine.css?v=20261214eduformat2">
+<link rel="stylesheet" href="engine.css?v=20261214study7">
 <style>
 .recap{max-width:1180px;margin:auto;padding:6px 12px;color:#143e34;font:18px/1.42 "Segoe UI",sans-serif}
 .recapBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -28,7 +28,7 @@ body.education-lesson .edu-activity[data-edu-i="0"]{background:#e2f1e8;border-co
 </style>
 </head>
 <body>
-<link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="engine.js?v=20261214eduformat2"></script>
+<link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="engine.js?v=20261214study7"></script>
 <script src="data/program.js?v=20261210education"></script>
 <script>
 (function(){
@@ -208,6 +208,13 @@ body.education-lesson .edu-activity[data-edu-i="0"]{background:#e2f1e8;border-co
     const l=window.LESSONS[id];if(!l)continue;
     limitLessonPages(l);
     insertReview(l,combinedIds.indexOf(id));
+    const unique=new Set();
+    l.pages=l.pages.filter(page=>{
+     const a=l.acts[page.cols[0][0]];
+     const key=JSON.stringify([a.type,a.items||a.texts||a.text||a.title]);
+     if(unique.has(key))return false;
+     unique.add(key);return true
+    });
     for(const a of l.acts){
      if(a.type!=='cards'||a.quiz||a.title==='Word families')continue;
      a.items=a.items.filter(x=>{
@@ -241,12 +248,12 @@ body.education-lesson .edu-activity[data-edu-i="0"]{background:#e2f1e8;border-co
   return;
  }
  /* Education: материалы урока → TOPIC CORE → порядок страниц → урок. */
- load('lessons/edu.js?v=20261214eduformat2',function(){
-  load('lessons/edu-topic-core.js?v=20261214eduformat2',function(){
-   load('lessons/edu-pages.js?v=20261214eduformat2',launch);
+ load('lessons/edu.js?v=20261214study7',function(){
+  load('lessons/edu-topic-core.js?v=20261214study7',function(){
+   load('lessons/edu-pages.js?v=20261214study7',launch);
   },function(){
    window.LESSONS['edu-2'].footer='Не удалось загрузить TOPIC CORE. Обновите страницу. '+(window.LESSONS['edu-2'].footer||'');
-   load('lessons/edu-pages.js?v=20261214eduformat2',launch);
+   load('lessons/edu-pages.js?v=20261214study7',launch);
   });
  },()=>showError('Не удалось загрузить материалы урока.'));
 })();
