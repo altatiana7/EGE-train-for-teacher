@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson · Arina EGE - Teacher</title>
-<link rel="stylesheet" href="engine.css?v=20261214eduformat1">
+<link rel="stylesheet" href="engine.css?v=20261214eduformat2">
 </head>
 <body>
-<link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="engine.js?v=20261214eduformat1"></script>
+<link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="engine.js?v=20261214eduformat2"></script>
 <script src="data/program.js?v=20261210education"></script>
 <script>
 (function(){
@@ -46,7 +46,7 @@
  function limitLessonPages(lesson){
   if(!Array.isArray(lesson.pages))return;
   if(!isEdu)return;
-  const seen=new Set(), pages=[], pending=[];
+  const seen=new Set(), pages=[];
   const practiceLabels={
    'Remembering for exams':'Word formation · Practice (9 gaps)',
    'Three teachers':'Listening · Practice (9 items)',
@@ -67,12 +67,8 @@
     a.items=a.items.filter(x=>{const key=String(x[0]).trim().toLowerCase();if(words.has(key))return false;words.add(key);return true;});
    }
   });
-  const flush=()=>{if(!pending.length)return;const pair=pending.splice(0,2);pages.push({title:pair.map(i=>lesson.acts[i].title).join(' · '),cols:pair.map(i=>[i]),tools:[]});};
   const add=i=>{
    const a=lesson.acts[i];if(!a||seen.has(i))return;seen.add(i);
-   const compact=a.type==='cards'&&!a.quiz;
-   if(compact){pending.push(i);if(pending.length===2)flush();return;}
-   flush();
    pages.push({title:(a.ege?'ЕГЭ '+a.ege+' · ':'')+a.title,cols:[[i]],tools:[]});
   };
   const links=[];
@@ -86,12 +82,27 @@
   }
   for(const t of links)seen.add(t.i);
   lesson.acts.forEach((a,i)=>add(i));
-  flush();
+
   if(pages.length&&links.length)pages[0].tools=links;
   lesson.pages=pages;
  }
  function launch(){
-  Object.values(window.LESSONS||{}).forEach(limitLessonPages);
+  if(isEdu){
+   const terms=new Map();
+   for(const id of combinedIds){
+    const l=window.LESSONS[id];if(!l)continue;
+    limitLessonPages(l);
+    for(const a of l.acts){
+     if(a.type!=='cards'||a.quiz||a.title==='Word families')continue;
+     a.items=a.items.filter(x=>{
+      const key=x[0].trim().toLowerCase(),prev=terms.get(key);
+      if(!prev){terms.set(key,x);return true}
+      if(x[2]&&!prev[2].includes(x[2]))prev[2]+=' · '+x[2];
+      return false;
+     });
+    }
+   }
+  }
   const lesson=Object.hasOwn(window.LESSONS||{},id)?window.LESSONS[id]:null;
   if(!lesson||typeof renderLesson!=='function'){
    showError('Не удалось открыть урок.');
@@ -114,12 +125,12 @@
   return;
  }
  /* Education: материалы урока → TOPIC CORE → порядок страниц → урок. */
- load('lessons/edu.js?v=20261214eduformat1',function(){
-  load('lessons/edu-topic-core.js?v=20261214eduformat1',function(){
-   load('lessons/edu-pages.js?v=20261214eduformat1',launch);
+ load('lessons/edu.js?v=20261214eduformat2',function(){
+  load('lessons/edu-topic-core.js?v=20261214eduformat2',function(){
+   load('lessons/edu-pages.js?v=20261214eduformat2',launch);
   },function(){
    window.LESSONS['edu-2'].footer='Не удалось загрузить TOPIC CORE. Обновите страницу. '+(window.LESSONS['edu-2'].footer||'');
-   load('lessons/edu-pages.js?v=20261214eduformat1',launch);
+   load('lessons/edu-pages.js?v=20261214eduformat2',launch);
   });
  },()=>showError('Не удалось загрузить материалы урока.'));
 })();
