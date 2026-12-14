@@ -22,7 +22,7 @@ function steps(l){if(l.pages)return pageEntries(l);const g=eduGroup(l),s=speakin
 function groupLabel(l,i){if(l.pages)return l.pages[i]?.title||'';const g=eduGroup(l),s=speakingPair(l);return g&&g.indices.includes(i)?'Grammar & Vocabulary':s&&s.indices.includes(i)?s.left.title+' + '+s.right.title:l.acts[i].title;}
 function updateMini(){const st=steps(L);$('#mini').innerHTML=st.map(({a,i,short,pair})=>`<button class="k-${a.kind}${pair?' wide':''}" title="${esc(groupLabel(L,i))}" data-i="${i}">${short}</button>`).join('');Array.from(document.querySelectorAll('#mini button')).forEach(b=>b.onclick=()=>open(+b.dataset.i));}
 function selectEducationLesson(id){const next=L.eduWorkspace?.[id];if(!next||next===L)return;clearLayouts();clearT();unbig();L=next;cur=-1;document.title=L.title+' · Arina EGE - Teacher';$('.pTitle').innerHTML=esc(L.title)+' <span>· '+esc(L.sub||'')+'</span>';$('#programBack').href=L.backHref;const u=new URL(location.href);u.searchParams.set('id',id);history.replaceState(null,'',u.href);updateMini();}
-function workspaceHTML(){const entries=Object.entries(L.eduWorkspace);return `<div class="edu-workspace-head"><div><h1>Education and learning</h1><p>Общий рабочий экран · 30.11 – 07.12</p></div><span>Выберите любую страницу</span></div><div class="edu-workspace">${entries.map(([id,l])=>{const g=eduGroup(l),st=steps(l);return `<section class="edu-lesson-column${l===L?' active':''}"><header><b>${esc(id==='edu-4'?'Урок 4':l.title.replace('Education · ',''))}</b><small>${esc(l.sub||'')}</small></header><div class="edu-activity-list">${st.map(({a,i,n,pair,count})=>{const paired=g&&g.indices.includes(i);return `<button type="button" class="edu-activity k-${a.kind}" data-edu-id="${esc(id)}" data-edu-i="${i}" title="${esc(l.pages?a.note:paired?'Грамматика и лексика на одном экране':pair?'Устное 2 и 3 на одном экране':a.note||a.title)}"><span class="edu-activity-number">${n}</span><span class="edu-activity-title">${esc(groupLabel(l,i))}</span><small>${esc(l.pages?count+' упр.':paired?'GRAM / LEX':pair?'SPEAK 2–3':a.ege||KIND[a.kind])}</small></button>`;}).join('')}</div>${l.footer?`<details class="edu-homework"><summary>Домашнее задание</summary><p>${l.footer}</p></details>`:''}</section>`;}).join('')}</div>`;}
+function workspaceHTML(){const entries=Object.entries(L.eduWorkspace);return `<div class="edu-workspace-head"><div><h1>Education and learning</h1></div><nav class="sessions">${entries.map(([key,l],i)=>`<button class="pBtn" data-session="${i}" aria-pressed="${l===L}">Lesson ${i+1}</button>`).join('')}</nav></div><div class="edu-workspace">${entries.map(([id,l])=>{const g=eduGroup(l),st=steps(l);return `<section class="edu-lesson-column${l===L?' active':''}"><header><b>${esc(l.title.replace('Education · ',''))}</b><small>${esc(l.sub||'')}</small></header><div class="edu-activity-list">${st.map(({a,i,n,pair,count})=>{const paired=g&&g.indices.includes(i);return `<button type="button" class="edu-activity k-${a.kind}" data-edu-id="${esc(id)}" data-edu-i="${i}" title="${esc(l.pages?a.note:paired?'Грамматика и лексика на одном экране':pair?'Устное 2 и 3 на одном экране':a.note||a.title)}"><span class="edu-activity-number">${n}</span><span class="edu-activity-title">${esc(groupLabel(l,i))}</span><small>${esc(l.pages?'':paired?'GRAM / LEX':pair?'SPEAK 2–3':a.ege||KIND[a.kind])}</small></button>`;}).join('')}</div>${l.footer?`<details class="edu-homework"><summary>Домашнее задание</summary><p>${l.footer}</p></details>`:''}</section>`;}).join('')}</div>`;}
 
 /* Timers, speech and audio belong to the panel that started them; without a panel everything is global. */
 function scoped(fn){const s=scope;return()=>{const prev=scope;scope=s;try{fn()}finally{scope=prev}}}
@@ -51,7 +51,14 @@ window.renderLesson=function(lesson){
 };
 function home(){
  clearLayouts();clearT();unbig();cur=-1;standalone=false;$('#lessonHome').style.display='none';$('#mini').style.display='none';
- if(L.eduWorkspace){$('#main').innerHTML=workspaceHTML();Array.from(document.querySelectorAll('[data-edu-id]')).forEach(b=>b.onclick=()=>{selectEducationLesson(b.dataset.eduId);open(+b.dataset.eduI)});scrollTo(0,0);return;}
+ if(L.eduWorkspace){$('#main').innerHTML=workspaceHTML();
+ const tabs=[...document.querySelectorAll('[data-session]')];
+ tabs.forEach((tab,i)=>tab.onclick=()=>{
+  tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===tab)));
+  document.querySelectorAll('.edu-lesson-column').forEach((col,k)=>col.classList.toggle('active',i===k));
+  selectEducationLesson(Object.keys(L.eduWorkspace)[i]);
+ });
+ Array.from(document.querySelectorAll('[data-edu-id]')).forEach(b=>b.onclick=()=>{selectEducationLesson(b.dataset.eduId);open(+b.dataset.eduI)});scrollTo(0,0);return;}
  $('#main').innerHTML=`<div class="lHead"><h1>${esc(L.head||L.title)}</h1><p>${esc(L.goal||'')}</p></div>
  <div class="tiles">${steps(L).map(({a,i,n,pair,count})=>`<button class="tile k-${a.kind}${a.optional?' opt':''}${pair?' pair':''}" data-i="${i}"><span class="mech">${isEdu()?n+' · ':''}${esc(KIND[a.kind]||'')}${a.mech&&a.mech!==KIND[a.kind]?' · '+esc(a.mech):''}</span><b>${esc(groupLabel(L,i))}</b><small>${esc(pair?'Устное 2 и 3 на одном экране · модели ответов':eduGroup(L)?.indices.includes(i)?'Две независимые панели · грамматика и лексика':a.note||'')}</small>${L.pages?`<span class="n">${count} упр.</span>`:pair?'<span class="n">Устное 2–3</span>':a.ege?`<span class="n">${esc(a.ege)}</span>`:''}</button>`).join('')}</div>
  ${L.footer?(isEdu()?`<details class="edu-homework"><summary>Домашнее задание и материалы</summary><p class="lNote">${L.footer}</p></details>`:`<p class="lNote">${L.footer}</p>`):''}`;
@@ -103,7 +110,8 @@ function renderPanel(a,panel){
  ['click','input','change','keydown','focusin','pointerdown'].forEach(type=>panel.addEventListener(type,()=>{scope=s},true));
  scope=s;
  try{
-  if(!a.render&&['fipi','kahoot','sort'].includes(a.type)&&a.panel!=='quiz'){
+  if(["headings","gapmatch"].includes(a.type))educationReading(a,body);
+  else if(!a.render&&['fipi','kahoot','sort'].includes(a.type)&&a.panel!=='quiz'){
    const pane=taskSheetPane([{a,i:index}],KIND[a.kind],{current:index,pager:false,title:false});
    body.replaceChildren(pane);
    if(a.type==='kahoot'&&a.timer)attachSpeedGame(pane,a);
@@ -145,26 +153,84 @@ function openPage(p){
 /* ---------- types ---------- */
 const TYPES={};
 
-/* Education flashcards: every card as one compact row (phrase · translation · example). */
-function renderCardRows(a,el){
- const quiz=!!a.quiz;
- const row=(x,k)=>{
-  const extra=x[3]||{},root=typeof extra==='string'?extra:'',blank=extra.blank||'';
-  const example=blank?esc(x[2]||'').replace(esc(blank),`<span class="card-gap">${esc(blank)}</span>`):esc(x[2]||'');
-  return `<div class="card-row${quiz?' quiz':''}" data-k="${k}"><span class="card-n">${k+1}</span><b>${root?`<span class="card-root">${esc(root)}</span>`:''}${esc(x[0])}</b><span class="card-ru">${esc(x[1])}</span><i>${example}</i><button type="button" class="card-say" data-k="${k}" aria-label="Listen: ${esc(x[0])}" title="Listen">${ICON.say}</button></div>`;
+function educationCards(a,el){
+ let i=0,back=false,deck=a.items.slice();
+ el.innerHTML=`<div class="deck"><div class="deckBar"><b id="qn"></b><button class="pBtn" id="mix">Перемешать</button><button class="pBtn" id="qsay">Listen</button></div>
+ <button class="face" id="qc"><small></small><strong></strong><span></span></button>
+ <div class="deckBar"><button class="pBtn" id="qp" aria-label="Назад">←</button><button class="pBtn" id="qflip">Перевернуть</button><button class="pBtn" id="qx" aria-label="Далее">→</button></div></div>`;
+ const find=s=>el.querySelector(s),face=find('#qc');
+ function show(flip=false){
+  back=flip;
+  const [word,meaning,example='',extra]=deck[i];
+  const prompt=a.quiz?meaning:word;
+  face.classList.toggle('reverse',back);
+  face.querySelector('small').textContent=back?'Ответ':a.quiz?'Вспомните выражение':'English';
+  face.querySelector('strong').textContent=back?(a.quiz?word:meaning):prompt;
+  face.querySelector('span').textContent=back?example+(typeof extra==='string'?' · '+extra:''):a.quiz&&extra?.blank?example.replace(extra.blank,'_____'):'';
+  find('#qn').textContent=(i+1)+' / '+deck.length;
+  find('#qsay').disabled=!!a.quiz&&!back;
+ }
+ find('#qsay').onclick=()=>say(deck[i][0]);
+ face.onclick=find('#qflip').onclick=()=>show(!back);
+ find('#qp').onclick=()=>{i=(i+deck.length-1)%deck.length;show()};
+ find('#qx').onclick=()=>{i=(i+1)%deck.length;show()};
+ find('#mix').onclick=()=>{deck=shuf(deck);i=0;show()};
+ show();
+}
+
+function educationReading(a,el){
+ const headings=a.type==='headings',keys=Object.keys(a.key),options=headings?a.heads:a.parts;
+ const letters='ABCDEFG',answers=keys.map(()=>0);
+ const slot=k=>'<button class="blank" data-index="'+k+'">'+letters[k]+'</button>';
+ const passage=headings?a.texts.map((x,k)=>'<p>'+slot(k)+' '+esc(x.text)+'</p>'):
+ a.text.map(t=>'<p>'+esc(t).replace(/\[([A-G1-9])\]/g,(_,g)=>slot(keys.indexOf(g)))+'</p>').join('');
+ el.innerHTML=`<div class="reader"><article lang="en">${headings?passage.join(''):passage}</article>
+ <aside><b>${headings?'Заголовки':'Фрагменты'} · один лишний</b>
+ ${options.map((x,n)=>'<button class="choice"><b>'+(n+1)+'</b><span>'+esc(x)+'</span></button>').join('')}</aside>
+ <footer>${keys.map((_,k)=>slot(k)).join('')}<button class="pBtn grade">Проверить</button><button class="pBtn reset">Сбросить</button><output></output></footer></div>`;
+ const slots=[...el.querySelectorAll('.blank')],buttons=[...el.querySelectorAll('.choice')],status=el.querySelector('output');
+ let active=0,checked=false;
+ function paint(){
+  slots.forEach(b=>{
+   const k=+b.dataset.index,n=answers[k];
+   b.textContent=letters[k]+(n?' · '+n:' __');
+   b.classList.toggle('current',active===k);
+   b.classList.toggle('right',checked&&n===a.key[keys[k]]);
+   b.classList.toggle('wrong',checked&&n!==a.key[keys[k]]);
+  });
+  buttons.forEach((b,j)=>{
+   const k=answers.indexOf(j+1);
+   b.querySelector('b').textContent=(j+1)+(k<0?'':' · '+letters[k]);
+   b.classList.toggle('taken',k>=0);
+  });
+  status.textContent=checked?'Верно '+answers.filter((n,k)=>a.key[keys[k]]===n).length+' / '+keys.length:'';
+ }
+ slots.forEach(b=>b.onclick=()=>{
+  active=+b.dataset.index;paint();
+  el.querySelector('article [data-index="'+active+'"]').scrollIntoView({block:'nearest'});
+ });
+ buttons.forEach((b,j)=>b.onclick=()=>{
+  checked=false;
+  const old=answers.indexOf(j+1);
+  if(old>=0)answers[old]=0;
+  answers[active]=old===active?0:j+1;
+  if(answers[active]&&answers.includes(0)){
+   do{active=(active+1)%keys.length}while(answers[active]);
+   if(innerWidth>760)slots[active].scrollIntoView({block:'nearest'});
+  }
+  paint();
+ });
+ el.querySelector('.grade').onclick=()=>{
+  if(answers.includes(0)){active=answers.indexOf(0);paint();status.textContent='Заполните '+letters[active];return}
+  checked=true;paint();
  };
- el.innerHTML=`<div class="qz qzRows${quiz?' qzQuiz':''}"><div><div class="card-rows-top"><span>${esc(a.note||'')}</span><button type="button" class="pBtn" id="cardToggle" aria-pressed="${quiz?'true':'false'}">${quiz?'Показать ответы':'Скрыть переводы'}</button></div>
- <div class="card-rows${quiz?' hide-en':''}" id="cardRows">${a.items.map(row).join('')}</div></div></div>`;
- const toggle=$('#cardToggle',el),rows=$('#cardRows',el);
- toggle.onclick=()=>{const hidden=rows.classList.toggle(quiz?'hide-en':'hide-ru');toggle.setAttribute('aria-pressed',String(hidden));toggle.textContent=quiz?(hidden?'Показать ответы':'Скрыть ответы'):(hidden?'Показать переводы':'Скрыть переводы');};
- if(quiz)$$('.card-row',el).forEach(r=>r.onclick=e=>{if(!e.target.closest('.card-say'))r.classList.toggle('revealed')});
- $$('.card-say',el).forEach(b=>b.onclick=()=>say(a.items[+b.dataset.k][0]));
- setCnt(a.items.length+' карточек');
+ el.querySelector('.reset').onclick=()=>{answers.fill(0);active=0;checked=false;paint();el.querySelector('article').scrollTop=0};
+ paint();
 }
 /* Quizlet cards: items [front, back, example] */
 TYPES.cards=function(a,el){
  const $=(s,r)=>(r||el).querySelector(s),$$=(s,r)=>[...(r||el).querySelectorAll(s)];
- if(isEdu()){renderCardRows(a,el);return;}
+ if(isEdu()){educationCards(a,el);return;}
  let i=0;const it=a.shuffle===false?a.items:shuf(a.items);
  el.innerHTML=`<div class="qz"><div><div class="qzCard" id="qc"><div class="qzIn"><div class="qzF" id="qf"></div><div class="qzB" id="qb"></div></div></div>
  <div class="row qzRow"><button class="pBtn" id="qp">←</button><span class="cnt" id="qn"></span><button class="pBtn" id="qflip">Перевернуть</button><button class="pBtn" id="qsay">Listen</button><button class="pBtn" id="qx">→</button></div></div></div>`;
@@ -445,13 +511,35 @@ function renderEducationListening(a,host){
  play.onclick=()=>{if(audio.paused)audio.play().catch(()=>{if(audio.isConnected)$('#eduAudioTime').textContent='Не удалось запустить аудио'});else audio.pause()};
  seek.oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=+seek.value};
  $('#eduAudioStart').onclick=()=>{if(Number.isFinite(audio.duration))audio.currentTime=0;update()};
+ const speed=document.createElement('select');
+ speed.setAttribute('aria-label','Скорость воспроизведения');
+ for(const n of [.75,1,1.25])speed.add(new Option(n+'×',n,n===1,n===1));
+ speed.onchange=()=>audio.playbackRate=+speed.value;
+ audio.before(speed);
  const grid=$('#eduListenGrid');
- grid.innerHTML=items.map(({x,options},i)=>'<section class="edu-listen-question"><label for="eduListen'+i+'"><b>'+(first+i)+'.</b> '+esc(x.q)+'</label><select id="eduListen'+i+'" data-i="'+i+'"><option value="">Выберите ответ…</option>'+options.map((o,j)=>'<option value="'+j+'">'+(j+1)+'. '+esc(o)+'</option>').join('')+'</select><details class="edu-listen-explanation" hidden><summary>Разбор ответа</summary><p></p></details></section>').join('');
- const fields=$$('#eduListenGrid select');
+ grid.innerHTML=items.map(({x,options},i)=>`<section class="edu-listen-question"><div><b>${first+i}.</b> ${esc(x.q)}</div>
+ ${options.map((o,j)=>`<label><input type="radio" name="listen${i}" value="${j}"> ${j+1}) ${esc(o)}</label>`).join('')}
+ <details hidden><summary>Разбор ответа</summary><p></p></details></section>`).join('');
+ const rows=[...grid.children];
  function progress(){setCnt(answers.filter(x=>x!==null).length+' / '+items.length)}
- fields.forEach((field,i)=>field.onchange=()=>{answers[i]=field.value===''?null:+field.value;field.classList.remove('ok','bad');field.closest('section').querySelector('details').hidden=true;status.textContent='';progress()});
- $('#eduListenCheck').onclick=()=>{let correct=0,filled=0;fields.forEach((field,i)=>{const a=answers[i],item=items[i],ok=a!==null&&item.options[a]===item.x.a;if(a!==null)filled++;if(ok)correct++;field.classList.toggle('ok',ok);field.classList.toggle('bad',a!==null&&!ok);const d=field.closest('section').querySelector('details');d.hidden=a===null;d.open=false;d.querySelector('p').textContent=(ok?'Верно. ':'Правильный ответ: '+item.x.a+'. ')+(item.x.x||'');});status.textContent='Верно: '+correct+' / '+items.length+' · заполнено '+filled};
- $('#eduListenReset').onclick=()=>{answers.fill(null);fields.forEach(f=>{f.value='';f.classList.remove('ok','bad');f.closest('section').querySelector('details').hidden=true});status.textContent='';progress()};
+ function clearReview(){
+  rows.forEach(row=>{row.classList.remove('right','wrong');row.querySelector('details').hidden=true});
+  status.textContent='';
+ }
+ rows.forEach((row,i)=>row.onchange=e=>{answers[i]=+e.target.value;clearReview();progress()});
+ $('#eduListenCheck').onclick=()=>{
+  if(answers.includes(null)){status.textContent='Выберите ответ на вопрос '+(first+answers.indexOf(null));return}
+  let correct=0;
+  rows.forEach((row,i)=>{
+   const item=items[i],ok=item.options[answers[i]]===item.x.a;
+   if(ok)correct++;
+   row.classList.add(ok?'right':'wrong');
+   const d=row.querySelector('details');d.hidden=false;d.open=false;
+   d.querySelector('p').textContent=(ok?'Верно. ':'Правильный ответ: '+item.x.a+'. ')+(item.x.x||'');
+  });
+  status.textContent='Верно '+correct+' / '+items.length;
+ };
+ $('#eduListenReset').onclick=()=>{answers.fill(null);grid.querySelectorAll('input').forEach(f=>f.checked=false);clearReview();progress()};
  layoutClosers.push(()=>{audio.pause()});
  progress();
 }
