@@ -143,6 +143,7 @@ function attachSpeedGame(pane,a){
  layoutClosers.push(()=>{replay=null});
 }
 function sectionName(a){
+ if(a.pairedDecks)return "Vocabulary & Collocations";
  return ({review:'Check-in',cards:a.quiz?'Vocabulary review':'Vocabulary',gapmatch:'Reading 11',headings:'Reading 10',speak2:'Speaking 2',speak4:'Speaking 4',image:'Speaking 1',interview:'Speaking 3',listen:a.ege?'Listening 3–9':'Listening',fipi:a.ege==='19–24'?'Grammar 19–24':'Word formation',kahoot:a.title.includes('Writing')?'Writing 38':'Grammar',topicCoreExam:'Vocabulary 30–36',match:'Speaking practice',sequence:'Writing 38',errorhunt:'Email practice',link:'Email 37'})[a.type]||a.title
 }
 function studyPage(p){
@@ -258,12 +259,23 @@ function openPage(p){
 /* ---------- types ---------- */
 const TYPES={};
 
-function educationCards(a,el){
+function educationCards(a,el,prefix=''){
+ if(a.pairedDecks){
+  el.innerHTML='<div class="pairedDecks"></div>';
+  for(const [i,deck] of a.pairedDecks.entries()){
+   const box=document.createElement('section');
+   box.innerHTML='<h3>'+(i?'Collocations':'Topic vocabulary')+'</h3><div></div>';
+   el.firstChild.append(box);
+   educationCards(deck,box.lastChild,'deck'+i+'-');
+  }
+  return;
+ }
  let i=0,back=false,deck=a.items.slice();
  el.innerHTML=`<div class="deck"><div class="deckBar"><b id="qn"></b><button class="pBtn" id="mix">Перемешать</button><button class="pBtn" id="qsay">Listen</button></div>
  <progress class="cardProgress" max="${deck.length}" value="1"></progress><button class="face" id="qc"><small></small><strong></strong><span></span></button>
  <div class="deckBar"><button class="pBtn" id="qp" aria-label="Назад">←</button><button class="pBtn" id="qflip">Перевернуть</button><button class="pBtn" id="qx" aria-label="Далее">→</button></div></div>`;
- const find=s=>el.querySelector(s),face=find('#qc');
+ if(prefix)for(const node of el.querySelectorAll('[id]'))node.id=prefix+node.id;
+ const find=s=>el.querySelector(s.replace('#','#'+prefix)),face=find('#qc');
  function show(flip=false){
   back=flip;
   const [word,meaning,example='',extra]=deck[i];
