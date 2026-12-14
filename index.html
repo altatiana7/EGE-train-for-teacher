@@ -421,7 +421,7 @@ body{background:#f4f6f8!important;color:#1f2937!important}
 <script defer src="today/lesson-0711.js?v=20261107"></script>
 <script defer src="today/w5-email-questions.js?v=20261107a"></script>
 <script defer src="today/w5-l1-pack.js?v=20261108a"></script>
-<script defer src="today/l0911.js?v=20261109a"></script><script defer src="program/data/program.js?v=20261128"></script><script defer src="review.js?v=1214"></script><script defer src="today/on-lesson.js?v=20261128"></script><script defer src="today/l1411.js?v=20261116a"></script><script defer src="today/l1611.js?v=20261116d"></script>
+<script defer src="today/l0911.js?v=20261109a"></script><script defer src="program/data/program.js?v=20261128"></script><script defer src="review.js?v=1214"></script><script defer src="today/on-lesson.js?v=20261214receipts"></script><script defer src="today/l1411.js?v=20261116a"></script><script defer src="today/l1611.js?v=20261116d"></script>
 <script defer src="today/exam-hw-0911.js?v=20261114"></script> <script defer src="today/exam-voc-w4.js?v=20261118a"></script>
 <script defer src="tense/tense-logic.js?v=20261114"></script>
 <link rel="stylesheet" href="fipi/fipi.css?v=20261005x"><link rel="stylesheet" href="ege-written-exam-ui/exam.css?v=20261201master"><script src="ege-written-exam-ui/exam.js"></script><script defer src="fipi/data1.js?v=20261005"></script><script defer src="fipi/data2.js?v=20261005"></script><script defer src="fipi/data3.js?v=20261005"></script><script defer src="fipi/data4.js?v=20261005b"></script><script defer src="fipi/data5.js?v=20261005c"></script><script defer src="fipi/data6.js?v=20261005d"></script><script defer src="fipi/fipi.js?v=20261126written"></script><style>
@@ -604,7 +604,13 @@ body{background:#f4f6f8!important;color:#1f2937!important}
 const ARINA_DB_URL='https://lzxcmrlubhjfdhtqvqzt.supabase.co';
 const ARINA_DB_KEY='sb_publishable_PmyZRwzWne8lqprej4XJQA_XiujtjEI';
 /* в общей базе лежат и работы Тимофея (сайт ОГЭ) и Кати (ЕГЭ B2) — здесь показываем только Арину */
-function isArinaRow(x){const id=String(x&&x.test_id||''),t=String(x&&x.test_title||''),st=String(x&&x.answers&&x.answers.student||'');return !/^timofey/i.test(id)&&!/^katya-ege:/i.test(id)&&!/^Тимофей/.test(t)&&!/Тимофей/i.test(st)}
+function isArinaRow(x){
+ const id=String(x?.test_id||''),title=String(x?.test_title||'').trim(),student=String(x?.answers?.student||'').trim();
+ if(/^(?:rec-)?(?:timofey|katya-ege|nikita|gabi|gabriel|maya|maia|rita|vika|varya|kate|katya)(?:\b|[:_-])/i.test(id))return false;
+ const other=/^(?:Запись голоса\s*·\s*)?(?:Тимофей|Катя|Никита|Габи|Габриэль|Майя|Мая|Рита|Вика|Варя|Nikita|Gabi|Gabriel|Kate|Maya|Rita|Vika|Varya|Timofey)(?:\s|·|$)/i;
+ return !other.test(title)&&!other.test(student);
+}
+function arinaIsRecording(r){return /^rec-/i.test(r.test_id||'')||/^Запись голоса\s*·/i.test(r.test_title||'')}
 function arinaEsc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function openArinaHomeworkResults(){
  document.querySelectorAll('.content').forEach(x=>x.classList.remove('on'));
@@ -640,7 +646,7 @@ async function loadArinaHomeworkResults(){
   /* повторные нажатия кнопки: та же работа, тот же балл и те же ответы в пределах 10 минут — показываем один раз */
   all.forEach(x=>{const sig=(x.test_id||x.test_title)+'|'+x.score+'|'+x.max_score+'|'+JSON.stringify(x.answers||{}),t=new Date(x.created_at).getTime();if((seen[sig]||[]).some(u=>Math.abs(u-t)<600000))return;(seen[sig]=seen[sig]||[]).push(t);rows.push(x)});
   const hidden=all.length-rows.length;
-  status.textContent=rows.length?'Сдано работ: '+rows.length+(hidden?' · повторных отправок скрыто: '+hidden:''):'Арина пока ничего не отправила.';
+  status.textContent=rows.length?'Сдано работ: '+new Set(rows.filter(r=>!arinaIsRecording(r)&&!arinaEmptySubmit(r)).map(r=>r.test_id||r.test_title)).size+(hidden?' · повторных отправок скрыто: '+hidden:''):'Арина пока ничего не отправила.';
   const manual=rows.filter(isArina1214);
   list.innerHTML=arinaReviewPanel(manual)+arinaReportHTML(rows)+rows.filter(r=>!isArina1214(r)).map(renderArinaSubmission).join('');
   arinaBindReviews(list,manual);
@@ -1185,7 +1191,7 @@ const ARINA_HW_TILES=[
  [3,'Interview · Modern inventions','25 окт'],
  [3,'Warm-up · Grammar mix','25 окт'],
  [3,'Словообразование 25–29 · 10','25 окт'],
- [3,'Чтение · задание 11','25 окт'],
+ [3,'Чтение · задание 11 · урок 2','25 окт'],
  [3,'Family · Task 1','17 окт'],
  [3,'Family · Task 2','17 окт'],
  [3,'Family · Task 3','17 окт']
@@ -1200,10 +1206,9 @@ const ARINA_DONE_TILES=[
  [3,'ЕГЭ 19–24 · Smolensk / Norway','26 окт'],
  [3,'ЕГЭ 19–24 · China tea ceremony','26 окт'],
  [3,'Warm-up · Grammar mix','26 окт'],
- [3,'Словообразование 25–29 · 10','26 окт'],
- [3,'Чтение · задание 11','26 окт']
+ [3,'Словообразование 25–29 · 10','26 окт']
 ];
-const ARINA_DONE_ID2TILE={'w4l1-hw-fix':[3,'Найди ошибку · Passive'],'w4l1-hw-form':[3,'Passive: is / are / was / were + V3'],'w4l1-tea':[3,'ЕГЭ 19–24 · China tea ceremony'],'w4l1-hw-smolensk':[3,'ЕГЭ 19–24 · Smolensk / Norway'],'w4l1-hw-iv-inventions':[3,'Interview · Modern inventions'],'w4l2-warmup':[3,'Warm-up · Grammar mix'],'w4l2-wf':[3,'Словообразование 25–29 · 10'],'w4l2-r11':[3,'Чтение · задание 11']};
+const ARINA_DONE_ID2TILE={'w4l1-hw-fix':[3,'Найди ошибку · Passive'],'w4l1-hw-form':[3,'Passive: is / are / was / were + V3'],'w4l1-tea':[3,'ЕГЭ 19–24 · China tea ceremony'],'w4l1-hw-smolensk':[3,'ЕГЭ 19–24 · Smolensk / Norway'],'w4l1-hw-iv-inventions':[3,'Interview · Modern inventions'],'w4l2-warmup':[3,'Warm-up · Grammar mix'],'w4l2-wf':[3,'Словообразование 25–29 · 10'],'w4l1-hw-r11':[3,'Чтение · задание 11 · урок 1'],'w4l2-r11':[3,'Чтение · задание 11 · урок 2']};
 /* 08.11.2026 · неделя 5 · урок 1 → домашка Арины */
 ARINA_HW_TILES.push([4,'Чтение вслух · 10 текстов','8 ноя'],[4,'Письмо 37 · чек-лист','8 ноя'],[4,'Passive · 20','8 ноя'],[4,'Future · 20','8 ноя']);
 Object.assign(ARINA_DONE_ID2TILE,{'w5l1-hw-read':[4,'Чтение вслух · 10 текстов'],'w5l1-hw-letter':[4,'Письмо 37 · чек-лист'],'w5l1-hw-passive':[4,'Passive · 20'],'w5l1-hw-future':[4,'Future · 20']});
@@ -1217,7 +1222,11 @@ Object.assign(ARINA_DONE_ID2TILE,{'hw1116-wf':[3,'Word families'],'hw1116-r10':[
 ARINA_HW_TILES.push([3,'Error Hunter · found / founded','16 ноя'],[3,'Word formation · Who or what?','16 ноя'],[3,'EGE 19–24 · ФИПИ · 2 текста','16 ноя'],[3,'EGE 25–29 · ФИПИ · 2 текста','16 ноя']);
 Object.assign(ARINA_DONE_ID2TILE,{'hw1116b-eh':[3,'Error Hunter · found / founded'],'hw1116b-wfq':[3,'Word formation · Who or what?'],'hw1116b-g19':[3,'EGE 19–24 · ФИПИ · 2 текста'],'hw1116b-w25':[3,'EGE 25–29 · ФИПИ · 2 текста']});
 const ARINA_SUBMITTED_LOG=[["05.10.2026","Russia Topic · Reading 10 · Text 3"],["05.10.2026","Russia Topic · Reading 10 · Text 2"],["05.10.2026","Week 3 · Lesson 1 · EGE 19–24 · два текста"],["07.10.2026","Week 2 · Lesson 1 · ФИПИ · 4 блока"],["07.10.2026","Week 2 · Lesson 3 · EGE 19–24 · Past · тексты C–D"],["07.10.2026","Week 2 · Lesson 2 · Mixed Past · 15"],["07.10.2026","Week 2 · Lesson 1 · Present + Stative · 30"],["07.10.2026","Week 2 · Lesson 2 · Transformations · 6"],["10.10.2026","Week 3 · Lesson 1 · Transformations · 10"],["10.10.2026","Week 3 · Lesson 1 · Future forms · 16"],["10.10.2026","Week 2 · Lesson 2 · Story order · A missed flight"],["10.10.2026","Week 2 · Lesson 2 · Earlier past · 12"],["13.10.2026","Week 3 · Lesson 1 · Future · ФИПИ · 16"],["14.10.2026","Week 3 · Lesson 1 · All tenses · ФИПИ · 20"],["14.10.2026","Week 3 · Lesson 1 · Repair clinic"],["16.10.2026","Week 3 · Lesson 1 · Mixed test · все мои ошибки"],["16.10.2026","Week 3 · Lesson 1 · Revision · Present + Past"],["16.10.2026","Week 3 · Lesson 1 · Meaning → form"],["17.10.2026","Family · Grammar · Neighbour’s help"],["17.10.2026","Family · Grammar · Jewellery box"],["17.10.2026","Week 3 · Lesson 1 · Reading · ЕГЭ 10–18 · Future"],["19.10.2026","Week 4 · Lesson 1 · ЕГЭ 25–29 · Murmansk"],["19.10.2026","Past Continuous · Впиши"],["19.10.2026","Past Continuous · Выбери"],["19.10.2026","Past Continuous · Найди"],["19.10.2026","Week 3 · Lesson 2 · Future Continuous · ФИПИ · 9"],["19.10.2026","Week 3 · Lesson 3 · Мои ошибки · 16–17 октября"],["24.10.2026","Family · Grammar · Fear of darkness"],["24.10.2026","Family · Grammar · Surprise for mum"],["24.10.2026","Russia Topic · Reading 10 · Text 1"],["25.10.2026","Week 4 · Lesson 1 · ЕГЭ 25–29 · словообразование · 2 текста"],["25.10.2026","Family · Reading · Honesty lesson"],["25.10.2026","Family · Reading · A trip of her life"],["25.10.2026","Family · Reading · The will"],["26.10.2026","Week 4 · Lesson 1 · Passive: is / are / was / were + V3 · ФИПИ · 10"],["26.10.2026","Week 4 · Lesson 1 · ЕГЭ 19–24 · Smolensk / Norway"],["26.10.2026","Week 4 · Lesson 2 · ЕГЭ 25–29 · словообразование · 10"],["26.10.2026","Week 4 · Lesson 1 · Найди ошибку · Passive · 12"],["26.10.2026","Week 4 · Lesson 1 · Чтение · True / False / Not stated · 2 текста"],["26.10.2026","Week 4 · Lesson 2 · Warm-up · Present, Stative, Past"],["26.10.2026","Week 4 · Lesson 1 · ЕГЭ 19–24 · China tea ceremony"],["02.11.2026","Арина · 31.10.2026 · ЕГЭ 37 · Technology · проверка учителем"],["02.11.2026","Арина · 31.10.2026 · ЕГЭ 37 · School life · проверка учителем"],["02.11.2026","Арина · 31.10.2026 · ЕГЭ 37 · Travelling · проверка учителем"]];
-function arinaLiveDone(){try{return JSON.parse(localStorage.getItem('arinaDoneLive')||'{}')||{}}catch(e){return {}}}
+function arinaLiveDone(){
+ const known=Object.fromEntries(Array.from(window.arinaConfirmedIds||[],id=>[id,'по отчёту']));
+ try{Object.assign(known,JSON.parse(localStorage.getItem('arinaDoneLive')||'{}')||{})}catch(e){}
+ return known;
+}
 function arinaDoneTile(w,title){
  const t=String(title).replace(/&amp;/g,'&');
  const x=ARINA_DONE_TILES.find(a=>a[0]===w&&t.indexOf(a[1])===0);if(x)return x;
@@ -3913,10 +3922,11 @@ function arinaInRange(r){const d=new Date(r.created_at);const k=d.getFullYear()+
 function arinaSetRange(f,t){arinaRange={from:f||'',to:t||''};try{localStorage.setItem('arinaReportRange',JSON.stringify(arinaRange))}catch(e){}const box=document.getElementById('arinaReportBox');if(box)box.outerHTML=arinaReportHTML(arinaLastRows)}
 function arinaRangeLabel(){const f=x=>x?x.split('-').reverse().join('.'):'';return arinaRange.from||arinaRange.to?'за '+(arinaRange.from===arinaRange.to?f(arinaRange.from):(f(arinaRange.from)||'начала')+' – '+(f(arinaRange.to)||'сегодня')):'за всё время'}
 function arinaReportData(rows){
- const allRows=rows;rows=rows.filter(r=>arinaInRange(r)&&!arinaEmptySubmit(r));
+ const allRows=rows.filter(r=>isArinaRow(r)&&!arinaIsRecording(r));rows=allRows.filter(r=>arinaInRange(r)&&!arinaEmptySubmit(r));
  const latest={};rows.forEach(r=>{const id=r.test_id||r.test_title;if(!latest[id]||new Date(r.created_at)>new Date(latest[id].created_at))latest[id]=r});
  let assigned=ARINA_ASSIGNED_FALLBACK;try{const v=JSON.parse(localStorage.getItem('arinaAssigned')||'null');if(Array.isArray(v))assigned=v}catch(e){}
  const done=new Set(allRows.filter(r=>!arinaEmptySubmit(r)).map(r=>r.test_id||r.test_title));
+ (window.arinaConfirmedIds||[]).forEach(id=>done.add(id));
  assigned=assigned.concat(ARINA_FAMILY_TASKS.map(t=>t[0]));
  assigned=assigned.concat(ARINA_HW_20261025.map(t=>t[0]));
  /* 25.10: сделаны на уроке (Неделя 4 · урок 1) */
@@ -3949,9 +3959,9 @@ function arinaReportText(rows){
 }
 function arinaDoneSection(rows){
  const seen=new Set(),out=[],e=arinaEsc;
- rows.filter(r=>!arinaEmptySubmit(r)).forEach(r=>{const k=String(r.test_title||r.test_id);if(seen.has(k))return;seen.add(k);out.push([new Date(r.created_at).toLocaleDateString('ru-RU'),k,isArina1214(r)?arinaReviewLabel(r):r.score+' / '+r.max_score])});
- ARINA_SUBMITTED_LOG.forEach(x=>{if(!seen.has(x[1])){seen.add(x[1]);out.push([x[0],x[1],''])}});
- return '<details open style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;font-weight:700;color:#1e6b4a">✓ Сдано Ариной · '+out.length+'</summary><ul style="margin:6px 0 0;padding-left:0;list-style:none;font-size:14px;line-height:1.6">'+out.map(x=>'<li><span style="color:#1e6b4a;font-weight:800">✓</span> '+e(x[1])+' <span style="color:#5b6b7f">· '+e(x[0])+(x[2]?' · '+e(x[2]):'')+'</span></li>').join('')+'</ul></details>';
+ rows.filter(r=>isArinaRow(r)&&!arinaIsRecording(r)&&!arinaEmptySubmit(r)).forEach(r=>{const k=String(r.test_title||r.test_id);if(seen.has(k))return;seen.add(k);out.push([new Date(r.created_at).toLocaleDateString('ru-RU'),k,isArina1214(r)?arinaReviewLabel(r):r.score+' / '+r.max_score])});
+ const archive=ARINA_SUBMITTED_LOG.filter(x=>!seen.has(x[1]));
+ return '<details open style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;font-weight:700;color:#1e6b4a">✓ Сдано Ариной · '+out.length+'</summary><ul style="margin:6px 0 0;padding-left:0;list-style:none;font-size:14px;line-height:1.6">'+out.map(x=>'<li><span style="color:#1e6b4a;font-weight:800">✓</span> '+e(x[1])+' <span style="color:#5b6b7f">· '+e(x[0])+(x[2]?' · '+e(x[2]):'')+'</span></li>').join('')+'</ul></details>'+(archive.length?'<details><summary>Отдельный архив прошлых отчётов</summary><ul>'+archive.map(x=>'<li>'+e(x[0])+' · '+e(x[1])+'</li>').join('')+'</ul></details>':'');
 }
 let arinaLastRows=[];
 const ARINA_LESSON_TODAY={};
@@ -4185,7 +4195,14 @@ body.efHomeOn .efHome{display:block}
  function setOn(k){document.querySelectorAll('.efItem').forEach(b=>b.classList.toggle('on',b.dataset.k===k));document.querySelectorAll('.efLinks button').forEach(b=>b.classList.toggle('on',b.dataset.l===k))}
  window.efOpenGroup=function(k){document.querySelectorAll('.efGroup').forEach(g=>g.classList.toggle('open',g.id==='efG-'+k&&!g.classList.contains('open')));setOn(k);if(innerWidth<801)side.classList.add('open')};
  window.efItemClick=function(k){if(k==='home'){efHome();return}if(k==='lessons'){efLessons();return}efOpenGroup(k)};
- window.efLessons=function(){efOpenGroup('lessons');document.getElementById('efG-lessons').classList.add('open');renderWeek(typeof currentWeek!=='undefined'?currentWeek:0);setOn('lessons')};
+ const lessonGroup=document.getElementById('efG-lessons'),lessonToggle=side.querySelector('.efItem[data-k="lessons"]');
+ const byWeek=document.createElement('button');byWeek.type='button';byWeek.innerHTML='<b>Уроки по неделям</b>';
+ byWeek.onclick=()=>{lessonGroup.classList.remove('open');renderWeek(typeof currentWeek!=='undefined'?currentWeek:0);setOn('lessons')};
+ lessonGroup.prepend(byWeek);
+ lessonToggle.setAttribute('aria-controls',lessonGroup.id);
+ const syncLessons=()=>lessonToggle.setAttribute('aria-expanded',String(lessonGroup.classList.contains('open')));
+ new MutationObserver(syncLessons).observe(lessonGroup,{attributeFilter:['class']});syncLessons();
+ window.efLessons=function(){efOpenGroup('lessons');if(!lessonGroup.classList.contains('open')&&document.body.classList.contains('efHomeOn'))setOn('home')};
  window.efRun=function(v){showTeacherDashboard(v);setOn(v==='progress'||v==='errors'?v:'home')};
 
  /* главный экран */
@@ -4217,7 +4234,7 @@ body.efHomeOn .efHome{display:block}
   '<div class="efCards3">'+
    (window.efOnLessonHTML?efOnLessonHTML():'<div class="efCard"><h3><i style="--c:var(--ef-blue)"></i>Lesson</h3><p>'+(tDate?'<b>Сегодня '+tDate+'</b> · ':'')+tTxt+'</p><div class="efChips">'+lb+'</div></div>')+
    '<div class="efCol3">'+((window.efHwCardHTML&&efHwCardHTML())||'<div class="efCard efHwCard"><h3><i style="--c:var(--ef-red)"></i>Homework · неделя '+(i+1)+'<button type="button" class="efGoTop" onclick="openArinaHomeworkResults()">Результаты →</button></h3><p>Сдано <b>'+c.done+'</b> · ждём <b>'+c.hw+'</b>'+(wait>c.hw?' · всего не сдано: <b>'+wait+'</b>':'')+'</p><ul class="efHw">'+hwRows+'</ul></div>')+
-   '<div class="efCard efSPCard" onclick="openArinaHomeworkResults()" title="Открыть результаты Homework"><h3><i style="--c:var(--ef-purple)"></i>Study Progress</h3><div class="efSP"><div class="efMini" style="--p:'+pct*3.6+'deg"><span><b>'+pct+'%</b><small>сдано</small></span></div><div class="efSPn"><div><b>'+D+'</b> сдано</div><div><b>'+(T-D)+'</b> не сдано</div><div><b>'+c.hw+'</b> ждём на неделе '+(i+1)+'</div></div></div></div></div>'+
+   '<div class="efCard efSPCard" onclick="openArinaHomeworkResults()" title="Открыть результаты Homework"><h3><i style="--c:var(--ef-purple)"></i>Задания по неделям</h3><div class="efSP"><div class="efMini" style="--p:'+pct*3.6+'deg"><span><b>'+pct+'%</b><small>сдано</small></span></div><div class="efSPn"><div><b>'+D+'</b> сдано</div><div><b>'+(T-D)+'</b> не сдано</div><div><b>'+c.hw+'</b> ждём на неделе '+(i+1)+'</div></div></div></div></div>'+
   '</div>';
  }
  window.efToday=function(){const b=sideBtn(/^\s*(СЕГОДНЯ|ПОСЛЕДНИЙ УРОК)/i);if(b)b.click();else efLessons()};

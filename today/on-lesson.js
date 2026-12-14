@@ -92,9 +92,10 @@ window.efHwCardHTML=function(){
   var tag=all?'<em class="hwTag ok">✓ '+dn+' из '+must.length+'</em>':'<em class="hwTag '+(over?'bad':'wait')+'">'+dn+' из '+must.length+(over?' · срок прошёл':'')+'</em>';
   return '<details class="hwB'+(all?' all':over?' over':'')+'"><summary><span>К уроку '+esc(sd(b.due))+'<small>задано '+esc(ru(b.lesson))+'</small></span>'+tag+'</summary><ul class="efHw">'+rows+'</ul></details>';
  };
- var cur=B.slice(0,2),old=B.slice(2,12);
+ var cur=B.slice(0,2),old=B.slice(2);
  return '<div class="efCard efHwCard"><h3><i style="--c:var(--ef-red)"></i>Arina Homework<button type="button" class="efGoTop" onclick="openArinaHomeworkResults()">Результаты →</button></h3>'+
-  (hasCode?'':'<div class="hwNote">Чтобы видеть, что сдано: откройте «Результаты» и один раз введите код доступа.</div>')+
+  (window.arinaConfirmedIds?'<div class="hwNote">Всего сдано по отчёту от 14 декабря · '+window.arinaConfirmedIds.size+'</div>':'')+
+  (hasCode?'':'<div class="hwNote">Отметки по отчёту. Для новых работ откройте «Результаты».</div>')+
   '<div class="hwBs">'+cur.map(row).join('')+
   (old.length?'<details class="olMore hwMore"><summary>Ранее · '+old.length+'</summary><div class="hwBs">'+old.map(row).join('')+'</div></details>':'')+'</div></div>';
 };
