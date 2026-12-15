@@ -103,10 +103,7 @@ window.startTopic=(b,id)=>{
   if(j===2)acts.push(reading(X.r11[r11],false),speak(ph,4,12));
   if(j===3)acts.push(writing(b,c));
   if(j===4)acts.push(speak(q2,2,6),interview(iv2,9),speak(ph2,4,16));
-  acts.push(custom('Review','Error log',5,(a,el)=>{
-   el.innerHTML='<div class="topicBox"><h2>Review & retry</h2><p>'+esc(['Ask your most difficult question again. Check the word order.','Repeat two interview answers with a more precise example.','Repeat the comparison without your notes.','Read your paragraph aloud. Improve one sentence.','Repeat your weakest answer. Give a specific reason.'][j])+'</p><p>Explain one grammar choice and one word-building pattern.</p><details><summary>Грамматический фокус темы</summary>'+esc(b.grammar)+'</details><br>'+button('✓ К урокам','primary')+'</div>';
-   el.querySelector('button').onclick=()=>document.getElementById('lessonHome').click();
-  }));
+  acts[acts.length-1].minutes+=5;
   const total=acts.length;
   acts.push([core(0,'Reading',0,'Identify the main point of the text.'),core(3,'Use of English',0,'Check the combinations in context.'),longRead(X.r12[r12]),core(6,'Topic Break',0,'Review the vocabulary from the unit.'),core(4,'Speaking',0,'Find useful phrases to improve your answer.')][j]);
   acts.push(custom('Materials','План и источники',0,(a,el)=>{
