@@ -1,5 +1,5 @@
 /* Программа подготовки Арины к ЕГЭ (ноябрь 2026 – июнь 2027) · Teacher.
-   Уроки: понедельник, среда, суббота · 60 минут. Блок = 2 недели = 6 уроков.
+   Уроки: понедельник, среда, суббота · 60 минут. Блок = 5 основных уроков и резерв при наличии.
    Пн — урок Крыловой · Ср — урок Крыловой / устная часть 1–4 (EXPERT) · Сб — 19–29 ФИПИ + Error Log / письмо + мини-тест.
    Разминка каждого урока: карточки Quizlet (чтение слов вслух) + интервью (устное 3) или устное 2.
    Чтение вслух текстами — только дома (тренажёр 51 текста). Приоритет — «вкусные» баллы: устное 2–4, письмо 37 и 38, 19–29. */
@@ -142,3 +142,27 @@ window.PROGRAM={
    {date:'2027-06-12',label:'Итоговый контроль',plan:'Итоговый контроль: письменная и устная часть («Отличный результат», стр. 244–255).'}]}
  ]
 };
+
+// Five core meetings. Retain the source plans and dates for reference.
+for(const b of window.PROGRAM.blocks){
+ if(b.kind!=='block')continue;
+ b.sourceLessons=b.lessons;
+ const outline=b.id==='edu'?[
+ ['Study habits','Лексика · Gerund or infinitive + словообразование · Reading 11 · интервью'],
+ ['College life','Phrasal verbs · 19–29 · Listening 3–9 · Speaking 2 и 4'],
+ ['Learning strategies','Word families · 19–29 · лексика 30–36 · Three teachers · интервью'],
+ ['Writing skills','Связки · 19–29 · разбор ошибок · письмо 37 · план эссе 38'],
+ ['Speaking exam','Речевые опоры · 19–24 + словообразование · Reading 10 · Speaking 1–4']
+ ]:[
+ ['Reading & questions','Карточки · 19–29 · Reading 10 · четыре прямых вопроса'],
+ ['Words in context','Лексика · 19–29 · текст 30–36 · аудиоинтервью'],
+ ['Reading & project','Семьи слов · 19–29 · Reading 11 · сравнение фотографий'],
+ ['Writing '+b.write,'Связки · 19–29 · '+(b.write==='37'?'электронное письмо':'план, сравнение данных и фрагмент эссе')+' · самопроверка'],
+ ['Speaking workshop','Повторение · 19–29 · устные задания 2, 3 и 4 · вторая попытка']
+ ];
+ b.file=b.file||'topics';
+ b.lessons=outline.map(([name,plan],i)=>{
+  const raw=b.sourceLessons[i];
+  return {date:raw.date,id:b.id+'-'+(i+1),label:(i+1)+' · '+name,plan,legacy:raw.id||[b.id,raw.date,raw.label].join('|')};
+ });
+}
