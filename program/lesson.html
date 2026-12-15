@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson · Arina EGE - Teacher</title>
-<link rel="stylesheet" href="engine.css?v=20261214audio9">
+<link rel="stylesheet" href="engine.css?v=type60r4">
 <style>
 .recap{max-width:1180px;margin:auto;padding:6px 12px;color:#143e34;font:18px/1.42 "Segoe UI",sans-serif}
 .recapBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -50,8 +50,6 @@ body.education-lesson .routes .duo .language-input{height:31px;font-size:17px;ma
 .routes .duo .language-footer{flex-wrap:wrap;gap:5px}
 .routes .duo .language-gap{max-width:100%;white-space:normal;flex-wrap:wrap}
 .routes .duo .language-base{font-size:14px}
-.routes .reflect{max-width:740px;margin:5vh auto;padding:16px;font:20px/1.6 "Segoe UI",sans-serif;color:#164e3e}
-.routes .reflect small{letter-spacing:2px;color:#85601e}
 .routes .steps span{font-size:16px}
 .routes .studyTitle>span{min-width:0}
 @media(min-width:761px){.routes.study{grid-template-columns:clamp(189px,16vw,222px) minmax(0,1fr)}}
@@ -77,8 +75,8 @@ body.education-lesson .routes .duo .language-input{height:31px;font-size:17px;ma
 @media(max-width:760px){.lessonSplit{grid-template-columns:1fr;height:auto}.lessonSplit>section{overflow:visible}.study.routes .studyTitle>span{font-size:15px}.routes .steps{flex-wrap:wrap}}
 </style></head>
 <body>
-<link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="engine.js?v=five3"></script>
-<script src="data/program.js?v=five3"></script>
+<link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="engine.js?v=type60r4"></script>
+<script src="data/program.js?v=type60r4"></script>
 <script>
 (function(){
  const requested=new URLSearchParams(location.search).get('id')||''; const id=requested==='edu-6'?'edu-4':requested;
@@ -329,10 +327,7 @@ body.education-lesson .routes .duo .language-input{height:31px;font-size:17px;ma
      if(n)put(get(n,i),m,label);
      else put({kind:'gram',type:'combined',title:j===0?'Gerund or infinitive · Word formation':j===4?'19–24 · Word formation practice':'19–24 · 25–29',parts:[grammar[j],formation[j]]},m,'Grammar + WF');
    }
-   put({kind:'warm',type:'reflect',title:'Review & retry',render(_,el){
-     el.innerHTML='<div class="reflect"><small>FINAL 5 MIN</small><h2>One more try</h2><p>1. Choose one answer you changed. Explain why.</p><p>2. Use two expressions from this lesson in a new example.</p><p>3. Repeat your hardest sentence aloud without looking.</p><button class="pBtn">✓ Завершить урок</button></div>';
-     el.querySelector('button').onclick=()=>document.getElementById('lessonHome').click();
-   }},5,'Review');
+   acts[acts.length-1].minutes+=5;
    const total=pages.length;
    if(!j)put({...gerund,items:gerund.items.filter((_,i)=>!selected.includes(i))},0,'Gerund or infinitive');
    for(const [n,i] of extra)put(get(n,i),0,get(n,i).title);
@@ -347,7 +342,7 @@ body.education-lesson .routes .duo .language-input{height:31px;font-size:17px;ma
  if(block.file==='topics'){
   const files=['topic-core/vocab.js','topic-core/viewer.js','../fipi/exam-data.js','../fipi/data5.js','../fipi/data6.js','lessons/topics.js'];
   const next=()=>{if(!files.length){window.startTopic(block,id);return}
-   const file=files.shift();load(file+'?v=five3',next,()=>showError('Не загрузился файл '+file+'. Обновите страницу.'))};
+   const file=files.shift();load(file+'?v=type60r4',next,()=>showError('Не загрузился файл '+file+'. Обновите страницу.'))};
   next();return;
  }
  if(!isEdu){
