@@ -56,7 +56,7 @@ function home(){
   const lesson=Object.values(L.eduWorkspace)[n],used=new Set();
   $$('.edu-activity',col).forEach(b=>{
    const a=lesson.acts[lesson.pages[+b.dataset.eduI].cols[0][0]],label=sectionName(a);
-   if(used.has(label)){b.remove();return}
+   if(lesson.total){const i=+b.dataset.eduI;b.hidden=i>=lesson.total;$('.edu-activity-title',b).textContent=a.label+' · '+a.minutes+' мин';return}if(used.has(label)){b.remove();return}
    used.add(label);$('.edu-activity-title',b).textContent=label;$('.edu-activity-number',b).textContent=pad2(used.size);
   });
  });
@@ -146,7 +146,7 @@ function sectionName(a){
  if(a.pairedDecks)return "Vocabulary & Collocations";
  return ({review:'Check-in',cards:a.quiz?'Vocabulary review':'Vocabulary',gapmatch:'Reading 11',headings:'Reading 10',speak2:'Speaking 2',speak4:'Speaking 4',image:'Speaking 1',interview:'Speaking 3',listen:a.ege?'Listening 3–9':'Listening',fipi:a.ege==='19–24'?'Grammar 19–24':'Word formation',kahoot:a.title.includes('Writing')?'Writing 38':'Grammar',topicCoreExam:'Vocabulary 30–36',match:'Speaking practice',sequence:'Writing 38',errorhunt:'Email practice',link:'Email 37'})[a.type]||a.title
 }
-function studyPage(p){
+function legacyStudyPage(p){
  const pages=L.pages,act=n=>L.acts[pages[n].cols[0][0]];
  const groups=new Map();
  pages.forEach((v,n)=>{
@@ -175,6 +175,35 @@ function studyPage(p){
  $('#eduPrev').onclick=()=>openPage(order[pos-1]);
  $('#eduNext').onclick=()=>pos<order.length-1?openPage(order[pos+1]):ids[lesson+1]?change(ids[lesson+1]):home();
  $('#restart').onclick=()=>openPage(p);
+ finishStudyPage(a);
+}
+function studyPage(p){
+ if(!L.total)return legacyStudyPage(p);
+ const pages=L.pages,act=n=>L.acts[pages[n].cols[0][0]];
+ const ids=Object.keys(L.eduWorkspace),lesson=ids.findIndex(id=>L.eduWorkspace[id]===L);
+ const a=act(p),count=L.total,extra=p>=count;
+ const items=pages.map((_,n)=>act(n));
+ const menu=items.slice(0,count).map((v,n)=>`<button data-jump="${n}" class="${p===n?'selected':''}" ${p===n?'aria-current="step"':''}><span>${esc(v.label)}</span><small>${v.minutes}′</small></button>`).join('');
+ const tools=pages.flatMap(page=>page.tools||[]).map(t=>{const link=L.acts[t.i]?.links?.[0];return link?`<a href="${esc(link[1])}" target="_blank" rel="noopener">${esc(t.label||link[0])}</a>`:''}).join('');
+ $('#main').innerHTML=`<div class="study routes"><nav class="rail"><select id="session" aria-label="Урок">${ids.map((id,n)=>`<option value="${id}" ${lesson===n?'selected':''}>Lesson ${n+1} · 60 мин</option>`).join('')}</select>
+ <div class="railList">${menu}</div><select id="smallNav" aria-label="Раздел">${items.slice(0,count).map((v,n)=>`<option value="${n}" ${p===n?'selected':''}>${esc(v.label)} · ${v.minutes}′</option>`).join('')}</select>
+ <select id="extraSet" aria-label="Дополнительные задания"><option value="">Дополнительно</option>${items.slice(count).map((v,n)=>`<option value="${n+count}" ${p===n+count?'selected':''}>${esc(v.title)}</option>`).join('')}</select>
+ ${tools}${L.footer?'<button id="assignment">Homework</button>':''}</nav>
+ <div class="desk"><header class="studyTitle"><b>${extra?'Практика':esc(a.label)}</b><span>${esc(a.type==='review'?a.review[1]:a.title)}</span>
+ <div class="utilities"></div><button class="iconBtn" id="restart" title="Начать заново">${ICON.restart}</button></header>
+ <div id="body" class="edu-page"><div class="edu-col">${panelHTML(a,p)}</div></div>
+ <div class="steps"><button class="pBtn" id="eduPrev" ${p?'':'disabled'}>${extra?'← К уроку':'← Back'}</button><span>${extra?'Дополнительное задание':(p+1)+' / '+count+' · '+a.minutes+' мин'}</span><button class="pBtn" id="eduNext">${extra||p===count-1?'Уроки':'Next →'}</button></div></div></div>`;
+ $('#lessonHome').style.display='';$('#mini').style.display='none';
+ if(!extra)L.returnTo=p;
+ $('#session').onchange=e=>{selectEducationLesson(e.target.value);openPage(0)};
+ $$('.rail [data-jump]').forEach(b=>b.onclick=()=>openPage(+b.dataset.jump));
+ for(const x of $$('#extraSet,#smallNav'))x.onchange=()=>openPage(x.value===''?L.returnTo||0:+x.value);
+ $('#eduPrev').onclick=()=>openPage(extra?L.returnTo||0:p-1);
+ $('#eduNext').onclick=()=>extra||p===count-1?home():openPage(p+1);
+ $('#restart').onclick=()=>{if(a.type==='combined')a.parts.forEach(v=>delete v.draft);openPage(p)};
+ finishStudyPage(a);
+}
+function finishStudyPage(a){
  function info(label,html){
   const b=document.createElement('button');b.className='pBtn';b.textContent=label;
   b.onclick=()=>{const d=document.createElement('dialog');d.className='studyInfo';d.innerHTML='<form method="dialog"><button class="pBtn">Закрыть</button></form>'+html;document.body.append(d);d.onclose=()=>d.remove();d.showModal()};
@@ -183,7 +212,13 @@ function studyPage(p){
  if($('#assignment'))$('#assignment').replaceWith(info('Homework',L.footer));
  if(a.pred){info(a.type==='listen'?'Инструкция':'Разминка',esc(a.pred));$('.pred').remove()}
  if(a.type==='gapmatch'||a.type==='headings')info('Как выполнить', 'Нажмите букву в тексте или в бланке. Выберите подходящий вариант. Используйте каждую цифру один раз. Один вариант лишний.');
- renderPanel(a,$('.edu-panel'));
+ if(a.type==='combined'){
+   const host=$('.edu-panel-body');host.classList.add('duo');
+   a.parts.forEach((part,i)=>{
+    const pane=taskSheetPane([{a:part,i}],i?'Word formation':'Grammar',{heading:true,joined:true,draft:part.draft??={}});
+    host.append(pane);
+   });
+ }else renderPanel(a,$('.edu-panel'));
  if(a.type==='speak4'&&$('.sp4 .chips')){
   const phrases=$('.sp4 .chips');info('Фразы',phrases.outerHTML);phrases.remove();
  }
@@ -545,8 +580,8 @@ function taskSheetPane(entries,label,opts={}){
  const pane=node('section','language-pane'),top=node('div','language-pane-top'),heading=node('strong','',label),tabs=node('div','language-tabs'),sheet=node('div','language-sheet'),footer=node('div','language-footer'),status=node('span','language-status'),check=node('button','language-check','Проверить раздел');
  check.type='button';status.setAttribute('role','status');top.append(heading,tabs);footer.append(status,check);pane.append(top,sheet,footer);
  const variants=entries.flatMap(({a,i})=>a.type==='fipi'?a.texts.map((x,j)=>({a,i,j,x:x.src?fromBank(x.src,x.title,x.first):x})):[{a,i,j:0}]);
- const drafts=variants.map(()=>Object.create(null));const choices=variants.map(v=>v.a.type==='kahoot'?v.a.items.map(q=>shuf([q.a,...q.d])):null);
- const many=variants.length>1;
+ const drafts=variants.map(()=>opts.draft||Object.create(null));const choices=variants.map(v=>v.a.type==='kahoot'?v.a.items.map(q=>shuf([q.a,...q.d])):null);
+ const many=!opts.joined&&variants.length>1;
  let active=Math.max(0,variants.findIndex(v=>v.i===opts.current)),controls=[],pager=null;
  function render(){
   if(pager){pager.close();pager=null;}const v=variants[active],a=v.a,d=drafts[active];controls=[];sheet.replaceChildren();status.textContent='';
@@ -564,7 +599,18 @@ function taskSheetPane(entries,label,opts={}){
    const g=node('span','language-gap');g.append(node('b','language-number',number),field(key,number,answer,options));
    if(base)g.append(node('b','language-base','('+base+')'));return g;
   }
-  if(a.type==='fipi'){
+  if(opts.joined&&a.type==='fipi'){
+   let offset=0;
+   for(const x of a.texts){
+    let n=x.first,p;
+    x.items.forEach((r,j)=>{
+     if(j%2===0){p=node('p','language-paragraph');sheet.append(p);if(!j)p.append(node('strong','passTitle',x.title))}else p.append(' ');
+     const [before,...rest]=r[0].split('___');p.append(before);
+     if(rest.length&&r[1])p.append(gap(n++,offset++,r[2],r[1]));
+     p.append(rest.join('___'));
+    });
+   }
+  }else if(a.type==='fipi'){
    let n=v.x.first||a.first||(a.ege==='25–29'?25:19),p;
    v.x.items.forEach((r,j)=>{
     if(j%3===0){p=node('p','language-paragraph');sheet.append(p);}else p.append(' ');
@@ -588,7 +634,7 @@ function taskSheetPane(entries,label,opts={}){
   if(opts.pager!==false)pager=pagerFor(sheet,footer,[...sheet.children].filter(el=>el!==title),title);
  }
  variants.forEach((v,k)=>{const b=node('button','',v.x?.title||v.a.title);b.type='button';b.onclick=()=>{active=k;render();};tabs.append(b);});
- tabs.hidden=!many;heading.hidden=!many||!opts.heading;top.hidden=!many&&!opts.heading;
+ tabs.hidden=!many;heading.hidden=!opts.heading;top.hidden=!many&&!opts.heading;
  check.onclick=()=>{let correct=0,filled=0;controls.forEach(({e,answer})=>{const val=norm(e.value),ok=!!val&&val===norm(answer);if(val)filled++;if(ok)correct++;e.classList.toggle('ok',ok);e.classList.toggle('bad',!!val&&!ok);});status.textContent='Верно: '+correct+' / '+controls.length+(filled<controls.length?' · заполнено '+filled:'');};
  render();return pane;
 }
