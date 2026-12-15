@@ -903,3 +903,27 @@ body.education-lesson .study #eduListenGrid .wrong label:has(:checked){backgroun
  body.education-lesson .study #eduListenGrid label{font-size:15px;line-height:1.13}
  body.education-lesson .study #eduListenGrid .edu-listen-question{font-size:16px}
 }
+
+/* Program and lesson typography, including embedded exercises and modal views. */
+:root{--program-font:"Segoe UI",Arial,sans-serif;--task-size:18px;--ui-size:16px}
+html body,html body *{font-family:var(--program-font)!important}
+body.education-lesson .study.routes .edu-panel-body,
+body.education-lesson .study.routes .edu-panel-body :is(p,ol,ul,li,details,summary,legend,label,textarea,article,.para,.aloud,.language-sheet,.language-input,.language-base,.language-question,.passTitle,.face span,.qtext,.opt,.pt b,.pt em,.plan,.eh,.ivModel p,.topicBox,.lessonSplit section,.pick .choice,.recap,.keys,.topicBox select,.edu-listen-question),
+body.education-lesson .study.routes #eduListenGrid :is(.edu-listen-question,label),
+body.education-lesson .studyInfo,body.education-lesson .studyInfo :is(p,li,span),
+body .core-workspace :is(p,article,li,textarea,label,.core-question,.core-option),
+body .five .lc p,body .five .lc .lc-label{font-size:var(--task-size)!important}
+body.education-lesson .study.routes .edu-panel-body :is(p,article,.language-paragraph,.eh,.plan li,.topicBox,.para,.aloud){line-height:1.45!important}
+body.education-lesson .study.routes .edu-panel-body :is(h2,h3,.recapBar strong,.face strong),
+body .core-workspace :is(h2,h3){font-size:22px!important;line-height:1.25!important}
+body.education-lesson .study.routes :is(.rail button,.rail a,.rail select,.studyTitle span,.steps,.pBtn,.language-check,.language-status,.keysBtn,.deckBar button,.compact-pager button,.tmr button),
+body .pTop .pBtn,body .studyInfo button,body .edu-workspace-head button,body .core-workspace :is(.core-bar button,.core-tabs button){font-size:var(--ui-size)!important}
+body.education-lesson .study.routes .railList button{padding-inline:7px}
+body.education-lesson .study.routes .language-footer{flex-wrap:wrap}
+body.education-lesson .study.routes .language-input{min-width:0;max-width:100%}
+body.education-lesson .study.routes .language-gap{flex-wrap:wrap;max-width:100%}
+body.education-lesson .study.routes #eduListenGrid .edu-listen-question{padding:5px 8px;gap:2px;line-height:1.22}
+body.education-lesson .study.routes #eduListenGrid label{line-height:1.2;padding:2px 3px}
+body.education-lesson .study.routes .studyTitle{flex-wrap:wrap}
+body.education-lesson .study.routes .studyTitle>span{flex:1;min-width:120px}
+@media(min-width:1001px){body.education-lesson .study.routes{grid-template-columns:clamp(204px,16vw,225px) minmax(0,1fr)}}
