@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Education · Russia &amp; England</title>
+<style>
+:root{
+  --bg:#E7EEE8; --panel:#FDFCF8; --sage:#CDE1D6; --green:#17634D; --head:#104536;
+  --gold:#C29B49; --text:#333; --rose:#a76378; --muted:#6a7a74;
+  --sh-sm:0 2px 5px rgba(0,0,0,.05); --sh-md:0 4px 15px rgba(23,99,77,.1);
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.45 'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+header{background:var(--panel);padding:10px 20px;box-shadow:var(--sh-sm);border-bottom:2px solid var(--sage);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;z-index:10}
+h1{font-size:1.2rem;color:var(--head);font-weight:700}
+h2{font-size:1.15rem;color:var(--head);margin:0 0 2px}
+.muted{color:var(--muted)}
+.nav-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab-btn{background:transparent;border:none;padding:8px 14px;cursor:pointer;font:inherit;font-size:.92rem;font-weight:600;color:var(--green);border-radius:20px;transition:background .25s}
+.tab-btn:hover{background:var(--sage)}
+.tab-btn.active{background:var(--green);color:#fff;box-shadow:var(--sh-md)}
+main{flex:1;position:relative;overflow-y:auto;padding:20px;display:flex;justify-content:center;align-items:center}
+.section{display:none;width:100%;max-width:1100px;min-height:100%;animation:fadeIn .35s ease-in-out}
+.section.active{display:flex;flex-direction:column}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.btn{background:#fff;border:1px solid var(--sage);color:var(--green);border-radius:8px;min-height:44px;padding:6px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#fff}
+.tab-btn:focus-visible,.btn:focus-visible,.arrow-btn:focus-visible,.sound-btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #185e8a;outline-offset:2px}
+
+/* ---------- Flashcards ---------- */
+.controls-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;background:var(--panel);padding:10px 16px;border-radius:var(--r);box-shadow:var(--sh-sm)}
+.controls-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctl-label{color:var(--head);font-weight:600}
+select.category-select{padding:8px 12px;border:1px solid var(--sage);border-radius:8px;background:#fff;color:var(--head);font:inherit;font-weight:600}
+#cardCounter{color:var(--green);font-weight:700}
+.flashcard-wrap{flex:1;display:flex;justify-content:center;align-items:center;position:relative;min-height:510px;perspective:1000px}
+.flashcard{width:100%;max-width:600px;height:400px;position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,.2,.2,1);cursor:pointer}
+.flashcard.flipped{transform:rotateY(180deg)}
+.card-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r);box-shadow:var(--sh-md);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:26px;text-align:center;background:var(--panel);border:1px solid var(--sage)}
+.card-back{transform:rotateY(180deg);background:#fff;border-top:4px solid var(--gold)}
+.card-img{width:100%;height:140px;object-fit:cover;border-radius:8px;margin-bottom:16px;filter:brightness(.95);background:var(--sage)}
+.word-text{font-size:1.9rem;font-weight:700;color:var(--head);margin-bottom:8px;overflow-wrap:anywhere}
+.definition-text{font-size:1.15rem;line-height:1.4;overflow-wrap:anywhere}
+.example-text{margin-top:10px;font-style:italic;color:#5c6b66;font-size:.98rem;line-height:1.4}
+.example-text:empty{display:none}
+.sound-btn{margin-top:14px;background:var(--sage);border:none;width:40px;height:40px;border-radius:50%;cursor:pointer;color:var(--green);font-size:1.15rem}
+.sound-btn:hover{background:var(--green);color:#fff}
+.nav-arrows{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;padding:0 30px;pointer-events:none}
+.arrow-btn{pointer-events:auto;background:var(--green);color:#fff;border:none;width:48px;height:48px;border-radius:50%;font-size:1.4rem;cursor:pointer;box-shadow:var(--sh-md)}
+.arrow-btn:hover{background:var(--head);transform:scale(1.08)}
+.arrow-btn:disabled{opacity:.4;cursor:default;transform:none}
+
+/* ---------- Phrasal verbs quiz ---------- */
+.quiz-panel{width:100%;max-width:860px;margin:auto;background:var(--panel);border-radius:var(--r);box-shadow:var(--sh-md);padding:22px 26px}
+.quiz-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.steps{display:flex;flex-wrap:wrap;gap:4px}
+.steps button{width:42px;min-height:42px;padding:0;background:#fff;border:1px solid var(--sage);border-radius:8px;color:var(--head);font:inherit;font-weight:650;cursor:pointer}
+.steps button[aria-current=step]{background:var(--green);color:#fff}
+.steps .answered:not([aria-current=step]){background:var(--sage)}
+fieldset{border:0;padding:0;margin:6px 0 10px;min-width:0}
+legend{font-size:1.12rem;font-weight:650;color:var(--head);margin-bottom:8px;line-height:1.35}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.choice{display:flex;align-items:center;gap:8px;border:1px solid var(--sage);background:#fff;padding:6px 10px;border-radius:8px;min-height:44px;cursor:pointer}
+.choice:has(input:checked):not(.right):not(.wrong){border-color:var(--green);background:var(--sage)}
+.choice.right{background:#dcecdf;border-color:var(--green)}
+.choice.wrong{background:#f8e9ec;border-color:var(--rose)}
+.choice input{accent-color:var(--green);width:18px;height:18px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#status{margin:10px 0 0;font-weight:600;color:var(--head)}
+#feedback{margin:4px 0 0;min-height:1.2em}
+
+/* ---------- Reading ---------- */
+.reading-trigger{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;margin:auto;color:var(--head)}
+.big-read-btn{background:linear-gradient(135deg,var(--green),var(--head));color:#fff;border:none;padding:18px 38px;font:inherit;font-size:1.35rem;border-radius:50px;cursor:pointer;box-shadow:0 10px 25px rgba(23,99,77,.3);display:flex;gap:12px;align-items:center;transition:transform .3s}
+.big-read-btn:hover{transform:translateY(-3px)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(5px);z-index:100;display:none;justify-content:center;align-items:center;padding:20px}
+.modal-overlay.open{display:flex}
+.reading-modal{background:var(--panel);width:100%;max-width:900px;height:90vh;border-radius:var(--r);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.modal-header{padding:14px 20px;background:var(--sage);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.audio-controls{display:flex;gap:8px}
+.control-btn{background:var(--green);color:#fff;border:none;padding:8px 14px;border-radius:20px;cursor:pointer;font:inherit;font-size:.88rem;display:flex;gap:6px;align-items:center}
+.control-btn.stop{background:var(--rose)}
+.close-modal{background:transparent;border:none;font-size:1.4rem;cursor:pointer;color:var(--head)}
+.reading-body{flex:1;overflow-y:auto;padding:28px;font-size:1.08rem;line-height:1.65}
+.reading-body p{margin-bottom:14px}
+.reading-body strong{color:var(--head)}
+.highlight{background:var(--sage);padding:2px 5px;border-radius:4px;font-weight:600;color:var(--head)}
+
+/* ---------- Listening test ---------- */
+.listen-wrap{width:100%;max-width:620px;margin:auto;display:flex;flex-direction:column;align-items:center;gap:14px}
+.question-card{background:var(--panel);width:100%;border-radius:var(--r);box-shadow:var(--sh-md);padding:30px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.q-icon{font-size:2.6rem}
+.listen-btn{background:var(--gold);color:#fff;border:none;width:78px;height:78px;border-radius:50%;font-size:1.9rem;cursor:pointer;box-shadow:0 5px 15px rgba(194,155,73,.4);transition:transform .2s}
+.listen-btn:hover{transform:scale(1.05)}
+.answer-group{width:100%;display:none;flex-direction:column;gap:8px}
+.answer-group input{width:100%;padding:11px;border:1px solid var(--sage);border-radius:8px;font:inherit;font-size:1rem}
+.feedback-msg{font-weight:700;min-height:22px}
+.correct{color:var(--green)}
+.incorrect{color:var(--rose)}
+.progress-indicator{color:var(--muted);font-size:.92rem}
+
+@media(max-width:640px){
+  .options{grid-template-columns:1fr}
+  .flashcard{height:360px}
+  .word-text{font-size:1.5rem}
+  main{padding:12px}
+  .quiz-panel{padding:16px}
+  .nav-arrows{padding:0 8px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Education · Russia &amp; England 🎓</h1>
+  <nav class="nav-tabs" aria-label="Activities">
+    <button class="tab-btn active" type="button" data-tab="flashcards">Flashcards</button>
+    <button class="tab-btn" type="button" data-tab="phrasal">Phrasal Verbs</button>
+    <button class="tab-btn" type="button" data-tab="reading">Reading</button>
+    <button class="tab-btn" type="button" data-tab="listening">Listening</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ===== Flashcards: phrasal verbs + school system vocabulary ===== -->
+  <section id="flashcards" class="section active" aria-label="Flashcards">
+    <div class="controls-bar">
+      <div class="controls-left">
+        <label class="ctl-label" for="categorySelect">Category:</label>
+        <select id="categorySelect" class="category-select">
+          <option value="all">All Topics</option>
+          <option value="phrasal">Phrasal Verbs</option>
+          <option value="structure">Structure &amp; Stages</option>
+          <option value="subjects">Subjects</option>
+          <option value="traditions">Traditions</option>
+          <option value="exams">Exams &amp; Future</option>
+        </select>
+      </div>
+      <span id="cardCounter" aria-live="polite">1 / 34</span>
+    </div>
+
+    <div class="flashcard-wrap">
+      <div class="flashcard" id="currentCard" role="button" tabindex="0" aria-label="Flip the card">
+        <div class="card-face card-front">
+          <img class="card-img" id="cardImg" alt="">
+          <div class="word-text" id="cardWord"></div>
+          <button class="sound-btn" id="soundFront" type="button" title="Listen" aria-label="Listen to the word">🔊</button>
+        </div>
+        <div class="card-face card-back">
+          <div class="definition-text" id="cardDef"></div>
+          <div class="example-text" id="cardExample" lang="en"></div>
+          <button class="sound-btn" id="soundBack" type="button" title="Listen" aria-label="Listen to the translation">🔊</button>
+        </div>
+      </div>
+      <div class="nav-arrows">
+        <button class="arrow-btn" id="cardPrev" type="button" aria-label="Previous card">←</button>
+        <button class="arrow-btn" id="cardNext" type="button" aria-label="Next card">→</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Phrasal verbs multiple-choice quiz ===== -->
+  <section id="phrasal" class="section" aria-label="Phrasal verbs quiz">
+    <div class="quiz-panel">
+      <div class="quiz-head">
+        <div>
+          <h2>Phrasal verbs</h2>
+          <p class="muted">Choose the expression that best completes each sentence.</p>
+        </div>
+        <nav class="steps" id="steps" aria-label="Questions"></nav>
+      </div>
+      <fieldset id="question">
+        <legend id="prompt"></legend>
+        <div class="options" id="options"></div>
+      </fieldset>
+      <div class="actions">
+        <button class="btn" type="button" id="quiz-prev">Previous</button>
+        <button class="btn" type="button" id="quiz-next">Next</button>
+        <button class="btn primary" type="button" id="check">Check answers</button>
+        <button class="btn" type="button" id="restart" hidden>Start again</button>
+      </div>
+      <p id="status" role="status"></p>
+      <p id="feedback" role="status"></p>
+    </div>
+  </section>
+
+  <!-- ===== Reading ===== -->
+  <section id="reading" class="section" aria-label="Reading">
+    <div class="reading-trigger">
+      <p style="font-size:1.15rem">Dive into the comparison of school systems.</p>
+      <button class="big-read-btn" type="button" id="openRead">📖 Open Full Text</button>
+    </div>
+  </section>
+
+  <!-- ===== Listening test ===== -->
+  <section id="listening" class="section" aria-label="Listening test">
+    <div class="listen-wrap">
+      <div class="question-card">
+        <div class="q-icon">❓</div>
+        <p class="muted">Press play to hear the question.</p>
+        <button class="listen-btn" type="button" id="playBtn" aria-label="Play question">▶</button>
+        <div class="answer-group" id="answerGroup">
+          <input type="text" id="userAnswer" placeholder="Type your answer..." autocomplete="off">
+          <button class="btn primary" type="button" id="checkBtn">Check Answer</button>
+        </div>
+        <div class="feedback-msg" id="feedbackMsg" role="status"></div>
+      </div>
+      <div class="progress-indicator" id="quizProgress">Question 1 of 5</div>
+      <button class="btn" type="button" id="nextQBtn" hidden>Next Question →</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== Reading modal ===== -->
+<div class="modal-overlay" id="readingModal">
+  <div class="reading-modal">
+    <div class="modal-header">
+      <h2>School Education in Russia and England</h2>
+      <div class="audio-controls">
+        <button class="control-btn" type="button" id="readPlay">▶ Listen</button>
+        <button class="control-btn stop" type="button" id="readStop">■ Stop</button>
+      </div>
+      <button class="close-modal" type="button" id="closeRead" aria-label="Close">✕</button>
+    </div>
+    <div class="reading-body" id="readingBody">
+      <p><strong>The Role of School Education</strong></p>
+      <p>Education plays a fundamental role in society. It provides young people with knowledge, develops their abilities, and prepares them for adult life. Schools are also places where students learn to cooperate, solve problems, and become responsible members of society. Russia and England share these goals, although their school structures, traditions, and examination systems differ.</p>
+
+      <p><strong>The Structure of Education in Russia</strong></p>
+      <p>Russian general education has three stages: Primary General Education (Grades 1–4), Basic General Education (Grades 5–9), and Secondary General Education (Grades 10–11). Children usually begin Grade 1 at the age of six or seven. At the end of Grade 9, pupils take the Basic State Examination (<span class="highlight">OGE</span>). They can then continue general education in Grades 10–11 or pursue secondary vocational education at a college. At the end of Grade 11, students take the Unified State Examination (<span class="highlight">EGE</span>), whose results are used for university admission.</p>
+
+      <p><strong>School Subjects in Russia</strong></p>
+      <p>Russian schools provide a broad curriculum. Younger pupils study Russian, mathematics, literary reading, The World Around Us, art, music, and physical education. A foreign language is generally introduced in primary school. Older students study algebra, geometry, physics, chemistry, biology, geography, history, literature, social studies, and computer science. In Grades 10–11, some schools offer specialized programs in science, technology, humanities, or social sciences.</p>
+
+      <p><strong>School Life and Traditions</strong></p>
+      <p>The school year in Russia traditionally begins on <span class="highlight">1 September</span>, known as Knowledge Day. Many schools hold a First Bell ceremony. A lesson commonly lasts forty-five minutes, with breaks between classes. Students can participate in extracurricular activities such as sports clubs, drama groups, and academic olympiads. The class teacher helps organize activities, communicates with parents, and supports the class. Graduating students often celebrate the Last Bell in May.</p>
+
+      <p><strong>Education in England</strong></p>
+      <p>England has its own school system, distinct from those of Scotland, Wales, and Northern Ireland. Children usually begin Reception at four or five and enter Year 1 at five or six. Primary education covers Key Stages 1 and 2, while secondary education includes Key Stages 3 and 4. At around sixteen, pupils take <span class="highlight">GCSE</span> examinations. Many then continue in Sixth Form or further education college. Students following the <span class="highlight">A-level</span> route generally specialize in fewer subjects before applying to university.</p>
+
+      <p><strong>Similarities and Differences</strong></p>
+      <p>Many English schools require uniforms, while Russian schools can establish their own clothing rules. Knowledge Day and the Last Bell are particularly recognizable Russian traditions. In English secondary schools, pupils commonly move between subject classrooms and may study in different groups. Russian students often remain with the same class group for many lessons. Both systems offer academic subjects, examinations, and opportunities for creative or sporting activities.</p>
+
+      <p><strong>Exams and the Future of Schools</strong></p>
+      <p>The EGE and A-levels play important roles in university admission, although the assessment systems are different. Exam preparation can motivate students but may also create academic pressure. Digital learning platforms and interactive resources are becoming increasingly common. Nevertheless, teachers remain essential because they provide guidance, feedback, and encouragement. Good education should develop critical thinking, independence, and a lasting interest in learning.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ================= shared speech synthesis ================= */
+const synth = window.speechSynthesis;
+function stopSpeech() { if (synth) synth.cancel(); }
+function utter(text, rate = 1) {
+  if (!synth || !text) return;
+  const u = new SpeechSynthesisUtterance(text);
+  const ru = /[а-яё]/i.test(text);
+  u.lang = ru ? 'ru-RU' : 'en-GB';
+  u.rate = rate;
+  const voices = synth.getVoices();
+  const exact = voices.find(v => (v.lang || '').replace('_', '-') === u.lang);
+  const loose = voices.find(v => (v.lang || '').startsWith(u.lang.slice(0, 2)));
+  if (exact || loose) u.voice = exact || loose;
+  synth.speak(u);
+}
+function speak(text, rate = 1) { stopSpeech(); utter(text, rate); }
+
+/* ================= tab switching ================= */
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+  document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === id));
+  stopSpeech();
+  if (id !== 'reading') closeReadingModal();
+}
+
+/* ================= flashcards (both decks in one) ================= */
+const IMG = {
+  board:    'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+  kids:     'https://images.unsplash.com/photo-1580582227688-cfaafce8a20f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+  grad:     'https://images.unsplash.com/photo-1523050854058-8df90110b9f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+  classroom:'https://images.unsplash.com/photo-1509062522246-3755977927d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+  lab:      'https://images.unsplash.com/photo-1532094349884-543bc11b234d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+  math:     'https://images.unsplash.com/photo-1635070041078-e363dbe10594?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+  books:    'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+  study:    'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+  students: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+  desk:     'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+};
+
+// [category, word, translation, example (optional), image]
+const rawCards = [
+  // --- phrasal verbs (20) ---
+  ['phrasal','attend classes','посещать занятия','Students must attend classes regularly to stay on the course.',IMG.classroom],
+  ['phrasal','take an exam','сдавать экзамен','We take our final exam in June.',IMG.desk],
+  ['phrasal','pass an exam','успешно сдать экзамен','Mia passed her exam on her first attempt.',IMG.grad],
+  ['phrasal','retake an exam','пересдавать экзамен','You can retake the exam in September.',IMG.desk],
+  ['phrasal','get a high mark','получить высокую оценку','He got a high mark for his science project.',IMG.study],
+  ['phrasal','meet a deadline','уложиться в срок','Our group worked after school to meet the deadline.',IMG.desk],
+  ['phrasal','receive feedback','получить обратную связь','You will receive feedback on your first draft.',IMG.board],
+  ['phrasal','earn a qualification','получить квалификацию','She earned a teaching qualification last year.',IMG.grad],
+  ['phrasal','apply for a scholarship','подать заявку на стипендию','He applied for a scholarship to cover his tuition fees.',IMG.kids],
+  ['phrasal','develop study skills','развивать учебные навыки','The course helps pupils develop effective study skills.',IMG.books],
+  ['phrasal','catch up on','наверстать пропущенное','I need to catch up on the lessons I missed last week.',IMG.students],
+  ['phrasal','fall behind','отстать в учёбе','It is easy to fall behind if you miss several classes.',IMG.kids],
+  ['phrasal','hand in','сдать работу на проверку','Hand in your essay at the end of the lesson.',IMG.desk],
+  ['phrasal','drop out of','бросить учёбу, не завершив курс','He dropped out of the course halfway through the term.',IMG.grad],
+  ['phrasal','look up','найти информацию в справочнике или словаре','I looked up the word in an online dictionary.',IMG.books],
+  ['phrasal','go over','повторить, просмотреть ещё раз','Let’s go over the key points before the test.',IMG.board],
+  ['phrasal','work out','разобраться, найти решение','We worked out how to solve the problem together.',IMG.math],
+  ['phrasal','sign up for','записаться на занятие или курс','I signed up for an evening photography class.',IMG.lab],
+  ['phrasal','put off','отложить на потом','Don’t put off revising until the night before the exam.',IMG.study],
+  ['phrasal','carry out','провести, выполнить','The pupils carried out a simple experiment in the lab.',IMG.lab],
+  // --- school system vocabulary (14) ---
+  ['structure','Primary education','Начальное образование (grades 1–4)',null,IMG.board],
+  ['structure','Basic general education','Основное общее образование (grades 5–9)',null,IMG.kids],
+  ['structure','Secondary general education','Среднее общее образование (grades 10–11)',null,IMG.grad],
+  ['structure','Key Stage','Ключевой этап обучения в Англии',null,IMG.classroom],
+  ['subjects','Curriculum','Учебная программа / набор предметов',null,IMG.lab],
+  ['subjects','Algebra & Geometry','Алгебра и геометрия',null,IMG.math],
+  ['subjects','Humanities','Гуманитарные науки',null,IMG.books],
+  ['traditions','Knowledge Day','День знаний (1 сентября)',null,IMG.study],
+  ['traditions','Last Bell','Последний звонок',null,IMG.students],
+  ['traditions','Uniform','Школьная форма',null,IMG.board],
+  ['exams','OGE','ОГЭ — Основной государственный экзамен',null,IMG.desk],
+  ['exams','EGE','ЕГЭ — Единый государственный экзамен',null,IMG.lab],
+  ['exams','GCSE','General Certificate of Secondary Education (UK)',null,IMG.kids],
+  ['exams','A-levels','Advanced Level examinations (UK)',null,IMG.grad]
+];
+const cards = rawCards.map(([category, word, def, example, img]) => ({category, word, def, example, img}));
+
+let filtered = [...cards];
+let cardIndex = 0;
+
+function loadCards() {
+  const c = $('categorySelect').value;
+  filtered = c === 'all' ? [...cards] : cards.filter(x => x.category === c);
+  cardIndex = 0;
+  updateCard();
+}
+
+function updateCard() {
+  const el = $('currentCard');
+  el.classList.remove('flipped');
+  setTimeout(() => {
+    const c = filtered[cardIndex];
+    if (!c) return;
+    $('cardImg').src = c.img;
+    $('cardImg').alt = c.word;
+    $('cardWord').textContent = c.word;
+    $('cardDef').textContent = c.def;
+    $('cardExample').textContent = c.example || '';
+    $('cardCounter').textContent = (cardIndex + 1) + ' / ' + filtered.length;
+    $('cardPrev').disabled = cardIndex === 0;
+    $('cardNext').disabled = cardIndex === filtered.length - 1;
+  }, 50);
+}
+
+function speakCardSide(side) {
+  const c = filtered[cardIndex];
+  if (!c) return;
+  stopSpeech();
+  if (side === 'front') { utter(c.word); return; }
+  utter(c.def);            // Russian translation
+  if (c.example) utter(c.example);  // queued English example
+}
+
+/* ================= phrasal verbs multiple-choice quiz ================= */
+const questions = [
+  ["The experiment is ready to begin. Which group will ___ the first set of tests?",
+    ["put off","look up","carry out","hand in"],2,
+    "Carry out a test / an experiment — провести проверку или эксперимент."],
+  ["The workshop has only six places, so you need to ___ it using the registration form.",
+    ["sign up for","catch up on","drop out of","go over"],0,
+    "Sign up for a workshop — записаться на мастер-класс."],
+  ["The deadline has moved from Monday to Friday, so we can ___ writing the conclusion until Thursday.",
+    ["hand in","work out","carry out","put off"],3,
+    "Put off + -ing — отложить действие."],
+  ["Our tutor asked us to ___ our reports so she could mark them over the weekend.",
+    ["look up","hand in","put off","work out"],1,
+    "Hand in a report — сдать отчёт на проверку."],
+  ["Leo missed three classes this month and needs the slides to ___ the material he missed.",
+    ["drop out of","sign up for","catch up on","hand in"],2,
+    "Catch up on missed work — наверстать пропущенный материал."],
+  ["The teacher asked us to ___ each unfamiliar word in the glossary at the back of the textbook.",
+    ["look up","hand in","carry out","put off"],0,
+    "Look up a word in a glossary — найти слово в глоссарии."],
+  ["Take a ruler and see if you can ___ the height of the model from the measurements on the plan.",
+    ["hand in","fall behind","go over","work out"],3,
+    "Work out — здесь «вычислить», используя данные."],
+  ["There are no new facts today. We’re just going to ___ the safety rules one more time.",
+    ["sign up for","go over","put off","carry out"],1,
+    "Go over the rules — повторить или ещё раз разобрать правила."],
+  ["If I keep missing maths lessons, I’ll ___ and the rest of the class will start the next unit before me.",
+    ["fall behind","sign up for","look up","hand in"],0,
+    "Fall behind — отстать от темпа группы."],
+  ["Mina planned to finish the evening course, but she had to ___ it when she moved to another city.",
+    ["look up","carry out","drop out of","go over"],2,
+    "Drop out of a course — уйти с курса до его окончания."]
+];
+
+const storageKey = 'education-offline-arina';
+let answers = {};
+try { answers = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
+let questionIndex = 0;
+let checked = false;
+
+function store() {
+  try { localStorage.setItem(storageKey, JSON.stringify(answers)); } catch {}
+}
+const picked = i => Number.isInteger(answers[i]);
+const count = () => questions.filter((_, i) => picked(i)).length;
+const score = () => questions.filter((q, i) => answers[i] === q[2]).length;
+const locked = () => checked;
+
+function go(i) {
+  questionIndex = i;
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const [question, choices, correct, explanation] = questions[questionIndex];
+  const steps = $('steps');
+  if (!steps.children.length) {
+    questions.forEach((_, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = String(i + 1);
+      button.setAttribute('aria-label', 'Question ' + (i + 1));
+      button.onclick = () => go(i);
+      steps.append(button);
+    });
+  }
+  [...steps.children].forEach((button, i) => {
+    button.setAttribute('aria-current', i === questionIndex ? 'step' : 'false');
+    button.classList.toggle('answered', picked(i));
+  });
+  $('prompt').textContent = question;
+  $('options').replaceChildren(...choices.map((choice, i) => {
+    const label = document.createElement('label');
+    label.className = 'choice';
+    if (locked() && picked(questionIndex)) {
+      if (i === correct) label.classList.add('right');
+      if (answers[questionIndex] === i && i !== correct) label.classList.add('wrong');
+    }
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'answer';
+    input.disabled = locked();
+    input.checked = answers[questionIndex] === i;
+    input.onchange = () => {
+      answers[questionIndex] = i;
+      checked = false;
+      store();
+      renderSummary();
+    };
+    label.append(input, document.createTextNode(choice));
+    return label;
+  }));
+  $('quiz-prev').disabled = questionIndex === 0;
+  $('quiz-next').disabled = questionIndex === questions.length - 1;
+  $('feedback').textContent = locked() && picked(questionIndex) ? explanation : '';
+  renderSummary();
+}
+
+function renderSummary() {
+  [...$('steps').children].forEach((button, i) => button.classList.toggle('answered', picked(i)));
+  $('check').hidden = locked();
+  $('restart').hidden = !checked;
+  $('status').textContent = locked() && count() === questions.length
+    ? 'Score: ' + score() + ' / ' + questions.length + '. Open each question to review it.'
+    : locked() ? 'This assignment has already been submitted.'
+    : checked ? 'Score: ' + score() + ' / ' + questions.length + '.'
+    : count() + ' / ' + questions.length + ' answered.';
+}
+
+/* ================= listening test ================= */
+const questionsData = [
+  { audioText: "At what age do children usually start Grade 1 in Russia?",
+    accept: ["six or seven","6 or 7","six-seven","6-7"], hint: "Age 6–7" },
+  { audioText: "What is the final state examination called after finishing Grade 11 in Russia?",
+    accept: ["ege","the ege"], hint: "Unified State Examination" },
+  { audioText: "When does the traditional school year begin in Russia?",
+    accept: ["september 1st","september 1","1 september","1st september","september"], hint: "First day of autumn" },
+  { audioText: "In England, which exams do pupils typically take at the age of sixteen?",
+    accept: ["gcse","gcses","the gcse"], hint: "General Certificate…" },
+  { audioText: "Do Russian students usually change classrooms for every subject like in England?",
+    accept: ["no","false"], hint: "True or False?" }
+];
+
+let currentQuestionIndex = 0;
+let listenDone = false;
+
+function resetQuizState() {
+  $('answerGroup').style.display = 'none';
+  $('userAnswer').value = '';
+  $('feedbackMsg').textContent = '';
+  $('feedbackMsg').className = 'feedback-msg';
+  $('nextQBtn').hidden = true;
+  $('quizProgress').textContent = 'Question ' + (currentQuestionIndex + 1) + ' of ' + questionsData.length;
+}
+
+function playQuestionAudio() {
+  if (listenDone) {
+    listenDone = false;
+    currentQuestionIndex = 0;
+    resetQuizState();
+  }
+  speak(questionsData[currentQuestionIndex].audioText);
+  setTimeout(() => {
+    $('answerGroup').style.display = 'flex';
+    $('userAnswer').focus();
+  }, 1000);
+}
+
+function checkAnswer() {
+  const q = questionsData[currentQuestionIndex];
+  const ans = $('userAnswer').value.trim().toLowerCase().replace(/[.?!,;]/g, '');
+  const fb = $('feedbackMsg');
+  if (q.accept.includes(ans)) {
+    fb.textContent = '✅ Correct!';
+    fb.className = 'feedback-msg correct';
+    $('nextQBtn').hidden = false;
+  } else {
+    fb.textContent = '❌ Not quite. Hint: ' + q.hint;
+    fb.className = 'feedback-msg incorrect';
+  }
+}
+
+function nextQuestion() {
+  if (currentQuestionIndex < questionsData.length - 1) {
+    currentQuestionIndex++;
+    resetQuizState();
+  } else {
+    listenDone = true;
+    $('answerGroup').style.display = 'none';
+    $('feedbackMsg').textContent = '🎉 Great job! You have completed the listening test. Press ▶ to try again.';
+    $('feedbackMsg').className = 'feedback-msg correct';
+    $('nextQBtn').hidden = true;
+    $('quizProgress').textContent = 'Completed';
+  }
+}
+
+/* ================= reading modal ================= */
+function openReadingModal() { $('readingModal').classList.add('open'); }
+function closeReadingModal() { $('readingModal').classList.remove('open'); }
+
+/* ================= bindings ================= */
+document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab, b));
+
+$('categorySelect').onchange = loadCards;
+$('currentCard').onclick = () => $('currentCard').classList.toggle('flipped');
+$('currentCard').onkeydown = e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('currentCard').classList.toggle('flipped'); }
+};
+$('soundFront').onclick = e => { e.stopPropagation(); speakCardSide('front'); };
+$('soundBack').onclick = e => { e.stopPropagation(); speakCardSide('back'); };
+$('cardPrev').onclick = () => { if (cardIndex > 0) { cardIndex--; updateCard(); } };
+$('cardNext').onclick = () => { if (cardIndex < filtered.length - 1) { cardIndex++; updateCard(); } };
+
+$('quiz-prev').onclick = () => go(questionIndex - 1);
+$('quiz-next').onclick = () => go(questionIndex + 1);
+$('check').onclick = () => {
+  if (count() < questions.length) {
+    go(questions.findIndex((_, i) => !picked(i)));
+    $('status').textContent = 'Answer all ' + questions.length + ' questions before checking.';
+    return;
+  }
+  checked = true;
+  go(0);
+};
+$('restart').onclick = () => {
+  answers = {};
+  checked = false;
+  store();
+  go(0);
+};
+
+$('openRead').onclick = openReadingModal;
+$('closeRead').onclick = closeReadingModal;
+$('readingModal').onclick = e => { if (e.target === $('readingModal')) closeReadingModal(); };
+$('readPlay').onclick = () => speak($('readingBody').innerText, 0.9);
+$('readStop').onclick = stopSpeech;
+
+$('playBtn').onclick = playQuestionAudio;
+$('checkBtn').onclick = checkAnswer;
+$('nextQBtn').onclick = nextQuestion;
+$('userAnswer').onkeydown = e => { if (e.key === 'Enter') checkAnswer(); };
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReadingModal(); });
+
+/* ================= init ================= */
+loadCards();
+renderQuiz();
+resetQuizState();
+})();
+</script>
+</body>
+</html>
