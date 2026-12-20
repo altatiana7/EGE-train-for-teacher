@@ -3795,7 +3795,7 @@ function buildErrorDocHTML(forWord){
   body+='<h2 style="font-size:14pt;margin:14pt 0 5pt;color:#0039A6">Добавлено вручную · '+teacherErrors.length+'</h2><table style="border-collapse:collapse;width:100%"><thead><tr><th '+th+'>Дата</th><th '+th+'>№</th><th '+th+'>Ошибка</th><th '+th+'>Коррекция</th><th '+th+'>Retest</th></tr></thead><tbody>'+teacherErrors.map(x=>'<tr><td '+td+'>'+e(x.date||'')+'</td><td '+td+'>'+e(x.task)+'</td><td '+td+'>'+e(x.mistake)+'</td><td '+td+'>'+e(x.rule||'')+'</td><td '+td+'>'+e(x.retest||'—')+'</td></tr>').join('')+'</tbody></table>';
  }
  const head='<meta charset="utf-8"><title>Error Log · Арина</title><style>body{font-family:Georgia,"Times New Roman",serif;color:#111;margin:18mm 14mm}@page{size:A4;margin:14mm}tr{page-break-inside:avoid}h2{page-break-after:avoid}</style>';
- return forWord?'<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head>'+head+'</head><body>'+body+'<script>if(location.hash==="#arina-errors")showTeacherDashboard("errors");</script></body></html>':'<!doctype html><html><head>'+head+'</head><body>'+body+'</body></html>';
+ return forWord?'<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head>'+head+'</head><body>'+body+'</body></html>':'<!doctype html><html><head>'+head+'</head><body>'+body+'</body></html>';
 }
 function downloadErrorDoc(){
  const d=new Date(),n='Error-Log_Arina_'+String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear()+'.doc';
@@ -4432,4 +4432,4 @@ body.efHomeOn .main{padding-bottom:6px!important;min-height:0!important}
 #arinaErrAuto .errorTable td[style]{font-weight:600!important}
 @media(max-width:900px){#arinaErrAuto{grid-template-columns:1fr 1fr}}
 </style>
-</body></html>
+<script>if(location.hash==="#arina-errors")showTeacherDashboard("errors");</script></body></html>
