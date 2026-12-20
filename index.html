@@ -659,16 +659,18 @@ function renderArinaRecording(r){
  return '<div class="lesson" style="margin:0;border-left:5px solid #D52B1E"><div style="padding:12px"><div class="eyebrow">'+arinaEsc(new Date(r.created_at).toLocaleString('ru-RU'))+' · запись голоса</div><h2 style="margin:4px 0">'+arinaEsc(String(r.test_title||r.test_id).replace(/^Запись голоса · /,''))+'</h2><div style="font-size:14px;color:var(--mut)">'+arinaEsc(d.question||'')+'</div>'+arinaAudioHTML(d)+'</div></div>';
 }
 const ARINA_CHECKED_1216={"hw1216-wf1":["artistic","quickly","various","impressive","exciting"],"hw1216-wf10":["inventor","demonstration","successful","quickly","scientists"],"hw1216-wf4":["beautiful","attraction","exactly","buildings","symbolise"],"hw1216-wf2":["currently","childhood","advertisement","impressive","unpredictable"],"hw1216-wf3":["creator","various","specialise","interesting","unfortunately"],"hw1216-v12":["applied","attend","interested","left","really","although","kept"],"hw1216-v13":["supposed","tell","allowed","However","determination","enthusiastic","inspired"],"hw1216-v14":["managed","case","disappeared","remind","took","join","routine"]};
+const ARINA_REDO_KEYS={"hw1220-rg":[["more",["more"],""],["these",["these"],""],["is covered",["is covered"],""],["largest",["largest"],""],["would take",["would take"],""],["was turned",["was turned"],""],["mice",["mice"],""],["are given",["are given"],""],["illustrating",["illustrating"],""],["have adapted",["have adapted"],""]],"hw1220-rw":[["composer",["composer"],""],["reproduce",["reproduce"],""],["competition",["competition"],""],["international",["international"],""],["various",["various"],""],["impressive",["impressive"],""],["violently",["violently"],""],["eruptions",["eruptions"],""],["hikers",["hikers"],""],["activities",["activities"],""]],"hw1220-rv":[["looked",["looked"],"look — turn your eyes towards something on purpose (look at sth)."],["hardly",["hardly"],"hardly — almost not (hardly ever, could hardly)."],["on",["on"],"be keen on sth — like it very much."],["cheer",["cheer"],"cheer sb up — make someone happier."],["reminded",["reminded"],"remind — make someone remember (remind sb to do / of / about)."],["agreement",["agreement"],"nod in agreement — a fixed phrase."],["Moreover",["Moreover"],"moreover — in addition, what is more."]]};
 function arinaPendingItem(d){
  const key=String(d.correct??'').trim();
  return d.is_correct==null||/^(проверяет учитель|устный ответ)$/i.test(key);
 }
 function arinaApplyVerifiedKey(r){
- if(!r.answers?.manual||!Object.hasOwn(ARINA_CHECKED_1216,r.test_id))return;
- const key=ARINA_CHECKED_1216[r.test_id];
+ if(!r.answers?.manual)return;
+ const key=Object.hasOwn(ARINA_REDO_KEYS,r.test_id)?ARINA_REDO_KEYS[r.test_id]:Object.hasOwn(ARINA_CHECKED_1216,r.test_id)?ARINA_CHECKED_1216[r.test_id].map(x=>[x,[x],'']):null;
+ if(!key)return;
  if(!Array.isArray(r.details)||r.details.length!==key.length||!r.details.every(arinaPendingItem)||arinaEmptySubmit(r))return;
  const normalize=s=>String(s??'').trim().toLowerCase().replace(/\s+/g,' ');
- r.details=r.details.map((d,i)=>({...d,correct:key[i],is_correct:normalize(d.chosen)===normalize(key[i])}));
+ r.details=r.details.map((d,i)=>({...d,correct:key[i][0],is_correct:key[i][1].some(ans=>normalize(d.chosen)===normalize(ans))}));
  r.score=r.details.filter(d=>d.is_correct).length;r.max_score=key.length;
  r.arinaCheckedByKey=true;
 }
@@ -3722,7 +3724,7 @@ function teacherProgressHTML(){
  return '<div class="teacherDash"><div class="hero"><div class="eyebrow">Teacher only</div><h1>Прогресс и контроль</h1></div><div class="teacherDashGrid"><section class="teacherPanel"><h2>Профиль по диагностике</h2><div class="progressRows">'+ds.map(x=>'<div class="progressRow"><b>'+x.name+'</b><div class="progressTrack"><div class="progressFill" style="width:'+x.pct+'%"></div></div><span>'+x.pct+'%</span></div>').join('')+'</div></section><section class="teacherPanel"><h2>Курс</h2><div class="teacherTotal"><div><span>Закрыто недель</span><br><b>'+done+' / '+weeks.length+'</b></div><div><span>Сейчас</span><br><b>'+(active>=0?'W'+(active+1):'—')+'</b></div></div><p class="teacherLead" style="margin-top:10px">Статус недели меняй непосредственно внутри нужной недели. После «Закрыто» она отмечается слева галочкой.</p></section></div><section class="teacherPanel" style="margin-top:10px"><h2>Следующий фокус</h2><div class="priorityList">'+priorityHTML()+'</div></section></div>';
 }
 function teacherErrorsHTML(){
- return '<div class="teacherDash"><div class="hero"><div class="eyebrow">Teacher only</div><h1>Personal Error Log</h1></div><section class="teacherPanel"><h2>Ошибки Арины из сданных работ</h2><div id="arinaErrAuto" style="font-size:15px;line-height:1.5">Загрузка…</div></section><section class="teacherPanel"><h2>Добавить ошибку вручную</h2><div class="errorForm"><div><label>ДАТА</label><input id="errDate" type="date"></div><div><label>ЗАДАНИЕ</label><input id="errTask" placeholder="19 / 38 / 41"></div><div><label>ОШИБКА</label><input id="errMistake" placeholder="Что именно не получилось"></div><div><label>ПРАВИЛО / КОРРЕКЦИЯ</label><input id="errRule" placeholder="Краткое правило + правильная форма"></div><div><label>RETEST</label><input id="errRetest" type="date"></div><button class="teacherBtn" onclick="addTeacherError()">ДОБАВИТЬ</button></div><div id="errorTableWrap">'+errorTableHTML()+'</div></section></div>';
+ return '<div class="teacherDash"><div class="hero"><div class="eyebrow">Teacher only</div><h1>Personal Error Log</h1></div><section class="teacherPanel"><h2>Ошибки Арины из сданных работ</h2><div id="arinaErrAuto" style="font-size:15px;line-height:1.5">Загрузка…</div></section><details class="teacherPanel"><summary style="cursor:pointer;font-weight:750">Заметки учителя · добавить ошибку вручную</summary><div class="errorForm" style="margin-top:10px"><div><label>ДАТА</label><input id="errDate" type="date"></div><div><label>ЗАДАНИЕ</label><input id="errTask" placeholder="19 / 38 / 41"></div><div><label>ОШИБКА</label><input id="errMistake" placeholder="Что именно не получилось"></div><div><label>ПРАВИЛО / КОРРЕКЦИЯ</label><input id="errRule" placeholder="Краткое правило + правильная форма"></div><div><label>RETEST</label><input id="errRetest" type="date"></div><button class="teacherBtn" onclick="addTeacherError()">ДОБАВИТЬ</button></div><div id="errorTableWrap">'+errorTableHTML()+'</div></details></div>';
 }
 function errorTableHTML(){if(!teacherErrors.length)return '<div class="teacherEmpty">Ошибок пока нет. Добавляй сюда только повторяющиеся или экзаменационно значимые ошибки.</div>';return '<table class="errorTable"><thead><tr><th>Дата</th><th>№</th><th>Ошибка</th><th>Коррекция</th><th>Retest</th><th></th></tr></thead><tbody>'+teacherErrors.map((x,i)=>'<tr><td>'+safeText(x.date)+'</td><td><b>'+safeText(x.task)+'</b></td><td>'+safeText(x.mistake)+'</td><td>'+safeText(x.rule)+'</td><td>'+safeText(x.retest||'—')+'</td><td><button class="errorDone" onclick="removeTeacherError('+i+')">✓</button></td></tr>').join('')+'</tbody></table>'}
 function addTeacherError(){const x={date:document.getElementById('errDate').value,task:document.getElementById('errTask').value.trim(),mistake:document.getElementById('errMistake').value.trim(),rule:document.getElementById('errRule').value.trim(),retest:document.getElementById('errRetest').value};if(!x.task||!x.mistake)return;teacherErrors.unshift(x);localStorage.setItem('teacherErrorLogV1',JSON.stringify(teacherErrors));document.getElementById('errorTableWrap').innerHTML=errorTableHTML()}
@@ -3748,24 +3750,35 @@ async function loadArinaErrorsAuto(askCode){
  try{
   const r=await fetch(ARINA_DB_URL+'/rest/v1/rpc/get_arina_homework',{method:'POST',headers:{'Content-Profile':'public','apikey':ARINA_DB_KEY,'Authorization':'Bearer '+ARINA_DB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_teacher_code:code})});
   if(!r.ok){if(r.status===400||r.status===401||r.status===403){localStorage.removeItem('arina-teacher-code');box.innerHTML='Неверный код доступа. <button class="teacherBtn" onclick="loadArinaErrorsAuto(true)">Ввести код ещё раз</button>';return}throw new Error('load')}
-  arinaErrRows=(await r.json()).filter(isArinaRow);renderArinaErrorsAuto();
+  arinaErrRows=(await r.json()).filter(isArinaRow);arinaErrRows.forEach(arinaApplyVerifiedKey);renderArinaErrorsAuto();
  }catch(e){box.innerHTML='Не удалось загрузить работы Арины. Проверьте интернет. <button class="teacherBtn" onclick="loadArinaErrorsAuto()">Повторить</button>'}
 }
 function arinaErrList(){
  const latest={};(arinaErrRows||[]).forEach(r=>{const id=r.test_id||r.test_title;if(!latest[id]||new Date(r.created_at)>new Date(latest[id].created_at))latest[id]=r});
  const out=[];Object.values(latest).forEach(r=>(Array.isArray(r.details)?r.details:[]).forEach(d=>{
-  if(d.is_correct!==false)return;const topic=(typeof arinaTopic==='function'&&arinaTopic(d,r.test_title))||'Другое';
+  if(d.is_correct!==false||arinaPendingItem(d))return;const topic=arinaTopic(d,r.test_title)||'Другое';
   const x={date:new Date(r.created_at),work:r.test_title||r.test_id,topic:topic,question:d.question||d.prompt||'',chosen:d.chosen||'—',correct:d.correct||''};
   x.key=[r.test_id||r.test_title,x.question,x.chosen].join('|');out.push(x)}));
  return out;
 }
-function renderArinaErrorsAuto(){
- const box=document.getElementById('arinaErrAuto');if(!box)return;const e=arinaEsc,all=arinaErrList(),open=all.filter(x=>!arinaErrDone[x.key]),done=all.length-open.length;
- if(!all.length){box.textContent='В сданных работах ошибок нет или Арина ещё ничего не отправила.';return}
- const groups={};open.forEach(x=>(groups[x.topic]=groups[x.topic]||[]).push(x));
+function arinaErrorListHTML(open,autoFocus){
+ const e=arinaEsc,groups={};
+ open.forEach(x=>(groups[x.topic]=groups[x.topic]||[]).push(x));
  const names=Object.keys(groups).sort((a,b)=>groups[b].length-groups[a].length);
- box.innerHTML='<p style="margin:0 0 10px"><b>Не отработано: '+open.length+'</b>'+(done?' · отработано: '+done+' <button class="teacherBtn" onclick="arinaErrDone={};localStorage.removeItem(\'arinaErrDoneV1\');renderArinaErrorsAuto()">Показать снова</button>':'')+' <button class="teacherBtn" onclick="loadArinaErrorsAuto()">Обновить</button>'+(open.length?' <button class="teacherBtn" onclick="downloadErrorDoc()">Скачать документ (Word)</button> <button class="teacherBtn" onclick="printErrorDoc()">Печать / PDF</button>':'')+'</p>'+
-  (open.length?names.map(n=>'<details style="margin:0 0 10px"><summary style="cursor:pointer;font-weight:800;font-size:16px;color:#0039A6">'+e(n)+' · '+groups[n].length+'</summary><table class="errorTable" style="font-size:15px"><thead><tr><th>Дата</th><th>Работа</th><th>Задание</th><th>Ответ Арины</th><th>Верно</th><th></th></tr></thead><tbody>'+groups[n].sort((a,b)=>b.date-a.date).map(x=>'<tr><td>'+e(x.date.toLocaleDateString('ru-RU'))+'</td><td>'+e(x.work)+'</td><td>'+e(x.question)+'</td><td style="color:#b91c1c;font-weight:700">'+e(x.chosen)+'</td><td style="color:#166534;font-weight:700">'+e(x.correct)+'</td><td><button class="errorDone" title="Отработано" data-key="'+e(x.key)+'" onclick="arinaErrDone[this.dataset.key]=1;localStorage.setItem(\'arinaErrDoneV1\',JSON.stringify(arinaErrDone));renderArinaErrorsAuto()">✓</button></td></tr>').join('')+'</tbody></table></details>').join(''):'<p style="margin:0">Все ошибки отмечены как отработанные.</p>');
+ return names.map(n=>'<details '+(autoFocus&&n===names[0]?'open ':'')+'style="margin:0 0 10px"><summary style="cursor:pointer;font-weight:800;font-size:16px;color:#0039A6">'+e(n)+' · '+groups[n].length+'</summary><table class="errorTable" style="font-size:15px"><thead><tr><th>Дата</th><th>Работа</th><th>Задание</th><th>Ответ Арины</th><th>Верно</th><th></th></tr></thead><tbody>'+groups[n].sort((a,b)=>b.date-a.date).map(x=>'<tr><td>'+e(x.date.toLocaleDateString('ru-RU'))+'</td><td>'+e(x.work)+'</td><td>'+e(x.question)+'</td><td style="color:#b91c1c;font-weight:700">'+e(x.chosen)+'</td><td style="color:#166534;font-weight:700">'+e(x.correct)+'</td><td><button class="errorDone" title="Отработано" data-key="'+e(x.key)+'" onclick="arinaErrDone[this.dataset.key]=1;localStorage.setItem(\'arinaErrDoneV1\',JSON.stringify(arinaErrDone));renderArinaErrorsAuto()">✓</button></td></tr>').join('')+'</tbody></table></details>').join('');
+}
+function renderArinaErrorsAuto(){
+ const box=document.getElementById('arinaErrAuto');if(!box)return;
+ const all=arinaErrList(),open=all.filter(x=>!arinaErrDone[x.key]),done=all.length-open.length;
+ const cutoff=new Date();cutoff.setDate(cutoff.getDate()-6);cutoff.setHours(0,0,0,0);
+ const fresh=open.filter(x=>x.date>=cutoff),archive=open.filter(x=>!(x.date>=cutoff));
+ box.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px">'+
+ '<b>За последние 7 дней: '+fresh.length+'</b> <button class="teacherBtn" onclick="openArinaHomeworkResults()">Все работы и баллы</button> <button class="teacherBtn" onclick="loadArinaErrorsAuto()">Обновить</button>'+
+ (open.length?' <button class="teacherBtn" onclick="downloadErrorDoc()">Все ошибки · Word</button> <button class="teacherBtn" onclick="printErrorDoc()">Все ошибки · PDF</button>':'')+'</div>'+
+ (fresh.length?arinaErrorListHTML(fresh,true):'<p>За последние 7 дней новых проверенных ошибок нет.</p>')+
+ (archive.length?'<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">Старые разборы · '+archive.length+'</summary>'+arinaErrorListHTML(archive,false)+'</details>':'')+
+ (done?'<p style="font-size:13px">Отработано: '+done+' <button class="teacherBtn" data-reopen-worked>Вернуть в список</button></p>':'');
+ const reopen=box.querySelector('[data-reopen-worked]');if(reopen)reopen.onclick=()=>{arinaErrDone={};localStorage.removeItem('arinaErrDoneV1');renderArinaErrorsAuto()};
 }
 /* Документ из Error Log: все неотработанные ошибки Арины по темам + ошибки, добавленные вручную */
 function buildErrorDocHTML(forWord){
@@ -3920,7 +3933,8 @@ const ARINA_ASSIGNED_FALLBACK=['w3l1-future16','w3l1-transform','w3l1-personal',
 function arinaTopic(d,title){
  const c=String(d.correct||'').toLowerCase().replace(/[’‘]/g,"'"),t=String(title||'');
  if(/проверяет учитель|устный ответ/.test(c))return null;
- if(/word formation/i.test(t))return 'Word formation 25–29';
+ if(/word formation|словообразование/i.test(t))return 'Словообразование · 25–29';
+ if(/vocabulary|лексика/i.test(t))return 'Лексика · 30–36';
  const q=String(d.question||d.prompt||'');
  if(/^Задание 1[0-8]\b|^Text [A-H] ·/.test(q)||/reading|чтение/i.test(t)&&!/[_]{2,}/.test(q))return 'Чтение 10–18';
  if(/ · (will|be going to|present continuous|present simple)$/.test(c))return 'Future: выбор формы по смыслу';
