@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Education · December Skills Check</title>
+<style>
+:root{color-scheme:light;--bg:#e7eee8;--paper:#fdfcf8;--ink:#163831;--muted:#4e665f;--line:#c8d7ce;--strong:#17634d;--soft:#e6f0e9;--gold:#a77b32;--bad:#9d402b;--right:#18664b;font:17px/1.43 "Segoe UI",Arial,sans-serif}
+*,*:before,*:after{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg)}
+button,input,textarea{font:inherit}
+button{color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #aa7a31;outline-offset:2px}
+header{height:55px;display:flex;align-items:center;justify-content:space-between;gap:.45rem;padding:0 20px;background:#f7faf6;border-bottom:1px solid var(--line)}
+.brand{font-size:.77rem;letter-spacing:.11em;font-weight:800;text-transform:uppercase;white-space:nowrap}
+.date,.fine,small{font-size:.79rem;color:var(--muted)}
+.tabs,.foot,.head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.frame{height:calc(100dvh - 55px);max-width:1510px;margin:auto;display:grid;grid-template-columns:175px minmax(0,1fr);gap:14px;padding:13px 15px}
+nav{display:flex;flex-direction:column;gap:6px;min-width:0;padding:4px 0}
+.ctrl,.nav{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:.43rem .63rem;font-weight:650}
+.nav{font-size:.85rem;text-align:left;width:100%;display:flex;align-items:center;gap:6px}
+.nav code{font:750 .69rem/1 "Segoe UI",sans-serif;background:#e8efe7;border-radius:4px;padding:.3rem;color:#366251}
+.nav[aria-current=page]{background:var(--strong);border-color:var(--strong);color:white}
+.nav[aria-current=page] code{background:#d0e7dc;color:#104536}
+.ctrl.primary{background:var(--strong);color:#fff;border-color:var(--strong)}
+.ctrl.subtle{background:transparent}
+.ctrl:disabled{opacity:.5;cursor:default}
+.navline{margin:10px 0 0;padding:5px 8px;font-size:.73rem;color:var(--muted)}
+.sheet{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:9px}
+.sheet-head{padding:1px 5px}
+.kicker{font-size:.72rem;letter-spacing:.1em;color:var(--gold);font-weight:750;text-transform:uppercase;margin:0}
+h1{font-size:clamp(22px,2.1vw,31px);line-height:1.13;margin:2px 0 3px;color:#104536}
+h2{font-size:1.13rem;line-height:1.2;margin:.1rem 0 .45rem}
+h3{margin:.25rem 0 .5rem;font-size:1rem}
+p{margin:.37rem 0 .62rem}
+.intro{margin:3px 0 0;color:var(--muted);font-size:.86rem}
+.flow{min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}
+.flow.split{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+.pane{min-width:0;background:var(--paper);padding:11px 15px;border:1px solid var(--line);border-radius:10px}
+.pane.read{font-family:Georgia,serif;font-size:clamp(16px,1.2vw,18px);line-height:1.53}
+.pane.read h2,.pane.read .fine{font-family:"Segoe UI",Arial,sans-serif}
+.question{margin:0 0 9px;border:0;border-bottom:1px solid #e1e9e1;padding:0 0 8px;min-width:0}
+.question:last-child{border:0;margin-bottom:0;padding-bottom:0}
+legend{font-weight:700;font-size:.9rem;width:100%;padding:0 0 3px}
+.num{color:var(--strong);display:inline-flex;min-width:1.1em;font-weight:800;font-variant-numeric:tabular-nums}
+.choices{display:grid;grid-template-columns:1fr;gap:3px}
+.choices.short{grid-template-columns:repeat(2,minmax(0,1fr))}
+label.option{display:flex;align-items:baseline;gap:5px;font-size:.85rem;line-height:1.25;border:1px solid #e7eee6;padding:3px 5px;border-radius:5px;cursor:pointer}
+label.option:hover,label.option.selected{background:#e8f4ec;border-color:#bbd1c3}
+label.option input{flex:0 0 auto;accent-color:var(--strong);margin-top:0;margin-bottom:0}
+.qstate{min-height:0;margin:0;line-height:1.18;font-size:.76rem}
+.qstate:not(:empty){margin-top:3px}
+.ok{color:var(--right);font-weight:700}.no{color:var(--bad);font-weight:700}
+.gap{font:inherit;width:8.7em;color:var(--ink);border:1px solid #aebfb4;background:#fdfffc;border-radius:5px;padding:2px 5px;margin:2px;box-shadow:none}
+.gap.ok{border-color:#5c956f;background:#eaf5e9}
+.gap.no{border-color:#ac6b52;background:#fff2eb}
+.tag{color:#4b6a58;font-family:"Segoe UI",sans-serif;font-size:.8rem;font-weight:700;white-space:nowrap}
+.lexgap{color:var(--strong);font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+.foot{border-top:1px solid var(--line);padding:6px 4px 0;justify-content:space-between}
+.screen-score{min-height:22px;font-size:.82rem;font-weight:700}
+.chip{display:inline-block;font-size:.82rem;background:#edf3ee;border:1px solid #d6e3d8;padding:3px 8px;border-radius:6px;color:#315b48}
+audio{max-width:100%}
+dialog{max-width:min(780px,94vw);max-height:88dvh;border:1px solid var(--line);border-radius:14px;background:#fdfdfa;color:var(--ink);padding:0;box-shadow:0 16px 55px #20342f2a}
+dialog::backdrop{background:#20342f75}
+.dialog-top{position:sticky;top:0;z-index:1;background:#fdfdfa;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 19px;border-bottom:1px solid var(--line)}
+.dialog-top h2{margin:0}
+.dialog-body{padding:12px 19px}
+.dialog-body details{border:1px solid var(--line);margin:7px 0;padding:6px 9px;border-radius:7px}
+summary{cursor:pointer;font-weight:700}
+.summary-table{border-collapse:collapse;width:100%;font-size:.9rem}
+.summary-table th,.summary-table td{padding:.37rem .45rem;text-align:left;border-bottom:1px solid #d7e3d8}
+.writebox{width:100%;min-height:2em;resize:vertical;border:1px solid #adbcaf;border-radius:6px;padding:.31rem;margin-top:3px;background:white;color:var(--ink)}
+.empty-notice{display:inline-block;border-left:3px solid var(--gold);padding-left:6px;margin:.45rem 0;color:var(--muted);font-size:.84rem}
+@media(min-width:950px) and (max-height:775px){
+ .frame{padding-top:8px;padding-bottom:8px}
+ .sheet{gap:7px}
+ .pane{padding:8px 12px}
+ .question{margin-bottom:6px;padding-bottom:5px}
+ .pane.read{line-height:1.43}
+ .pane.read p{margin-bottom:.49rem}
+}
+@media(min-width:1150px){
+ .flow.reading .choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .flow.reading{grid-template-columns:minmax(0,1.30fr) minmax(0,1fr)}
+ .flow.reading .pane.read{font-size:16px;line-height:1.36}
+ .flow.reading .pane.read h2{display:none}
+ .flow.reading .pane.read p{margin:.16rem 0 .4rem}
+ .flow.reading label.option{padding:2px 4px;line-height:1.19}
+ .flow.reading .question{margin-bottom:7px}
+}
+@media(max-width:900px){
+ .flow.split{grid-template-columns:1fr}
+ .frame{height:auto;min-height:calc(100dvh - 55px);grid-template-columns:1fr;gap:8px;padding:9px}
+ nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:4px}
+ .navline{display:none}
+ .sheet{display:block}
+ .sheet-head{padding-bottom:8px}
+ .flow{overflow:visible}
+ .foot{margin-top:10px}
+ .date{display:none}
+}
+@media(max-width:460px){
+ header{height:auto;min-height:49px;gap:5px;flex-wrap:wrap;padding:6px 9px}
+ .brand{font-size:.66rem}
+ .ctrl{font-size:.83rem}
+ .pane{padding:9px 10px}
+}
+</style></head>
+<body><header><span class="brand">Tatyana English Hub</span><span class="date">23 December 2026 · EGE practice</span><div class="head-actions"><a class="ctrl subtle" style="text-decoration:none;display:inline-flex;align-items:center" href="../index.html#arina-errors" aria-label="Back to Teacher Hub">← Teacher Hub</a><button class="ctrl subtle" id="teacher">Teacher keys</button><button class="ctrl subtle" id="reset">Reset</button></div></header>
+<div class="frame"><nav id="nav" aria-label="Test screens"></nav><main class="sheet"><div class="sheet-head"><p class="kicker" id="caption"></p><h1 id="page-title" tabindex="-1"></h1><p class="intro" id="intro"></p></div><div class="flow" id="flow"></div><footer class="foot"><div class="tabs"><button class="ctrl" id="prev">← Back</button><button class="ctrl" id="next">Next →</button></div><div class="tabs"><span class="screen-score" id="msg" aria-live="polite"></span><button class="ctrl primary" id="check">Check this screen</button></div></footer></main></div>
+<dialog id="dialog"><div class="dialog-top"><h2 id="modal-title">Teacher keys</h2><button class="ctrl" id="close">Close</button></div><div class="dialog-body" id="modal-body"></div></dialog>
+<script>const d={"L":{"title":"Listening · A different kind of library","note":"3–9 + 3 evidence checks · 8–10 minutes","intro":"Read questions 3–9. Listen to the interview twice. Choose the best answer. Then use what you heard to answer the three evidence questions.","qs":[[3,"Why did Ellie first go to the after-school library?",["She needed a quieter place to work.","She had to return a book before closing.","She had agreed to help a friend with maths."],0,"Her home was too noisy for a recording; returning the book and helping a friend happened later."],[4,"What surprised Ellie about the library on her first visit?",["Students were allowed to choose the books the library bought.","Some students were working together rather than reading alone.","The librarian let students use computers without booking."],1,"She expected silence but found a group comparing notes."],[5,"Why was the Tuesday workshop moved?",["The regular tutor was away.","Too few students could come on Tuesdays.","Its room was needed by another group."],2,"The school choir needed the room on Tuesday. The tutor and the number of learners did not cause the change."],[6,"What made the workshop hard at first?",["The instructions used unfamiliar terms.","It ran too quickly for everyone to follow.","There were not enough materials."],0,"The pace and materials were fine; phrases like ‘reference point’ confused her."],[7,"How did Ellie deal with the difficulty?",["She looked up every new expression by herself.","She asked a partner to demonstrate the first step.","She asked the tutor to switch to a different task."],1,"A partner showed her the first step with an example."],[8,"What did Ellie change in her own study routine?",["She stopped making notes during lessons.","She spent more time rereading each chapter.","She started testing herself before opening her notes."],2,"She closes her notes and tries to recall the ideas before checking."],[9,"What would Ellie like the school to do next?",["Offer more workshops at different times.","Make the workshops compulsory.","Give students extra marks for attending."],0,"She wants a second time slot, not compulsory attendance or extra marks."],[10,"Which detail rules out the idea that the first workshop was too fast?",["Students drew their own diagrams.","The tutor waited while everyone completed each stage.","The choir had booked a different room."],1,"The tutor stopped and checked that everyone had finished each stage."],[11,"Who actually explained the first step to Ellie?",["The classmate next to her.","The librarian.","The workshop tutor."],0,"Her partner drew the example, not the tutor."],[12,"Which detail best shows that Ellie wants access to improve, not the rules to change?",["She says nobody should receive extra marks.","She says the school choir sometimes needs the same room.","She asks for another time slot for pupils with other commitments."],2,"The second time slot would remove a practical barrier to attendance."]],"script":[["Interviewer","Ellie, you help run an after-school workshop at the library now. What brought you in the first time?"],["Ellie","I needed somewhere quiet to record a short presentation. My younger brothers were practising the drums at home. I did have a library book to return, but it wasn’t due until the following week. I only started helping my friend with maths after I became a regular visitor."],["Interviewer","Was it as quiet as you’d expected?"],["Ellie","Not everywhere. I thought I’d see people studying on their own, but at the big table a group was comparing notes for a history project. That surprised me. You can book computers there as well, but I didn’t need one that day."],["Interviewer","Tell me about the first workshop you joined."],["Ellie","It was supposed to be on Tuesday. A few people suggested Wednesday, but we would have had enough students on either day. Then the school choir booked the room for their rehearsal, so the workshop moved to Wednesday. We still had our usual tutor."],["Interviewer","Did you find it easy to join in?"],["Ellie","No, but it wasn’t because the tutor spoke too fast. She waited for everybody to finish each stage, and there were plenty of materials. I just didn’t know what terms like ‘reference point’ meant. My partner drew a quick example and showed me how to do the first step. After that, I could finish the task myself."],["Interviewer","Did it change the way you study at home?"],["Ellie","Yes. I still take notes in lessons, but I don’t just read them again and again. Now I keep them closed and write down what I can remember. Then I open the notebook and check what I missed."],["Interviewer","What would you change about the workshops?"],["Ellie","I wouldn’t make them compulsory or give extra marks. I’d offer the same workshop at two different times. That way, students who already have sports practice or another club can still join in."]]},"R":{"title":"Reading · A shorter route to school","note":"№11 + 4 questions on textual evidence · 12 minutes","intro":"Read the text and match gaps A–F with fragments 1–7. One fragment is extra. Then answer four questions using evidence from the same text.","chunks":["When the school council asked why students often arrived late, most pupils mentioned buses. Yet a short survey pointed to another problem: a crossing outside the school {{A}}. The council began to look for an alternative.","The students marked two possible routes on a map. They chose the one along the canal because it had a wider pavement {{B}}. Before recommending it, however, they wanted to test it on a normal school morning.","Each volunteer timed both routes on the same day {{C}}. Some were surprised to discover that the shorter route on the map was not always the faster one.","The longest delays occurred even on dry mornings, {{D}}. After comparing the volunteers’ notes, the council traced the problem to queues at the crossing.","Instead of asking for more buses, the council made a pocket guide {{E}}. Copies were delivered to primary schools as well, so future pupils could practise the route with their parents.","A month later, the school checked attendance again. The guide had not solved every problem, but it had helped the pupils {{F}}."],"frags":["which included a map and the best times to leave","who most often arrived late after getting off the same bus","so that weather and traffic conditions were similar","which already had a school bus stop at both ends","which became particularly crowded just before nine","where two people could walk side by side","which ruled out wet weather as the main explanation"],"keys":[5,6,3,7,1,2],"why":["A: ‘which became’ describes the crossing; the next sentence refers to ‘another route’.","B: ‘where’ refers to the pavement and explains why its width mattered.","C: ‘so that’ explains the purpose of timing both routes on the same day.","D: ‘which ruled out’ refers to delays on dry days, not to the location.","E: the relative clause states what was in the guide.","F: ‘who’ describes pupils, not the guide or the route."],"qs":[[7,"Why did the council investigate the crossing?",["It had just been moved closer to the school.","The survey showed it could be another cause of lateness.","The bus timetable had been changed without warning."],1,"Paragraph 1: the survey pointed to the crossing."],[8,"What did comparing the routes on one morning make easier?",["A fair comparison under similar conditions.","An estimate of the route’s exact length.","An explanation of why the first bus was late."],0,"Paragraph 3: it kept weather and traffic conditions similar."],[9,"Why did they send the guide to primary schools?",["To ask younger pupils to collect more data.","To replace the maps primary schools already used.","To let future pupils try the route with their families."],2,"Paragraph 5: future pupils could practise with their parents."],[10,"What claim does the final paragraph support?",["The guide made a difference to a particular group.","Everyone arrived on time after the guide was introduced.","The school no longer needed to check attendance."],0,"The guide had helped pupils who often arrived late after getting off the same bus."]]},"G":{"title":"Use of English · Grammar & word formation","note":"№19–24 and №25–29 · 10–12 minutes","intro":"Complete the texts. Change the word in capitals to fit the gap. If a form needs more than one word, type it with or without spaces.","texts":[{"name":"A school archive","first":19,"paragraphs":["The old clock in our school hall {{19}} (REPAIR) last May. While the caretaker {{20}} (LOOK) through the clock case, he found a photograph taken a hundred years ago. A group of young {{21}} (PERSON) stood in front of the same doorway.","The oldest photographs {{22}} (KEEP) in a locked cabinet today. ‘We’ll add this one to the online archive as soon as we {{23}} (CHECK) its date,’ the teacher said. The final results of the search {{24}} (ANNOUNCE) on Friday at a public meeting."]},{"name":"Studying without a screen","first":25,"paragraphs":["Before Friday’s science quiz, Mia tried learning from small paper cards instead of an app. She found the diagrams on the cards particularly {{25}} (HELP). To her surprise, the group she worked with finished the final practice quiz {{26}} (EXPECT) quickly.","In the discussion, somebody suggested making paper cards for difficult concepts. {{27}} (ALTERNATIVE), students could record a short explanation for a classmate to play back. The teacher drew one {{28}} (CONCLUDE) from the experiment: the quieter {{29}} (LEARN) in the group had all found a way to take part."]}],"qs":[["was repaired","19 · Past Simple Passive: last May; the clock received the action."],["was looking","20 · Past Continuous: the search was already in progress when he found the photograph."],["people","21 · Irregular plural used with ‘a group of young …’."],["are kept","22 · Present Simple Passive: ‘photographs’ is plural, so use are; keep → kept."],["check","23 · Present Simple after as soon as in a future time clause."],["will be announced","24 · Future Simple Passive; the results receive the action. Spell announced with ou."],["helpful","25 · An adjective after ‘found the diagrams …’; suffix -ful has one l."],["unexpectedly","26 · An adverb modifying ‘quickly’; ‘to her surprise’ signals un-, then -ed + -ly."],["alternatively","27 · A sentence adverb introduces another possible way to do the task."],["conclusion","28 · A noun after ‘one’; compare conclude → conclusion."],["learners","29 · People, not a process: learn → learner. ‘Had all’ and ‘in the group’ indicate plural learners."]]},"V":{"title":"Vocabulary · Learning after the last bell","note":"№30–36 + 3 collocation checks · 8–10 minutes","intro":"Choose the word that fits each gap. Check the whole phrase, not just the word next to the gap.","chunks":["At the end of term, a science club decided to {{30}} a short survey to find out which tasks students found difficult. The teacher told them to {{31}} their forms in before Friday, because she wanted enough time to read the comments.","At first, the group planned to interview every year group. They soon realised that this would make it hard to {{32}} the deadline. Instead of {{33}} off the whole project, they agreed to interview fewer students. One member thought about {{34}} out of the club because she was also preparing for a music exam.","The others offered to share her tasks, and soon things improved. They managed to {{35}} progress without cutting the most useful questions. When they presented the findings, their teacher {{36}} attention to the difference between ‘difficult’ and ‘time-consuming’. That helped the group suggest a practical change."],"qs":[[30,"___ a short survey",["carry out","hand in","put off","drop out of"],0,"carry out a survey = conduct it."],[31,"___ their forms in",["take","hand","look","show"],1,"hand in an assignment/form = submit it."],[32,"___ the deadline",["arrive","reach","come","meet"],3,"meet a deadline = finish by the set date."],[33,"___ off the whole project",["getting","making","putting","doing"],2,"put off a project = postpone it."],[34,"___ out of the club",["looking","dropping","giving","passing"],1,"drop out of a club = leave it before finishing."],[35,"___ progress",["make","do","take","reach"],0,"make progress, not do progress."],[36,"___ attention to the difference",["placed","kept","caught","drew"],3,"draw attention to something = make someone notice it."],[37,"Please ___ me to upload the slides before lunch. I might forget.",["remember","remind","revise","recognise"],1,"remind someone to do something; remember to do something yourself."],[38,"The audio was so quiet that we could ___ hear the instructions.",["hard","nearly","hardly","clearly"],2,"hardly = almost not; hard = with a lot of effort."],[39,"On my way out I finally ___ to give the librarian her key back.",["mentioned","reminded","remembered","recalled"],2,"remember to do something = not forget to do it. Remind needs a person as its object."]]},"R2":{"title":"Reading · A useful sort of failure","note":"№12–18 · 12–14 minutes","intro":"Read the story and choose the best answer for each question. After the seven questions, use the evidence checks to explain your choices.","p":["When I signed up for my school’s repair club, I thought success meant sending every visitor home with something that worked. On my first afternoon, a girl brought in a desk lamp. I replaced its bulb and was about to put a tick beside the first item on my list when our mentor, Sam, asked me to stop. The broken lamp had made a noise before it stopped working, he explained, and a new bulb would not tell us what caused it. It took him less than a minute to realise that the wiring needed a professional. We unplugged it and wrote down what we had discovered.","At our next meeting, I turned Sam’s advice into a rule: never start by changing a part. I took that too literally. When a boy showed me a chair with a loose leg, I spent twenty minutes inspecting all four legs. Sam let me continue until the boy asked whether we could simply tighten the screws. ‘Sometimes the simplest check is all you need,’ Sam said. He wanted me to have a reason for my choice, not to follow a list of steps in the same order every time.","By the end of term, several of us wanted parents to see our work. We set out the items we had fixed, but to my surprise, the busiest table displayed three we hadn’t. Beside each one were our notes about what we’d tried and what had made us stop. One visitor told us that she normally threw things away as soon as they stopped working. The notes helped her see how to tell the difference between a simple problem and one that needed expert help.","Our school now counts the number of people the club helps, rather than only the number of things repaired. A bike with a cracked frame might still leave the club broken, but its owner can go home knowing why it isn’t safe to ride. I’m proud when a repair works, of course. I’m equally proud if someone leaves with a better idea of what they can do next."],"qs":[[12,"What does the narrator say about signing up for the club?",["She already knew how to repair most objects.","She expected each successful visit to end in a repair.","She had needed advice about her own lamp.","She wanted to find out why visitors threw old items away."],1,"Paragraph 1: her initial definition of success was every visitor leaving with something that worked."],[13,"Why did Sam stop the narrator from marking the lamp as fixed?",["The club did not have a bulb of the correct type.","The narrator had used a tool without permission.","The cause of the problem had not been established.","The owner wanted to take the lamp home straight away."],2,"The new bulb did not explain the earlier noise. It is the unresolved cause, not the bulb’s type."],[14,"What mistake did the narrator make with the chair?",["She applied earlier advice too rigidly.","She tightened the screws before checking the chair.","She stopped the boy from suggesting a repair.","She tried to change a part that was still working."],0,"Paragraph 2: ‘I took that too literally’ and inspected all four legs."],[15,"What did Sam want the narrator to learn from the chair incident?",["Always let the owner decide what to do.","Use the same checks to avoid forgetting a step.","Ask for his opinion before starting a repair.","Choose an action based on the problem in front of her."],3,"Paragraph 2: Sam wanted a reason for the choice, not a fixed sequence."],[16,"What surprised the narrator at the end-of-term event?",["Parents preferred to bring items of their own.","The notes were removed before visitors saw them.","Unrepaired objects attracted the most attention.","Visitors were unwilling to look at the repaired items."],2,"Paragraph 3: the busiest table displayed three things the club hadn’t fixed."],[17,"What did one visitor learn from the display?",["How to recognise when a job was best left to an expert.","How to avoid spending money on spare parts.","Which of her possessions was easiest to sell.","Why most objects are cheaper to replace than repair."],0,"Paragraph 3: the notes helped her distinguish simple problems from those that needed expert help."],[18,"Which idea best sums up the final paragraph?",["Schools should judge all clubs by the number of objects they fix.","A visitor can benefit even if the club does not repair the item.","Fixing broken bikes matters more than helping their owners.","The club should stop accepting objects that may be unsafe."],1,"A better understanding of what to do next counts as a success."],[19,"Which line best supports the answer to question 13?",["‘I replaced its bulb’","‘a new bulb would not tell us what caused it’","‘I had made a list’"],1,"The evidence must explain why Sam stopped the narrator."],[20,"Which contrast best supports the answer to question 15?",["A loose leg versus a broken desk lamp.","The visitor’s notes versus the school’s attendance figures.","Having a reason for a step versus following a fixed sequence."],2,"This is the distinction Sam explicitly makes."],[21,"What is the best evidence for the answer to question 17?",["The notes separated simple issues from ones needing expert help.","The school started to count the people the club had helped.","One visitor normally threw things away."],0,"The last option is true but describes her earlier habit, not what she learned."]]},"W":{"title":"Writing · Direct questions","note":"Classroom follow-up · 4 minutes","intro":"Write two direct questions and correct two sentences. Compare your phrasing with the model; other grammatically correct answers are possible.","qs":[["Your friend has started a podcast. Ask what it is about.","What is your podcast about?"],["Your friend joined a weekend course. Ask when the course starts.","When does the course start? / What time does the course start?"],["Correct the sentence: ‘You mentioned about your new project.’","You mentioned your new project."],["Make a direct question: ‘I’d like to know where the workshop takes place.’","Where does the workshop take place?"]]}};
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const letters='ABCD', storage='education-check-20261223-v1';
+let state={a:{},c:{},p:0};
+try {const saved=JSON.parse(localStorage.getItem(storage));if(saved&&saved.a&&saved.c&&Number.isInteger(saved.p))state=saved;}catch(e){}
+const persist=()=>{try{state.view=2;localStorage.setItem(storage,JSON.stringify(state));}catch(e){}};
+const num=n=>'<span class="num">'+n+'.</span> ';
+const writingTitle='Writing · Direct questions';
+const screens=[
+ {id:'r1',lab:'Reading 12–14',sec:'R2',start:0,end:3},
+ {id:'r2',lab:'Reading 15–16',sec:'R2',start:3,end:5},
+ {id:'r3',lab:'Reading 17–18',sec:'R2',start:5,end:10},
+ {id:'g1',lab:'Grammar 19–24',sec:'G',start:0,end:6},
+ {id:'g2',lab:'Word formation',sec:'G',start:6,end:11},
+ {id:'v1',lab:'Vocabulary 30–34',sec:'V',start:0,end:5},
+ {id:'v2',lab:'Vocabulary 35–39',sec:'V',start:5,end:10},
+ {id:'l1',lab:'Listening 3–6',sec:'L',start:0,end:4},
+ {id:'l2',lab:'Listening 7–9',sec:'L',start:4,end:10},
+ {id:'w',lab:'Writing check',sec:'W'},
+ {id:'r11',lab:'Reading 11 · extra',sec:'R'},
+ {id:'results',lab:'Results',sec:'summary'}
+];
+if(!state.view&&state.p>=2)state.p++;if(!screens[state.p])state.p=0;
+const labels={R2:'Reading 12–18',G:'Grammar & word formation',V:'Collocations',L:'Listening',W:'Writing · teacher review',R:'Reading 11 · extra'};
+const pane=(x,cls='')=>'<section class="pane '+cls+'">'+x+'</section>';
+const idOf=(sec,n)=>sec+'-'+n;
+const qs=(key,start,end)=>d[key].qs.slice(start,end);
+const normalized=s=>String(s??'').toLowerCase().replace(/[\s’'-]/gu,'');
+const gramVal=(n,v,key)=>{let forms=[key];if(n===24)forms.push('are going to be announced','are to be announced');if(n===23)forms.push('have checked');return forms.some(x=>normalized(v)===normalized(x));};
+function graded(s){
+ const {sec,start,end}=s;
+ if(sec==='summary'||sec==='W')return [];
+ if(sec==='G')return qs(sec,start,end).map((t,i)=>{const n=19+start+i;return [idOf(sec,n),v=>gramVal(n,v,t[0]),t[0],t[1],n];});
+ if(sec==='R')return d.R.keys.map((k,i)=>[idOf(sec,i),v=>Number(v)===k,k,d.R.why[i],'ABCDEF'[i]]).concat(d.R.qs.map(x=>[idOf(sec,x[0]),v=>Number(v)===x[3],letters[x[3]],x[4],x[0]]));
+ return qs(sec,start,end).map(x=>[idOf(sec,x[0]),v=>Number(v)===x[3],letters[x[3]],x[4],x[0]]);
+}
+function stat(rows){let right=0,wrong=0,blank=0;for(const [id,p] of rows){let a=state.a[id];if(a==null||String(a).trim()===''){blank++;}else if(p(a)){right++;}else{wrong++;}}return {right,wrong,blank,n:rows.length};}
+function choice(item,sec,short=false){
+ let [n,question,opts]=item,id=idOf(sec,n);
+ return '<fieldset class="question"><legend>'+num(sec==='R2'&&n>=19?'E'+(n-18):sec==='L'&&n>=10?'E'+(n-9):n)+esc(question)+'</legend><div class="choices '+(short?'short':'')+'">'+opts.map((op,i)=>'<label class="option'+(String(state.a[id])===String(i)?' selected':'')+'"><input type="radio" name="'+id+'" data-key="'+id+'" value="'+i+'"'+(String(state.a[id])===String(i)?' checked':'')+'> <span>'+letters[i]+' · '+esc(op)+'</span></label>').join('')+'</div><p class="qstate" data-state="'+id+'"></p></fieldset>';
+}
+function gap(n){
+ let id=idOf('G',n);
+ return '<span class="tag">'+n+'</span> <input class="gap" type="text" data-key="'+id+'" aria-label="Gap '+n+'" autocomplete="off" spellcheck="false" value="'+esc(state.a[id])+'">';
+}
+function gramText(s){
+ const block=d.G.texts[s.start===0?0:1];
+ const text=block.paragraphs.map(p=>'<p>'+esc(p).replace(/\{\{(\d+)\}\}/g,(_,n)=>gap(+n))+'</p>').join('');
+ const rows=graded(s);
+ return pane('<h2>'+esc(block.name)+'</h2>'+text,'read')+pane('<h2>Answer status</h2><p class="fine">Answers are not revealed by checking. Use Teacher keys for the model forms.</p><div>'+rows.map(r=>'<p>'+num(r[4])+'<span class="qstate" data-state="'+r[0]+'"></span></p>').join('')+'</div>');
+}
+function reading(s){
+ let extra=s.end>7;
+ return pane('<h2>A useful sort of failure</h2>'+d.R2.p.map((p,i)=>'<p><span class="tag">'+(i+1)+'</span> '+esc(p)+'</p>').join(''),'read')+
+ pane(qs('R2',s.start,s.end).filter(x=>!extra||x[0]<=18).map(x=>choice(x,'R2')).join('')+(extra?'<details><summary>3 evidence checks · optional</summary><p class="fine">Find the line that proves your choice.</p>'+qs('R2',7,10).map(x=>choice(x,'R2')).join('')+'</details>':''));
+}
+function reading11(){
+ const x=d.R;
+ return pane('<h2>A shorter route to school</h2>'+x.chunks.map(p=>'<p>'+esc(p).replace(/\{\{([A-F])\}\}/g,'<b class="lexgap">[$1]</b>')+'</p>').join('')+'<details><summary>Extra comprehension checks</summary>'+x.qs.map(q=>choice(q,'R')).join('')+'</details>','read')+
+ pane('<h2>Fragments 1–7</h2>'+x.frags.map((f,i)=>'<p class="fine">'+num(i+1)+esc(f)+'</p>').join('')+'<h3>Your answers</h3><div class="tabs">'+x.keys.map((v,i)=>{let k=idOf('R',i);return '<label class="tag">'+String.fromCharCode(65+i)+' <select aria-label="Gap '+String.fromCharCode(65+i)+'" data-key="'+k+'"><option value="">–</option>'+x.frags.map((_,j)=>'<option '+(String(state.a[k])===String(j+1)?'selected ':'')+'value="'+(j+1)+'">'+(j+1)+'</option>').join('')+'</select><span class="qstate" data-state="'+k+'"></span></label>';}).join('')+'</div>');
+}
+function lexis(s){
+ return pane('<h2>Learning after the last bell</h2>'+d.V.chunks.map(c=>'<p>'+esc(c).replace(/\{\{(\d+)\}\}/g,'<span class="lexgap">[$1]</span>')+'</p>').join('')+(s.start?'<p class="fine">37–39 are separate short sentences.</p>':''),'read')+
+ pane(qs('V',s.start,s.end).map(x=>choice(x,'V',true)).join(''));
+}
+function listening(s){
+ const left=pane('<h2>A different kind of library</h2><p>Ellie talks about joining an after-school workshop.</p><p><b>First listen:</b> follow the story. <b>Second listen:</b> check who did what, why it happened, and whether the speaker changed their mind.</p><p class="empty-notice">Your teacher reads the interview twice. There is no audio file.</p><p class="fine">Read both sets of questions before listening. The teacher can open the script separately.</p>');
+ const main=pane(qs('L',s.start,s.end).filter(x=>x[0]<=9).map(x=>choice(x,'L')).join('')+(s.start?'<details><summary>3 evidence checks · optional</summary>'+qs('L',7,10).map(x=>choice(x,'L')).join('')+'</details>':''));
+ return left+main;
+}
+function writing(){return pane('<h2>Self-check with your teacher</h2>'+d.W.qs.map(([q],i)=>'<label class="question" style="display:block"><b>'+num(i+1)+esc(q)+'</b><textarea class="writebox" rows="2" data-key="W-'+i+'" aria-label="Writing item '+(i+1)+'" spellcheck="false">'+esc(state.a['W-'+i])+'</textarea></label>').join(''));}
+const byScreen=id=>screens.find(s=>s.id===id);
+const bySection=sec=>screens.filter(s=>s.sec===sec).flatMap(graded);
+const coreGroups=[
+ ['Reading 12–18',bySection('R2').filter(x=>x[4]<=18)],
+ ['Grammar 19–24',graded(byScreen('g1'))],['Word formation 25–29',graded(byScreen('g2'))],
+ ['Vocabulary 30–39',bySection('V')],['Listening 3–9',bySection('L').filter(x=>x[4]<=9)]
+];
+const optionalGroups=[
+ ['Reading evidence checks',bySection('R2').filter(x=>x[4]>18)],
+ ['Listening evidence checks',bySection('L').filter(x=>x[4]>9)],
+ ['Reading 11 · extra',graded(byScreen('r11'))]
+];
+function summary(){
+ const rows=[...coreGroups,...optionalGroups], core=stat(coreGroups.flatMap(x=>x[1]));
+ let report='<h2>Diagnostic score</h2><p><b>'+core.right+' / '+core.n+'</b> core points <span class="chip">'+core.blank+' blank</span></p><table class="summary-table"><thead><tr><th>Section</th><th>Right</th><th>Wrong</th><th>Blank</th></tr></thead><tbody>'+rows.map(([t,r])=>{let v=stat(r);return '<tr><td>'+esc(t)+'</td><td>'+v.right+'/'+v.n+'</td><td>'+v.wrong+'</td><td>'+v.blank+'</td></tr>';}).join('')+'</tbody></table><p class="fine">Classroom score only. Writing is reviewed separately.</p>';
+ let next='<h2>Review together</h2><p>Pick one wrong answer and one blank. Explain which word in the passage or sentence changes the answer.</p><p>Return to any screen and edit your work. The results update as you go.</p>';
+ return pane(report)+pane(next);
+}
+function optStatus(s,force=false){
+ const rows=graded(s);
+ if(!state.c[s.id]&&!force)return;
+ for(const [id,p] of rows){
+   const spot=document.querySelector('[data-state="'+id+'"]'), field=document.querySelector('.gap[data-key="'+id+'"]'),v=state.a[id],has=v!=null&&String(v).trim()!=='',cls=!has?'':p(v)?'ok':'no';
+   if(spot){spot.textContent=has?(cls==='ok'?'Correct':'Review'):'Not answered';spot.className='qstate '+cls}
+   if(field){field.classList.toggle('ok',cls==='ok');field.classList.toggle('no',cls==='no')}
+ }
+ let t=stat(rows);$('#msg').textContent=t.right+'/'+t.n+' correct · '+t.blank+' blank';
+}
+function render(focus=false){
+ const s=screens[state.p],x=d[s.sec];
+ $('#caption').textContent='Education · December check  /  '+(state.p+1)+' of '+screens.length;
+ $('#page-title').textContent=x?.title??'Results & next step';
+ $('#intro').textContent=x?.intro??'See right answers, wrong answers and omissions separately.';
+ $('#nav').innerHTML=screens.map((q,i)=>'<button class="nav" type="button" data-page="'+i+'"'+(i===state.p?' aria-current="page"':'')+'><code>'+String(i+1).padStart(2,'0')+'</code>'+esc(q.lab)+'</button>').join('')+'<p class="navline">Answers stay in this browser.<br>Nothing is sent to the hub.</p>';
+ const c=$('#flow');c.className='flow'+(s.sec==='W'?'':' split')+(s.sec==='R2'?' reading':'');
+ c.innerHTML=s.sec==='R2'?reading(s):s.sec==='G'?gramText(s):s.sec==='L'?listening(s):s.sec==='V'?lexis(s):s.sec==='W'?writing():s.sec==='R'?reading11():summary();
+ c.scrollTop=0;$('#msg').textContent='';$('#prev').disabled=state.p===0;$('#next').disabled=state.p===screens.length-1;
+ $('#check').hidden=s.sec==='summary'||s.sec==='W';
+ optStatus(s);persist();
+ if(focus)$('#page-title').focus({preventScroll:true});
+}
+function change(e){
+ const el=e.target,k=el.dataset.key;
+ if(!k)return;
+ if(el.type==='radio'&&!el.checked)return;
+ state.a[k]=el.value;persist();
+ if(el.type==='radio'){const f=el.closest('.choices');f.querySelectorAll('label').forEach(l=>l.classList.toggle('selected',l.contains(el)));}
+ const scr=screens[state.p];
+ if(state.c[scr.id])optStatus(scr);
+}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(!b)return;state.p=+b.dataset.page;render(true);});
+$('#prev').onclick=()=>{if(state.p>0){state.p--;render(true);}};
+$('#next').onclick=()=>{if(state.p<screens.length-1){state.p++;render(true);}};
+$('#flow').addEventListener('input',change);
+$('#flow').addEventListener('change',change);
+$('#check').onclick=()=>{const s=screens[state.p];state.c[s.id]=true;persist();optStatus(s,true);};
+$('#reset').onclick=()=>{if(window.confirm('Clear every answer on this device?')){state={a:{},c:{},p:0};render(true);}};
+const modal=$('#dialog');
+$('#close').onclick=()=>modal.close();
+$('#teacher').onclick=()=>{
+ $('#modal-title').textContent='Teacher keys & listening script';
+ const sections=[...coreGroups,...optionalGroups].map(([t,r])=>'<details><summary>'+esc(t)+'</summary>'+r.map(([i,test,key,w,n])=>'<p><b>'+esc(n)+' · '+esc(key)+'</b> '+esc(w)+'</p>').join('')+'</details>').join('');
+ $('#modal-body').innerHTML='<p><b>Suggested running order (45–50 min):</b> Reading 12–18 → Grammar & word formation → Vocabulary → Listening → Writing exit ticket. Use the extra Reading 11 only if time allows. No answer is shown by the student’s Check button.</p><details id="script"><summary>Listening script · read twice</summary><p>Give the learner a minute to read both question screens. Read the interview at natural pace, leave a short pause, then read it again. Keep the script off the shared screen.</p>'+d.L.script.map(([who,t])=>'<p><b>'+esc(who)+':</b> '+esc(t)+'</p>').join('')+'</details>'+sections+'<details><summary>Writing · model answers</summary>'+d.W.qs.map((q,i)=>'<p>'+num(i+1)+esc(q[1])+'</p>').join('')+'<p>Accept equivalent direct questions. Check auxiliary–subject order and that mention takes a direct object without about.</p></details>';
+ modal.showModal();
+};
+render();
+</script></body></html>
