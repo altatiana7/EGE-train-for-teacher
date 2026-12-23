@@ -4495,4 +4495,44 @@ body.efHomeOn .main{padding-bottom:6px!important;min-height:0!important}
 .stativeCompact .stCard>b{color:#227066}
 .stativeCompact .stTip{background:#e6f1ee}
 .taskModal .presentGrid .rule{border-left-color:#227066!important}
-</style></body></html>
+</style>
+<style id="efMenu">
+/* 23.12.2026: левая колонка убрана как постоянная — меню Lessons/Resources/Trainers перенесено в кнопки шапки
+   (выпадающая панель), освободившаяся ширина отдана контенту. */
+.side{display:none;position:fixed!important;top:70px!important;left:14px!important;bottom:auto!important;width:340px!important;max-height:calc(100vh - 90px);overflow:auto;background:#fff!important;border:1px solid #d9d3c7!important;border-radius:14px!important;box-shadow:0 12px 32px rgba(29,58,52,.18)!important;padding:12px!important;z-index:130!important}
+.side.efOpen,.side.open{display:block}
+.efUser{display:none!important}
+.efItem.on::before,.efItem.on::after{display:none}
+.main{margin-left:14px!important;max-width:none!important;padding:84px 26px 30px!important}
+body::after{left:0!important;right:0!important;border-radius:0!important}
+.taskModal{left:14px!important}
+.efMenuBtns{display:flex;gap:6px;margin-left:26px}
+.efMenuBtns button{display:flex;align-items:center;gap:8px;border:1px solid #d9d3c7;background:#fff;border-radius:20px;padding:5px 12px;font-size:14px;font-weight:600;color:#22403a}
+.efMenuBtns button i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.efMenuBtns button.on{background:#e6f1ee;border-color:#227066;color:#227066}
+.efMenuBtns button:hover{background:#e8f3f0}
+@media(max-width:1100px){.efMenuBtns{margin-left:10px}.efMenuBtns button{padding:4px 9px;font-size:13px}}
+.efCards3{grid-template-columns:1.05fr 1fr!important}
+.efCol3{display:grid;gap:16px;align-content:start}
+@media(max-width:800px){.efMenuBtns{display:none}.side{top:56px!important;left:0!important;width:100%!important;max-height:calc(100vh - 56px);border-radius:0!important}.main{margin:0!important;padding:70px 12px 24px!important}}
+</style>
+<script id="efMenuScript">
+(function(){
+ const side=document.getElementById('side'),top=document.querySelector('.top'),icons=top&&top.querySelector('.efIcons');
+ if(!side||!icons)return;
+ const mk=(k,c,t)=>'<button type="button" data-m="'+k+'" style="--c:'+c+'" onclick="efMenu(\''+k+'\')"><i></i>'+t+'</button>';
+ icons.insertAdjacentHTML('beforebegin','<div class="efMenuBtns">'+mk('lessons','var(--ef-red)','Lessons')+mk('materials','var(--ef-green)','Resources')+mk('trainers','var(--ef-amber)','Trainers')+'</div>');
+ const mark=k=>document.querySelectorAll('.efMenuBtns button').forEach(b=>b.classList.toggle('on',b.dataset.m===k));
+ window.efMenu=function(k){
+  const cur=side.querySelector('.efItem.on');
+  if(side.classList.contains('efOpen')&&cur&&cur.dataset.k===k){side.classList.remove('efOpen');mark(null);return;}
+  side.classList.add('efOpen');
+  document.querySelectorAll('.efGroup').forEach(g=>g.classList.toggle('open',g.id==='efG-'+k));
+  document.querySelectorAll('.efItem').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  mark(k);
+ };
+ document.addEventListener('click',e=>{if(!side.contains(e.target)&&!e.target.closest('.efMenuBtns')){side.classList.remove('efOpen');mark(null);}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){side.classList.remove('efOpen');mark(null);}});
+ side.addEventListener('click',e=>{const b=e.target.closest('button,a');if(b&&!b.classList.contains('efItem')){side.classList.remove('efOpen');mark(null);}});
+})();
+</script></body></html>
