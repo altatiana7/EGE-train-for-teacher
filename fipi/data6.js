@@ -433,18 +433,6 @@ window.FIPI_BANK2=[
 "topic": "money"
 },
 {
-"n": 37,
-"intro": "You are considering going to the vet clinic and now you’d like to get more information.",
-"title": "Our vet clinic will take care of your pet!",
-"points": [
-"location",
-"operation hours",
-"kinds of animals treated",
-"if home visits are possible"
-],
-"topic": "environment"
-},
-{
 "n": 38,
 "intro": "You are considering attending the driving school and now you’d like to get more information.",
 "title": "The best driving school in the city!",
@@ -539,18 +527,6 @@ window.FIPI_BANK2=[
 "price for one person"
 ],
 "topic": "travelling"
-},
-{
-"n": 46,
-"intro": "You are considering taking a part-time job and now you’d like to get more information.",
-"title": "Part-time jobs for students!",
-"points": [
-"variety of jobs",
-"minimum age",
-"required number of hours per week",
-"pay per hour"
-],
-"topic": "work"
 },
 {
 "n": 47,
