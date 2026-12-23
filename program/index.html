@@ -110,7 +110,6 @@
 <body>
 <header class="pTop"><span class="pTag">Teacher</span><div class="pTitle">Arina EGE · Program <span>· подготовка к ЕГЭ 2027 · цель 78</span></div><span class="sp"></span>
  <button class="pBtn" id="rules">Правила и баллы</button>
- <a class="pBtn" href="https://claude.ai/artifact/BKWYtAxXpkVcRpMeB6EdDa" target="_blank" rel="noopener">Печатная версия</a>
  <a class="pBtn" href="../index.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 7.5 8 2l6 5.5M3.5 6.5V14h9V6.5"/></svg> Dashboard</a></header>
 <div class="wrap"><nav class="tl" id="tl" aria-label="Разделы учебной программы"></nav><section class="rt"><div class="next" id="next"></div><div class="bk" id="bk"></div></section></div>
 <link rel="stylesheet" href="topic-core/viewer.css?v=1">
@@ -224,7 +223,6 @@ function block(){
  ${groupCards(b)}
  <details class="planinfo"><summary>План и источники блока</summary>${b.sourceLessons?'<ol class="archive">'+b.sourceLessons.map((l,i)=>'<li><b>'+esc(ru(l.date))+' · '+esc(l.label)+(i===5?' · резерв':'')+'</b> '+esc(l.plan)+(b.notes?.[i]?'<br>'+esc(b.notes[i]):'')+(isDone(b,l)?' ✓':'')+'</li>').join('')+'</ol>':''}<div class="info">${info.map(x=>`<div><i>${esc(x[0])}</i>${esc(x[1])}</div>`).join('')}</div></details>
  <div class="tools"${b.id==='edu'?' aria-label="Материалы Education"':''}>${b.id==='edu'?'<a class="pBtn" href="education-error-training.html">Тренировка по ошибкам СтатГрада</a><button type="button" class="pBtn" id="eduCoreJump">TOPIC CORE · Education</button>':''}${b.cheatsheet?`<a class="pBtn" href="${esc(b.cheatsheet)}">Cheatsheet блока</a>`:''}</div>
- ${coreHTML(b)}
  ${ruleHTML()}`;
  bindCore();
  const coreJump=document.getElementById('eduCoreJump');
