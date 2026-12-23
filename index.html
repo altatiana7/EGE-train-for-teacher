@@ -4091,10 +4091,10 @@ document.addEventListener('click',e=>{if(e.target.closest('#l3Panel .lsBody'))se
 
 <!-- 07.11.2026: дизайн EduFlow для Arina EGE - Teacher. Меняется только вид: все уроки, недели, отметки и кнопки на месте (в пунктах меню слева) -->
 <style id="eduFlow">
-:root{--ef-indigo:#2c2a86;--ef-indigo2:#34329a;--ef-btn:#4b4aa3;--ef-panel:#d5dae6;--ef-text:#1e2238;--ef-mut:#5d6378;
+:root{--ef-indigo:#79243F;--ef-indigo2:#AC5276;--ef-btn:#AC5276;--ef-panel:#F3DCE4;--ef-text:#402434;--ef-mut:#8b6b7a;
  --ef-blue:#3b7dd8;--ef-red:#d9443b;--ef-purple:#8a55c9;--ef-green:#3f9a55;--ef-amber:#e9a83a;--side:200px;
- --ink:#2c2a86;--teal:#2c2a86;--deep:#2c2a86;--bg:#d5dae6}
-html{background:var(--ef-indigo)}
+ --ink:#79243F;--teal:#79243F;--deep:#79243F;--bg:#FFF5F7}
+html{background:var(--bg)}
 body{background:transparent!important;color:var(--ef-text)}
 body::after{content:"";position:fixed;z-index:-1;top:64px;left:14px;right:14px;bottom:0;background:var(--ef-panel);border-radius:22px 22px 0 0}
 /* шапка */
@@ -4102,7 +4102,7 @@ body::after{content:"";position:fixed;z-index:-1;top:64px;left:14px;right:14px;b
 .top .brand{display:flex;align-items:center;gap:11px;font-size:24px!important;font-weight:700!important;color:#fff!important;text-transform:none!important;letter-spacing:0}
 .top .brand b{color:#fff!important;font-weight:700}
 .efLogo{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:30px;height:30px;flex:none}
-.efLogo i{border-radius:7px}.efLogo i:nth-child(1){background:#5a8ff0}.efLogo i:nth-child(2){background:#e5483f}.efLogo i:nth-child(3){background:#4a6fd8}.efLogo i:nth-child(4){background:#e5483f}
+.efLogo i{border-radius:7px}.efLogo i:nth-child(1){background:#D99AB2}.efLogo i:nth-child(2){background:#C6A16B}.efLogo i:nth-child(3){background:#AC5276}.efLogo i:nth-child(4){background:#C6A16B}
 .top .topnote{display:none!important}
 .efTag{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:20px;padding:2px 9px;margin-left:4px}
 .efLinks{display:flex;gap:30px;margin-left:70px}
@@ -4432,4 +4432,51 @@ body.efHomeOn .main{padding-bottom:6px!important;min-height:0!important}
 #arinaErrAuto .errorTable td[style]{font-weight:600!important}
 @media(max-width:900px){#arinaErrAuto{grid-template-columns:1fr 1fr}}
 </style>
-<script>if(location.hash==="#arina-errors")showTeacherDashboard("errors");</script></body></html>
+<script>if(location.hash==="#arina-errors")showTeacherDashboard("errors");</script>
+<style id="efRose">
+/* 23.12.2026: светлая розово-винная палитра учительского хаба, отличная от домашки Арины. Тёмно-синий фон убран. */
+.efItem:hover,.efSmall:hover{background:#F7E9EF}
+.efSep{background:#E7CFD8}
+.efUser{border-top-color:#EBD6D5}
+.efUser .efAva{background:#EBD6D5}
+.efGroup .wbtn,.efGroup .trainerBtn,.efGroup .ebtn,.efGroup .teacherNav,.efGroup>button,.efGroup>a{background:#FBF3F6!important;border-left-color:var(--c,#D99AB2)!important}
+.efGroup .wbtn.active{background:#F3DCE4!important}
+.efRow i{background:linear-gradient(160deg,#D99AB2,#AC5276)}
+.efBar{background:#EBD6D5}
+.efHello p{color:#5a3a4a}
+.efCard p{color:#5a4050}
+.efChip{background:#FBF3F6;border-left-color:#D99AB2;color:#5a4050}
+.efChip.now{border-left-color:#AC5276;background:#F3DCE4}
+.efChip:hover{background:#F3DCE4}
+.efHw li{border-bottom-color:#F0DCE3}
+.efMini{background:conic-gradient(var(--ef-indigo2,#AC5276) var(--p),#EBD6D5 0)}
+.efLabLink{border-color:#D99AB2;background:#FFF5F7;color:#79243F}
+.efLabLink:hover,.efLabLink:focus-visible{background:#F3DCE4}
+.efLabLink[style]{background:#79243F!important;border-color:#79243F!important;color:#fff!important}
+#arinaErrAuto summary{color:#79243F!important}
+#arinaErrAuto>details{background:#FBF3F6}
+.lessonPage{background:#F7E9EF!important}
+#weekView .lesson{background:#FBF3F6!important;border-color:#EBD6D5!important}
+#weekView .lesson:nth-of-type(even){background:#F7E9EF!important}
+.weekTitle{background:#F3DCE4!important;border-color:#E7CFD8!important;border-left-color:#79243F!important}
+.weekTitle b{color:#79243F!important}
+.taskModalCard{background:#FBF3F6!important;border-color:#E7CFD8!important}
+.taskModalBody{background:#F7E9EF!important}
+.lessonPage .lessonMenuBtn{background:#FFF5F7!important;border-color:#E7CFD8!important;border-left-color:#79243F!important;color:#79243F!important}
+.lessonPage .lessonMenuBtn:hover{background:#F3DCE4!important}
+.ebtn,.lessonMenuBtn,.inlineTestBtn{color:#79243F;border-color:#E7CFD8;border-left-color:#AC5276}
+.egeCore{border-color:#79243F!important;background:#F3DCE4!important}
+.egeCore b{color:#79243F}
+.hero{color:#79243F;border-left-color:#AC5276}
+.card h2,.ltitle b{color:#79243F}
+.kWord,.markerRule summary,.readingPractice h3,.egePresentSet h3{color:#79243F}
+.kOpts button,.wwOpts button,.markerTrainOpts button,.readingActions button,.oralControls button{color:#79243F;border-color:#E7CFD8}
+.taskModalClose,.lessonTestCard button,.egeSetActions button{background:#79243F}
+.lessonTestCard{border-color:#79243F;background:#F3DCE4}
+.lessonTestCard b,.egeSetResult,.submitStatus{color:#79243F}
+.egeGap input{border-bottom-color:#79243F;color:#79243F}
+.stativeCompact .stCard{border-left-color:#79243F}
+.stativeCompact .stCard>b{color:#79243F}
+.stativeCompact .stTip{background:#F3DCE4}
+.taskModal .presentGrid .rule{border-left-color:#79243F!important}
+</style></body></html>
