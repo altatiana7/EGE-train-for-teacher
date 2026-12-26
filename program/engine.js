@@ -357,18 +357,18 @@ function educationReading(a,el){
  const slot=k=>'<button class="blank" data-index="'+k+'">'+letters[k]+'</button>';
  const passage=headings?a.texts.map((x,k)=>'<p>'+slot(k)+' '+esc(x.text)+'</p>'):
  a.text.map(t=>'<p>'+esc(t).replace(/\[([A-G1-9])\]/g,(_,g)=>slot(keys.indexOf(g)))+'</p>').join('');
- el.innerHTML=`<div class="reader"><article lang="en">${headings?passage.join(''):passage}</article>
- <dialog class="pick"><form method="dialog"><button class="pBtn">Закрыть</button></form><strong></strong><b>${headings?'Заголовки':'Фрагменты'} · один лишний</b>
- ${options.map((x,n)=>'<button class="choice"><b>'+(n+1)+'</b><span>'+esc(x)+'</span></button>').join('')}</dialog>
- <footer><button class="pBtn choose">Варианты 1–${options.length}</button>${keys.map((_,k)=>slot(k)).join('')}<button class="pBtn grade">Проверить</button><button class="pBtn reset">Сбросить</button><output></output><div class="turns"></div></footer></div>`;
+ el.innerHTML=`<div class="reader ${headings?'':'reader-full'}"><article lang="en">${headings?passage.join(''):passage}</article>
+ <${headings?'dialog':'aside'} class="${headings?'pick':'inline-options'}">${headings?'<form method="dialog"><button class="pBtn">Закрыть</button></form>':''}<strong></strong><b>${headings?'Заголовки':'Фрагменты'} · один лишний</b>
+ ${options.map((x,n)=>'<button class="choice"><b>'+(n+1)+'</b><span>'+esc(x)+'</span></button>').join('')}</${headings?'dialog':'aside'}>
+ <footer>${headings?`<button class="pBtn choose">Варианты 1–${options.length}</button>`:''}${keys.map((_,k)=>slot(k)).join('')}<button class="pBtn grade">Проверить</button><button class="pBtn reset">Сбросить</button><output></output><div class="turns"></div></footer></div>`;
  const slots=[...el.querySelectorAll('.blank')],buttons=[...el.querySelectorAll('.choice')],status=el.querySelector('output');
- const dialog=el.querySelector('.pick'),jump=textPages(el.querySelector('article'),el.querySelector('.turns'));
+ const dialog=el.querySelector('.pick,.inline-options'),jump=headings?textPages(el.querySelector('article'),el.querySelector('.turns')):()=>{};
  let active=0,checked=false;
  function choose(){
   jump(slots[active]);dialog.querySelector('strong').textContent=letters[active]+' · ';
-  dialog.showModal();
+  if(headings)dialog.showModal();
  }
- el.querySelector('.choose').onclick=choose;
+ if(headings)el.querySelector('.choose').onclick=choose;
  function paint(){
   slots.forEach(b=>{
    const k=+b.dataset.index,n=answers[k];
@@ -382,6 +382,7 @@ function educationReading(a,el){
    b.querySelector('b').textContent=(j+1)+(k<0?'':' · '+letters[k]);
    b.classList.toggle('taken',k>=0);
   });
+  if(!headings)dialog.querySelector('strong').textContent=letters[active]+' · ';
   status.textContent=checked?'Верно '+answers.filter((n,k)=>a.key[keys[k]]===n).length+' / '+keys.length:'';
  }
  slots.forEach(b=>b.onclick=()=>{
@@ -390,7 +391,7 @@ function educationReading(a,el){
  });
  buttons.forEach((b,j)=>b.onclick=()=>{
   checked=false;
-  dialog.close();const old=answers.indexOf(j+1);
+  if(headings)dialog.close();const old=answers.indexOf(j+1);
   if(old>=0)answers[old]=0;
   answers[active]=old===active?0:j+1;
   if(answers[active]&&answers.includes(0)){
@@ -405,6 +406,7 @@ function educationReading(a,el){
  };
  el.querySelector('.reset').onclick=()=>{answers.fill(0);active=0;checked=false;paint();jump(null)};
  paint();
+ if(!headings)dialog.querySelector("strong").textContent=letters[active]+" · ";
 }
 /* Quizlet cards: items [front, back, example] */
 TYPES.cards=function(a,el){
