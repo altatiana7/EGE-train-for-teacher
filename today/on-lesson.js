@@ -46,7 +46,7 @@ window.efOnLessonHTML=function(){
   if(S.length)c1+='<div class="olHead">На уроке · сделано '+dn+' из '+S.length+'</div><ul class="olSteps">'+S.map(function(s){return '<li class="'+(s.d?'ok':'')+'"><i>'+(s.d?'✓':'')+'</i><span>'+esc(s.t)+'</span></li>'}).join('')+'</ul>';
  }
  c1+=lp.map(function(o){return progBtn(o,'now olGo',1)}).join('');
- if(!lb&&!lp.length)c1+='<div class="olNone soft">Урок за эту дату в меню не найден.</div>';
+ if(!lb&&!lp.length){if(lk==='2026-12-26')c1+='<div class="olHead">Speaking 4 · Comparison Lab</div><div class="olNone soft">Фотосравнение, активная лексика и монолог. Откройте закреплённый урок выше.</div>';else c1+='<div class="olNone soft">Урок за эту дату в меню не найден.</div>';}
  /* Homework после урока */
  var H=hwFor(lk),late=!isToday||now.getHours()>=21;
  if(H.length){var n=0;H.forEach(function(b){n+=b.tasks.filter(function(t){return t.kind!=='open'}).length});
