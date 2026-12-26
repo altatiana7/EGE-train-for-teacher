@@ -109,7 +109,8 @@ function fRender(host,S){
   const after=EgeWritten.htmlNode(rest.join('___'));
   if(S.open[i]&&item.why)after.append(EgeWritten.htmlNode('<div class="note">'+item.why+'</div>'));
   const heading=item.h&&item.h!==title?(title=item.h):'';
-  return {number:start+i,before:EgeWritten.htmlNode(before),after,base:item.b,heading,control};
+  control.setAttribute('aria-label',String(start+i)+(S.open[i]?' · '+item.a:' · показать ответ'));
+  return {number:'',before:EgeWritten.htmlNode(before),after,base:item.b,heading,control};
  });
  const component=EgeWritten.render(wordForm?'25–29':'19–24',{instruction,title:S.o.title,rows});
  const footer=EgeWritten.el('div','navrow');

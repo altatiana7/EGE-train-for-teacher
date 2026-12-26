@@ -73,9 +73,44 @@ body.education-lesson .routes .duo .language-input{height:31px;font-size:17px;ma
 .topicBox select.bad{outline:2px solid #b34135}.topicBox select.ok{outline:2px solid #147343}
 .routes .studyTitle>span{line-height:1.3}
 @media(max-width:760px){.lessonSplit{grid-template-columns:1fr;height:auto}.lessonSplit>section{overflow:visible}.study.routes .studyTitle>span{font-size:15px}.routes .steps{flex-wrap:wrap}}
+</style><style>
+body.education-lesson .study.routes{gap:9px;--task-size:18px;--ui-size:15px}
+body.education-lesson .study.routes .rail{padding:7px;gap:6px}
+body.education-lesson .study.routes .railList button{min-height:44px;margin:0}
+body.education-lesson .study.routes .railList button span{flex:1}
+body.education-lesson .study.routes .starterGrid{display:grid;grid-template-columns:1.04fr 1fr;gap:12px;align-items:start}
+.starterGrid .recap{padding:0;margin:0;width:100%}
+.starterGrid .recapGrid{display:contents}
+.starterGrid .quickQuestions{margin:8px 0}
+.starterGrid .recap fieldset{padding:3px 8px 5px}
+.starterGrid .recap fieldset+fieldset{margin-top:5px}
+.starterGrid .recap label{padding:3px 6px;margin:1px 3px}
+.starterGrid .recap aside{padding:10px;margin-top:8px;background:#edf4fc}
+.starterGrid .recap p{margin:4px 0}
+.starterGrid .recapBar,.starterTabs{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.starterTabs{justify-content:center;margin-bottom:5px}
+.starterTabs button[aria-pressed=true]{background:#17634d;color:white}
+.starterGrid>section{min-width:0}
+.starterGrid .recapBar strong{display:none}
+.starterGrid time{margin-right:auto}
+.starterGrid .deck{margin:auto}
+.starterGrid .recapBar output{font-size:15px}
+.routes .writingOpen{display:inline-flex;align-items:center;text-decoration:none;background:#17634d;color:white}
+@media(min-width:1001px){body.education-lesson .study.routes{grid-template-columns:178px minmax(0,1fr)}}
+@media(max-height:650px){body.education-lesson .study.routes{--task-size:16px;--ui-size:14px}.starterGrid .recap aside{padding:6px 10px}.starterGrid .recapBar{line-height:1.2}.starterGrid .recap legend{line-height:1.25}.starterGrid .deckBar{gap:4px}}
+@media(max-width:760px){body.education-lesson .study.routes .starterGrid{grid-template-columns:1fr}.routes .utilities{flex-wrap:wrap}.routes .rail select{max-width:100%!important}.routes .studyTitle{overflow-wrap:anywhere}}
+</style><style>
+body.education-lesson .study.routes .speaking-combo .ivCard.has-model :is(.ivB,.ivF),body.education-lesson .study.routes .speaking-combo .ivCard.has-model .qzIn{height:142px;min-height:0;overflow:auto;justify-content:flex-start;padding:5px}
+body.education-lesson .study.routes .speaking-combo .ivCard.has-model .ivF{justify-content:center}
+body.education-lesson .study.routes .speaking-combo .iv{grid-template-columns:87px minmax(0,1fr)}
+body.education-lesson .study.routes .speaking-combo .ring{width:84px;height:84px}
+.routes .speaking-combo .master-statement{margin:3px 0;font-size:15px!important}
+.routes .speaking-combo .ctl{margin:3px 0;gap:4px}
+.routes .speaking-combo .ctl :is(button,select){padding:4px 6px}
+@media(max-width:760px){.routes .studyTitle .master-player{min-width:0!important;grid-template-columns:auto minmax(0,1fr) auto auto!important;max-width:100%}.routes .studyTitle .master-player #eduAudioSeek{width:calc(100% - 14px);margin:0}.routes .studyTitle .master-player button{padding-inline:4px!important}.routes .studyTitle .master-player select{min-width:0}}
 </style></head>
 <body>
-<link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="engine.js?v=type60r4"></script>
+<link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="engine.js?v=eduCompact26"></script>
 <script src="data/program.js?v=type60r4"></script>
 <script>
 (function(){
@@ -193,7 +228,7 @@ body.education-lesson .routes .duo .language-input{height:31px;font-size:17px;ma
    'Choose a way to study for an exam. Give a reason and an example using “feedback” or “workload”.',
    'I prefer studying with a partner because I get immediate feedback. For example, my friend spots mistakes when I practise speaking.']
  ];
- function renderReview(a,el){
+ window.renderEduReview=function renderReview(a,el){
   const [source,topic,...data]=a.review;
   const rows=data.slice(0,3);
   el.innerHTML=`<div class="recap"><div class="recapBar"><strong>${topic}</strong><time>02:00</time><button class="pBtn start">Старт</button><button class="pBtn reset">Сбросить</button></div>
@@ -240,12 +275,12 @@ body.education-lesson .routes .duo .language-input{height:31px;font-size:17px;ma
   observer.observe(document.getElementById('main'),{childList:true});
   find('.reset').onclick=()=>{
    clearInterval(interval);interval=null;left=120000;start.disabled=false;start.textContent='Старт';clock.textContent='02:00';
-   el.querySelectorAll('input').forEach(x=>x.checked=false);find('details').open=false;clean();
+   el.querySelectorAll('input').forEach(x=>x.checked=false);(find('details')||el.parentElement.querySelector('details')).open=false;clean();
   };
  }
  function insertReview(lesson,index){
   const review=reviews[index],title='Check-in · '+review[0]+' · 2 мин';
-  const i=lesson.acts.push({kind:'warm',type:'review',title,review,mech:'Check-in',render:renderReview})-1;
+  const i=lesson.acts.push({kind:'warm',type:'review',title,review,mech:'Check-in',render:window.renderEduReview})-1;
   lesson.pages.unshift({title,cols:[[i]],tools:[]});
  }
  function launch(){
@@ -309,26 +344,45 @@ body.education-lesson .routes .duo .language-input{height:31px;font-size:17px;ma
  });
  formation.push({type:'fipi',kind:'vocab',texts:[{title:'Word families',first:1,items:derived.slice(0,5)}]});
  const plans=[
- ['Study habits',[[1,0,9,'Vocabulary'],[0,0,20],[1,2,14,'Reading 11'],[1,1,10,'Speaking 3']],[ [2,7],[2,5] ]],
- ['College life',[[2,0,8,'Phrasal verbs'],[0,0,16],[1,4,15,'Listening 3–9'],[2,1,6,'Speaking 2'],[2,10,8,'Speaking 4']],[[2,2],[2,6],[2,12]]],
- ['Learning strategies',[[3,0,7,'Word families'],[0,0,16],[2,8,11,'Vocabulary 30–36'],[2,3,12,'Listening'],[3,1,7,'Speaking 3']],[[4,3],[2,11],[4,5]]],
- ['Writing skills',[[4,4,6,'Linking words'],[0,0,15],[6,0,7,'Email check'],[6,1,18,'Email 37'],[6,3,7,'Essay plan 38']],[[4,6],[4,0],[4,1],[4,7]]],
- ['Speaking exam',[[5,0,6,'Toolkit'],[0,0,13],[4,2,12,'Reading 10'],[5,1,4,'Speaking 1'],[5,2,4,'Speaking 2'],[5,3,6,'Speaking 3'],[5,4,8,'Speaking 4']],[[5,5],[5,7],[6,2],[2,9],[6,5]]]
+ ['Study habits',[[1,0,12,'Study routines'],[0,0,20,'Grammar + WF'],[1,2,28,'Reading 11']],[[1,1],[2,7],[2,5]]],
+ ['College life',[[2,0,12,'Phrasal verbs'],[1,4,23,'Listening 3–9'],[2,10,25,'Speaking 4']],[[2,1],[2,2],[2,6],[2,12]]],
+ ['Learning strategies',[[3,0,12,'Word families'],[0,0,23,'Grammar + WF'],[2,8,25,'Vocabulary 30–36']],[[2,3],[3,1],[4,3],[2,11],[4,5]]],
+ ['Writing skills',[[4,4,12,'Linking words'],[6,0,30,'Email 37'],[6,3,18,'Essay plan 38']],[[4,6],[4,0],[4,1],[4,7]]],
+ ['Speaking exam',[[5,0,12,'Toolkit'],[5,2,20,'Speaking 2–3'],[5,4,28,'Speaking 4']],[[5,1],[4,2],[5,5],[5,7],[6,2],[2,9]]]
+ ];
+ const prompts=[
+ ['What helps you remember new words? Give an example from your own revision.','I review new words in short sessions. For example, I use flashcards on the bus and then write a sentence with each word.'],
+ ['You missed a lecture. Ask a classmate for help using “catch up on” and “hand in”.','Could you help me catch up on the work I missed? When do we have to hand in the essay?'],
+ ['Describe a change in your study routine. Use two words from the same family.','I’ve improved my listening by using short podcasts. The biggest improvement is that I can now follow interviews.'],
+ ['Contrast two ways of studying. Add a reason for your preference.','Although group work can be useful, I prefer studying alone because I can work at my own pace.'],
+ ['Compare online and classroom lessons using “whereas”. Then give your preference.',reviews[4][6]]
  ];
  const workspace={};
  plans.forEach(([name,route,extra],j)=>{
    const key=combinedIds[j],base=source[j],acts=[],pages=[];
    const put=(a,minutes,label)=>{
+     if(!a||acts.some(v=>v.title===a.title&&v.type===a.type))return;
      const i=acts.push({...a,minutes,label})-1;
      pages.push({title:label,cols:[[i]],tools:[]});
    };
-   put(base.acts.find(a=>a.type==='review'),2,'Check-in');
+   const lang={kind:'gram',type:'combined',title:j===0?'Gerund or infinitive · Word formation':j===4?'19–24 · Word families':'19–24 · 25–29',parts:[grammar[j],formation[j]]};
    for(const [n,i,m,label] of route){
-     if(n)put(get(n,i),m,label);
-     else put({kind:'gram',type:'combined',title:j===0?'Gerund or infinitive · Word formation':j===4?'19–24 · Word formation practice':'19–24 · 25–29',parts:[grammar[j],formation[j]]},m,'Grammar + WF');
+     let a=n?get(n,i):lang;
+     if(!acts.length){
+       const review=[...reviews[j].slice(0,5),...prompts[j]];
+       if(!j)review.splice(2,3,
+        ['I need to revise ___ my final exams.','for','to','at'],
+        ['Our teacher gave us useful ___ on our essays.','feedback','advices','informations'],
+        ['I try to avoid ___ my phone while studying.','checking','to check','check']);
+       const decks=a.pairedDecks||[a];
+       a={kind:'warm',type:'starter',title:name,review,decks};
+     }
+     if(j===3&&i===0&&n===6)a={...a,writing:get(6,1)};
+     if(j===4&&n===5&&i===2)a={kind:'speak',type:'oralPair',title:'Summer Science Workshops · Future of education',left:a,right:get(5,3)};
+     put(a,m,label);
    }
-   acts[acts.length-1].minutes+=5;
    const total=pages.length;
+   if(!route.some(([n])=>!n))put(lang,0,'Grammar + WF');
    if(!j)put({...gerund,items:gerund.items.filter((_,i)=>!selected.includes(i))},0,'Gerund or infinitive');
    for(const [n,i] of extra)put(get(n,i),0,get(n,i).title);
    for(const src of j===3?[base,source[5]]:[base])for(const t of src.pages.flatMap(p=>p.tools||[])){
@@ -336,6 +390,10 @@ body.education-lesson .routes .duo .language-input{height:31px;font-size:17px;ma
    }
    workspace[key]={...base,title:'Education · '+(j+1)+' · '+name,sub:'60 мин',acts,pages,total,backHref:'index.html?lesson='+key+'#edu',eduWorkspace:workspace};
  });
+ for(const lesson of Object.values(workspace)){
+   const seen=new Set();
+   lesson.pages[0].tools=lesson.pages[0].tools.filter(t=>{const href=lesson.acts[t.i]?.links?.[0]?.[1];if(!href||seen.has(href))return false;seen.add(href);return true});
+ }
  renderLesson(workspace[id]);
 
  }

@@ -148,11 +148,11 @@ for(const b of window.PROGRAM.blocks){
  if(b.kind!=='block')continue;
  b.sourceLessons=b.lessons;
  const outline=b.id==='edu'?[
- ['Study habits','Лексика · Gerund or infinitive + словообразование · Reading 11 · интервью'],
- ['College life','Phrasal verbs · 19–29 · Listening 3–9 · Speaking 2 и 4'],
- ['Learning strategies','Word families · 19–29 · лексика 30–36 · Three teachers · интервью'],
- ['Writing skills','Связки · 19–29 · разбор ошибок · письмо 37 · план эссе 38'],
- ['Speaking exam','Речевые опоры · 19–24 + словообразование · Reading 10 · Speaking 1–4']
+ ['Study habits','Study routines · Grammar + WF · Reading 11'],
+ ['College life','Phrasal verbs · Listening 3–9 · Speaking 4'],
+ ['Learning strategies','Word families · Grammar + WF · Vocabulary 30–36'],
+ ['Writing skills','Linking words · Email 37 · Essay plan 38'],
+ ['Speaking exam','Toolkit · Speaking 2–3 · Speaking 4']
  ]:[
  ['Reading & questions','Карточки · 19–29 · Reading 10 · четыре прямых вопроса'],
  ['Words in context','Лексика · 19–29 · текст 30–36 · аудиоинтервью'],

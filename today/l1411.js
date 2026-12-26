@@ -22,6 +22,15 @@ const st=document.createElement('style');st.textContent=`
 .l14Rule td{border-bottom:1px solid #e5ebf3;padding:5px 6px;vertical-align:top}
 .l14Rule td:first-child{font-weight:700;color:#0039A6;white-space:nowrap}
 .l14Rule i{color:#334155}.l14Rule .bad{color:#D52B1E;text-decoration:line-through}.l14Rule .ok{color:#15803d;font-weight:700}
+.l14sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.l14sets>section{min-width:0}.l14sets .ege-continuous-text,.l14sets .ege-continuous-text p{font-size:16px!important;line-height:1.55!important}
+.l14sets .exam-main{min-width:0}:is(#l14passages,.l14sets) .ege-written[data-ege-written] :is(.exam-main,.panel.flow,.ege-continuous-text,.stage){box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:0!important;height:auto!important;margin:0!important;flex:auto!important;overflow-wrap:anywhere}
+.l14sets .ege-written .exam-main{display:block!important;padding:0!important}
+.l14sets .ege-written .exam-main .inst{display:none!important}
+.l14sets .ege-written .exam-main .navrow{margin-top:7px}
+:is(#l14passages,.l14sets) .ege-written .exam-main .panel.flow{padding:10px!important}
+
+@media(max-width:850px){.l14sets{grid-template-columns:1fr}}
 .l14Pred{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .l14Pred figure{margin:0;background:#fff;border:1px solid #dbe3ee;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .l14Pred img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#eef2f8}
@@ -151,12 +160,19 @@ const RULE='<div class="l14 l14Rule">'+
 '<li>С ним делают → <b>was / were + V3</b>, сам делает → Active.<br><i>The building was turned into a museum.</i></li>'+
 '<li><b>worth · enjoy</b> + глагол с <b>-ing</b>: <i>worth visiting</i>.</li></ul></section></div>';
 
-/* ---------- prediction по фото (фото кладутся в today/img/; если файла нет — остаётся номер, подпись-прогноз) ---------- */
-const PRED=[['l1411-iceland.jpg','The land of ice and fire'],['l1411-louvre.jpg','The Louvre'],['l1411-altai.jpg','Altai'],['l1411-mayflower.jpg','Mayflower']];
-const PRED_HTML='<div class="l14"><p class="l14Q">What do you think the four texts are about?</p><div class="l14Pred">'+
- PRED.map((p,k)=>'<figure><img src="'+url('today/img/'+p[0])+'" alt="" onerror="this.outerHTML=\'<div class=ph>'+(k+1)+'</div>\'"><figcaption><span>'+p[1]+'</span></figcaption></figure>').join('')+
+const PRED=[
+ ['A glacier, a volcano and black sand','How could ice and lava shape the same landscape?','The land of ice and fire'],
+ ['A fortress, a palace and a glass pyramid','What might visitors see inside this building today?','The Louvre'],
+ ['Mountain valleys and underground passages','Why might explorers need a guide here?','Altai'],
+ ['A sign of spring and an old English legend','Why should people look at these flowers without picking them?','Mayflower']
+];
+const PRED_HTML='<div class="l14"><p class="l14Q">Which place or plant could each text describe?</p><div class="l14Pred">'+
+ PRED.map(([clue,q,title])=>'<figure><div style="padding:15px;background:#edf4f2;flex:1;font:17px/1.4 Segoe UI,sans-serif;color:#204e45"><strong>'+clue+'</strong><p style="margin:10px 0 0">'+q+'</p></div><figcaption><span>'+title+'</span></figcaption></figure>').join('')+
  '</div><div class="l14Row"><button type="button" class="prim" data-l14="pred">Titles</button></div></div>';
-
+function passageSets(d,o){
+ const n=o.kind==='gr'?6:5;
+ return '<p style="font:16px/1.35 Segoe UI,sans-serif;margin:5px 0 10px">'+(n===6?'Поставьте слова в нужную грамматическую форму.':'Образуйте однокоренные слова по смыслу текста.')+' Нажмите на номер для проверки.</p><div class="l14sets">'+[0,n].map((k,i)=>'<section>'+KQ.fipi(d.slice(k,k+n),{...o,title:'Set '+(i+1)+' · '+o.title})+'</section>').join('')+'</div>';
+}
 /* ---------- Speaking · Вариант 1 (Task 1 · 2 · 3) ---------- */
 const SPS={tab:'t3',i2:0,f2:false,i3:0,f3:false,intro:false,total:90,left:90,label:'',phase:''};
 let spTimer=null,spCtx=null,spVoice=null;
@@ -259,7 +275,7 @@ if(typeof window.showL3Panel==='function'){const b=window.showL3Panel;window.sho
 /* ---------- шаги урока ---------- */
 window.l1411Steps=function(){
  const KH=d=>window.KQ?KQ.kahoot(d,{}):'';
- const FP=(d,o)=>window.KQ?KQ.fipi(d,o):'';
+ const FP=(d,o)=>window.KQ?passageSets(d,o):'';
  return [
   ['Warm-up · Speaking · Variant 1','0–12','<div class="l14sp"></div>'],
   ['Future & Passive · правило','12–16',RULE],
@@ -276,7 +292,7 @@ window.l1411Steps=function(){
 /* 18.11.2026 (среда, неделя 4 · урок 8): то, что не успели 14.11 и не выдано в Homework, — на урок.
    19–24: Iceland / Louvre, Altai / Mayflower · 25–29: Tasmania, Boston Public Library · письмо 37 James. */
 window.l1811Steps=function(){
- const FP=(d,o)=>window.KQ?KQ.fipi(d,o):'';
+ const FP=(d,o)=>window.KQ?passageSets(d,o):'';
  return [
   ['Prediction · 4 texts','0–3',PRED_HTML],
   ['EGE 19–24 · Iceland / Louvre · Altai / Mayflower','3–15',FP(G19,{start:19,kind:'gr',title:'Grammar · EGE 19–24'})],

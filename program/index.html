@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Program · Arina EGE - Teacher</title>
-<link rel="stylesheet" href="engine.css?v=type60r4">
+<link rel="stylesheet" href="engine.css?v=eduCompact26">
 <style>
  body{font-size:17px}
  .wrap{display:grid;grid-template-columns:300px 1fr;gap:14px;padding:12px 16px 16px;max-width:1380px;margin:0 auto}
@@ -106,6 +106,13 @@
 .five .lc .lc-label,.five .lc p{margin:0;font:500 16px/1.35 "Segoe UI",sans-serif}
 .five .lc .lc-label{font-weight:700;color:#104536}
 @media(max-width:1050px){.five .lc{display:flex;flex-direction:column;align-items:stretch;gap:6px}}
+</style><style>
+@media(min-width:901px){
+body .five:has([data-open*="id=edu-"]){gap:5px}
+body .five .lc[data-open*="id=edu-"]{display:grid;grid-template-columns:minmax(175px,23%) minmax(0,1fr) 157px;padding:7px 11px;gap:8px;min-height:48px}
+body .five .lc[data-open*="id=edu-"] p{font-size:16px!important;line-height:1.28;color:#485f59}
+body .five .lc[data-open*="id=edu-"] .lc-label{font-size:17px!important}
+}
 </style></head>
 <body>
 <header class="pTop"><span class="pTag">Teacher</span><div class="pTitle">Arina EGE · Program <span>· подготовка к ЕГЭ 2027 · цель 78</span></div><span class="sp"></span>
@@ -115,7 +122,7 @@
 <link rel="stylesheet" href="topic-core/viewer.css?v=1">
 <script src="topic-core/vocab.js?v=1"></script>
 <script src="topic-core/viewer.js?v=20261209workspace"></script>
-<script src="data/program.js?v=type60r4"></script>
+<script src="data/program.js?v=eduCompact26"></script>
 <script>
 (function(){
 'use strict';
@@ -139,7 +146,7 @@ let sel=location.hash==='#all'?null:P.blocks.find(b=>b.id===location.hash.slice(
 function pickBlock(id){sel=P.blocks.find(b=>b.id===id)||null;history.replaceState(null,'','#'+(sel?.id||'all'));tl();block();window.scrollTo(0,0)}
 function summaryCount(xs){return xs.filter(l=>isDone(l.block,l)).length+' / '+xs.length+' пройдено'}
 function noteText(){return saveNotice||'Отметки сохраняются в этом браузере.'}
-function lessonURL(l){return l.page||(l.id==='diag-1'?'diagnostic-2026-11-23.html':l.id==='diag-2'?'diagnostic-2026-11-25.html':l.id?'lesson.html?id='+l.id+'&v='+'type60r4':'')}
+function lessonURL(l){return l.page||(l.id==='diag-1'?'diagnostic-2026-11-23.html':l.id==='diag-2'?'diagnostic-2026-11-25.html':l.id?'lesson.html?id='+l.id+'&v='+'eduCompact26':'')}
 function lessonCard(b,l){
  const key=lessonKey(b,l), done=isDone(b,l),url=lessonURL(l);
  return `<article class="lc${url?' ready':''}${done?' done':''}${l.date===today?' today':''}${l.id&&l.id===qsLesson?' selected-lesson':''}"${url?` data-open="${esc(url)}"`:''}><div class="lc-head"><span class="d" title="${esc(ru(l.date))}">${b.kind==="block"?"60 мин":esc(ru(l.date))} ${l.date===today?'<span class="lesson-today">· сегодня</span>':''}</span><label class="lessonMark"><input type="checkbox" data-mark="${esc(key)}" aria-label="Пройдено: ${esc(b.title)} · ${esc(l.label)} · ${esc(ru(l.date))}" ${done?'checked':''}><span>${done?'Пройдено':'Отметить'}</span></label></div><b class="lc-label">${url?`<a class="lessonLink" href="${esc(url)}">${esc(l.label)}</a>`:esc(l.label)}</b><p>${esc(l.plan)}</p></article>`;
@@ -163,7 +170,7 @@ function next(){
  const dd=new Date(now); dd.setDate(dd.getDate()+1);
  const tomorrow=iso(dd);
  const isTomorrow=l.date===tomorrow;
- $('#next').innerHTML=`<div><small>${isT?'Сегодня':(isTomorrow?'Завтра':'Ближайший урок')} · ${esc(ru(l.date))}</small><b>${esc(l.block.title)} · ${esc(l.label)}</b></div><span class="sp"></span>${l.id?`<a href="${l.page|| (l.id==='diag-1'?'diagnostic-2026-11-23.html?v=20261122a':l.id==='diag-2'?'diagnostic-2026-11-25.html':'lesson.html?id='+l.id+'&v='+('type60r4'))}">Открыть урок</a>`:`<button id="nb">План</button>`}`;
+ $('#next').innerHTML=`<div><small>${isT?'Сегодня':(isTomorrow?'Завтра':'Ближайший урок')} · ${esc(ru(l.date))}</small><b>${esc(l.block.title)} · ${esc(l.label)}</b></div><span class="sp"></span>${l.id?`<a href="${l.page|| (l.id==='diag-1'?'diagnostic-2026-11-23.html?v=20261122a':l.id==='diag-2'?'diagnostic-2026-11-25.html':'lesson.html?id='+l.id+'&v='+('eduCompact26'))}">Открыть урок</a>`:`<button id="nb">План</button>`}`;
  const nb=document.getElementById('nb');if(nb)nb.onclick=()=>pickBlock(l.block.id);
 }
 

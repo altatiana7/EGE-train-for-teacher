@@ -56,7 +56,7 @@ function home(){
   const lesson=Object.values(L.eduWorkspace)[n],used=new Set();
   $$('.edu-activity',col).forEach(b=>{
    const a=lesson.acts[lesson.pages[+b.dataset.eduI].cols[0][0]],label=sectionName(a);
-   if(lesson.total){const i=+b.dataset.eduI;b.hidden=i>=lesson.total;$('.edu-activity-title',b).textContent=a.label+' · '+a.minutes+' мин';return}if(used.has(label)){b.remove();return}
+   if(lesson.total){const i=+b.dataset.eduI;if(i>=lesson.total){b.remove();return}$('.edu-activity-title',b).textContent=a.label+' · '+a.minutes+' мин';return}if(used.has(label)){b.remove();return}
    used.add(label);$('.edu-activity-title',b).textContent=label;$('.edu-activity-number',b).textContent=pad2(used.size);
   });
  });
@@ -212,13 +212,34 @@ function finishStudyPage(a){
  if($('#assignment'))$('#assignment').replaceWith(info('Homework',L.footer));
  if(a.pred){info(a.type==='listen'?'Инструкция':'Разминка',esc(a.pred));$('.pred').remove()}
  if(a.type==='gapmatch'||a.type==='headings')info('Как выполнить', 'Нажмите букву в тексте или в бланке. Выберите подходящий вариант. Используйте каждую цифру один раз. Один вариант лишний.');
- if(a.type==='combined'){
+ if(a.type==='starter'){
+   const host=$('.edu-panel-body');
+   host.innerHTML='<div class="starterGrid"><section class="recapHost"></section><section><div class="starterTabs"></div><div class="starterDeck"></div></section></div>';
+   const left=$('.recapHost',host),right=$('.starterDeck',host),tabs=$('.starterTabs',host);
+   window.renderEduReview(a,left);
+   const speak=$('aside',left);speak.querySelector('b').textContent='Speak · 30 sec';
+   right.after(speak);
+   const boxes=a.decks.map((deck,i)=>{
+    const box=document.createElement('div');right.append(box);educationCards(deck,box,'start'+i+'-');box.hidden=!!i;
+    if(a.decks.length>1){
+     const b=document.createElement('button');b.className='pBtn';b.textContent=i?'Collocations':'Vocabulary';b.setAttribute('aria-pressed',String(!i));tabs.append(b);
+     b.onclick=()=>{boxes.forEach((v,k)=>v.hidden=k!==i);[...tabs.children].forEach((v,k)=>v.setAttribute('aria-pressed',String(k===i)))};
+    }
+    return box
+   });
+   speak.className='recap oralPrompt';
+   speak.style.cssText='background:#edf4fc;padding:8px 12px;border-radius:10px;margin-top:8px';
+   speak.querySelector('p').style.margin='3px 0';
+ }else if(a.type==='oralPair'){
+   renderSpeakingCombo(a,$('.edu-panel-body'));
+ }else if(a.type==='combined'){
    const host=$('.edu-panel-body');host.classList.add('duo');
    a.parts.forEach((part,i)=>{
     const pane=taskSheetPane([{a:part,i}],i?'Word formation':'Grammar',{heading:true,joined:true,draft:part.draft??={}});
     host.append(pane);
    });
  }else renderPanel(a,$('.edu-panel'));
+ if(a.writing){const link=document.createElement('a');link.className='pBtn writingOpen';link.href=a.writing.links[0][1];link.target='_blank';link.rel='noopener';link.textContent='Написать письмо';$('.utilities').append(link)}
  if(a.type==='speak4'&&$('.sp4 .chips')){
   const phrases=$('.sp4 .chips');info('Фразы',phrases.outerHTML);phrases.remove();
  }
@@ -476,8 +497,8 @@ function renderSpeakingPair(a,i,host){
 /* Speaking 2 + 3: four questions and the interview share one screen, each with its model answers. */
 function renderSpeakingCombo(pair,host){
  const {left,right}=pair;
- $('.aHead h2').textContent=left.title+' + '+right.title;
- $('.aHead .mech').textContent='Speaking 2–3';
+ if($('.aHead h2'))$('.aHead h2').textContent=left.title+' + '+right.title;
+ if($('.aHead .mech'))$('.aHead .mech').textContent='Speaking 2–3';
  const badge=$('.aHead .ege');if(badge)badge.textContent='Устное 2–3';
  host.innerHTML='<div class="master-speaking speaking-combo"><section class="master-panel"><h3>'+esc(left.title)+'</h3><div id="comboQuestions"></div></section><section class="master-panel"><h3>'+esc(right.title)+'</h3><p class="master-statement"><b>Task:</b> Listen and answer each question. You have 40 seconds per answer. Give two or three sentences.</p><div id="comboInterview"></div></section></div>';
  TYPES.speak2(left,$('#comboQuestions'));
