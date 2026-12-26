@@ -47,7 +47,7 @@ window.renderLesson=function(lesson){
  $('#lessonHome').onclick=home;$('#shade').onclick=unbig;
  updateMini();
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open],.core-workspace')){if(document.body.classList.contains('bigOn'))unbig();else if(cur>-1)home()}});
- if(L.eduWorkspace)openPage(0);else home();scrollTo(0,0);
+ if(L.eduWorkspace)openPage(L.activeEducation&&location.hash==='#grammar'?Math.max(0,L.acts.findIndex(a=>a.type==='combined')):0);else home();scrollTo(0,0);
 };
 function home(){
  clearLayouts();clearT();unbig();cur=-1;standalone=false;$('#lessonHome').style.display='none';$('#mini').style.display='none';
@@ -228,9 +228,14 @@ function finishStudyPage(a){
  }else if(a.type==='oralPair'){
    renderSpeakingCombo(a,$('.edu-panel-body'));
  }else if(a.type==='combined'){
-   const host=$('.edu-panel-body');host.classList.add('duo');
+   const host=$('.edu-panel-body');host.classList.add('duo','examDuo');
+   if(!a.parts[1].extended)host.classList.add('longGrammar');
+   if(a.parts[0].texts[0].title==='Further Education')host.classList.add('collegeGrammar');
+   host.closest('.study').classList.add('examStudy');
+   $('.steps').append($('.utilities'),$('#restart'));
+   info('Инструкция','<p><b>19–24.</b> Прочитайте текст. Преобразуйте, если необходимо, слова, напечатанные заглавными буквами, так, чтобы они грамматически соответствовали содержанию текста. Заполните пропуски полученными словами.</p><p><b>25–29.</b> Прочитайте текст. Образуйте от слов, напечатанных заглавными буквами, однокоренные слова так, чтобы они грамматически и лексически соответствовали содержанию текста. Заполните пропуски полученными словами.</p>');
    a.parts.forEach((part,i)=>{
-    const pane=taskSheetPane([{a:part,i}],i?'Word formation':'Grammar',{heading:true,joined:true,draft:part.draft??={}});
+    const pane=taskSheetPane([{a:part,i}],i?'25–29 · Word formation':'19–24 · Grammar',{heading:true,joined:true,exam:i?'25–29':'19–24',pager:false,draft:part.draft??={}});
     host.append(pane);
    });
  }else renderPanel(a,$('.edu-panel'));
@@ -615,7 +620,19 @@ function taskSheetPane(entries,label,opts={}){
    const g=node('span','language-gap');g.append(node('b','language-number',number),field(key,number,answer,options));
    if(base)g.append(node('b','language-base','('+base+')'));return g;
   }
-  if(opts.joined&&a.type==='fipi'){
+  if(opts.exam){
+   const rows=[];
+   let n=extended?1:opts.exam==='19–24'?19:25;
+   heading.textContent=extended?'Word formation · 9 пропусков':label;
+   for(const x of extended?[a.extended]:a.texts){
+    x.items.forEach(([sentence,base,answer],idx)=>{
+     const [before,after='']=sentence.split('___');
+     const control=base?field(x.title+':'+idx,n,answer):null;
+     rows.push({before,after,base,heading:idx?'':x.title,control,number:control?n++:''});
+    });
+   }
+   sheet.append(EgeWritten.render(opts.exam,{rows,paragraphSize:100}));
+  }else if(opts.joined&&a.type==='fipi'){
    let offset=0;
    for(const x of a.texts){
     let n=x.first,p;
@@ -650,6 +667,12 @@ function taskSheetPane(entries,label,opts={}){
   if(opts.pager!==false)pager=pagerFor(sheet,footer,[...sheet.children].filter(el=>el!==title),title);
  }
  variants.forEach((v,k)=>{const b=node('button','',v.x?.title||v.a.title);b.type='button';b.onclick=()=>{active=k;render();};tabs.append(b);});
+ let extended=false;
+ if(opts.exam&&entries[0].a.extended){
+  const toggle=node('button','pBtn','Все 9');
+  toggle.onclick=()=>{extended=!extended;toggle.textContent=extended?'ЕГЭ · 5':'Все 9';render()};
+  top.append(toggle);
+ }
  tabs.hidden=!many;heading.hidden=!opts.heading;top.hidden=!many&&!opts.heading;
  check.onclick=()=>{let correct=0,filled=0;controls.forEach(({e,answer})=>{const val=norm(e.value),ok=!!val&&[answer].flat().some(correct=>val===norm(correct));if(val)filled++;if(ok)correct++;e.classList.toggle('ok',ok);e.classList.toggle('bad',!!val&&!ok);});status.textContent='Верно: '+correct+' / '+controls.length+(filled<controls.length?' · заполнено '+filled:'');};
  render();return pane;

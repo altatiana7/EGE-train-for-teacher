@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
+<head><link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson · Arina EGE - Teacher</title>
@@ -134,9 +134,45 @@ body.education-lesson .study.routes .speaking-combo .ring{width:84px;height:84px
 .routes .steps #eduNext{order:1}
 @media(max-height:650px){.workbench .drillrow{padding:5px 0}.workbench .support{padding:6px}.workbench button{padding:6px 8px}.workbench .deckBar{gap:4px}}
 @media(max-width:850px){.workbench{grid-template-columns:1fr}.drillrow{grid-template-columns:minmax(0,1fr) 33%}.workbench button{font-size:14px;padding:6px}.workbench .support{padding:6px}.routes .steps{flex-wrap:wrap}}
+<style>
+body.education-lesson:has(.examStudy) .top{padding-block:2px;min-height:0}
+body.education-lesson .study.routes.examStudy,body.education-lesson .study.routes.examStudy .desk{gap:4px;padding-block:0}
+.examStudy .studyTitle,.examStudy .steps{min-height:0!important;padding:0!important;margin:0!important}
+body.education-lesson .study.routes .edu-panel-body.examDuo{gap:8px;padding:3px}
+body.education-lesson .study.routes .examDuo .language-pane{gap:3px;min-height:0}
+body.education-lesson .study.routes .examDuo .language-pane-top{padding:3px 8px;display:flex;align-items:center;justify-content:space-between;font-size:16px;min-height:32px}
+body.education-lesson .study.routes .examDuo .language-sheet{padding:5px 8px;flex:1;min-height:0;overflow:auto}
+#main #body .examDuo .ege-written,#main #body .examDuo .ege-written :is(.exam-main,.stage,.panel,.ege-continuous-text){display:block!important;min-width:0!important;width:100%!important;max-width:100%!important;overflow:visible!important;min-height:0!important;height:auto!important;border:none!important;box-shadow:none!important;padding:0!important;margin:0!important;background:transparent!important}
+body.education-lesson #main .study.routes.examStudy #body .edu-panel-body.examDuo .ege-written :is(.ege-passage-paragraph,h3){font:16px/1.27 "Segoe UI",sans-serif!important;margin:0!important;padding:0!important;color:#19352f}
+body.education-lesson #main .study.routes.examStudy #body .edu-panel-body.examDuo .ege-written h3{font-weight:700!important;color:#135b50;margin:3px 0!important}
+.examDuo .ege-written[data-ege-written] .fgap{gap:3px;max-width:100%;margin:1px 0}
+.examDuo .ege-written[data-ege-written] :is(.base,.fnum){font:700 13px/1.4 "Segoe UI",sans-serif!important;padding:2px 4px!important;border-radius:4px}
+body.education-lesson #main .study.routes.examStudy #body .edu-panel-body.examDuo .ege-written input.fin{height:26px!important;font:16px/1.2 "Segoe UI",sans-serif!important;padding:1px 4px!important;width:12ch!important;border-radius:4px!important}
+body.education-lesson .study.routes.examStudy .examDuo .ege-written input.fin.ok{background:#d4f4e3!important;border-color:#22815e!important}
+body.education-lesson .study.routes.examStudy .examDuo .ege-written input.fin.bad{background:#ffe5e1!important;border-color:#c43c36!important}
+.examDuo .language-footer{margin:0;padding:0;min-height:0}
+@media(max-width:760px){body.education-lesson .study.routes .examDuo .language-sheet{overflow:visible;flex:auto;height:auto}}
+</style>
+</style><style>
+body.education-lesson .study.routes.examStudy .edu-panel{padding:1px 3px}
+.examStudy .studyTitle{display:none!important}
+.examStudy .steps{flex-wrap:wrap}
+.examStudy .steps .utilities{margin:0;display:flex;gap:4px}
+.examStudy .examDuo .ege-written[data-ege-written] .fgap{display:inline-flex;vertical-align:middle;align-items:center}
+.examStudy .examDuo .ege-written[data-ege-written] .fnum{background:#176859;color:white}
+.examStudy .examDuo .ege-written[data-ege-written] .base{background:#fff2d6;color:#483616}
+body.education-lesson #main .study.routes.examStudy #body .edu-panel-body.examDuo .ege-written .ege-continuous-text h3{font-weight:bold!important}
+@media(min-width:1000px){body.education-lesson .study.routes .edu-panel-body.examDuo.longGrammar{grid-template-columns:minmax(0,59fr) minmax(0,41fr)}}
+#main #body .examDuo .ege-written .fgap{margin:1px 0!important;gap:3px!important;flex-wrap:wrap!important;white-space:normal!important}
+#main #body .examDuo .ege-written .fgap :is(.fnum,.base){padding:1px 4px!important;line-height:1.35!important}
+#main #body .examDuo .ege-written .fgap input.fin.ok{background:#d4f4e3!important}
+#main #body .examDuo .ege-written .fgap input.fin.bad{background:#ffe5e1!important}
+@media(min-width:1000px){body.education-lesson .study.routes .edu-panel-body.examDuo.longGrammar.collegeGrammar{grid-template-columns:minmax(0,63fr) minmax(0,37fr)}}
+body.education-lesson .study.routes .examDuo .language-sheet{padding:2px 6px}
+@media(min-width:1100px){body.education-lesson #main .study.routes.examStudy{grid-template-columns:154px minmax(0,1fr)}.examStudy .rail select{max-width:100%}}
 </style></head>
 <body>
-<link rel="stylesheet" href="../ege-written-exam-ui/exam.css?v=20261201master"><script src="../ege-written-exam-ui/exam.js"></script><script src="education-active.js?v=active27"></script><script src="engine.js?v=active27"></script>
+<script src="../ege-written-exam-ui/exam.js"></script><script src="education-active.js?v=texts28"></script><script src="engine.js?v=texts28"></script>
 <script src="data/program.js?v=type60r4"></script>
 <script>
 (function(){
@@ -265,16 +301,25 @@ body.education-lesson .study.routes .speaking-combo .ring{width:84px;height:84px
  const source=combinedIds.map(id=>window.LESSONS[id]);
  const get=(n,i)=>source[n-1].acts[i];
  const texts=(n,i,...indices)=>{const a=get(n,i);return {...a,texts:indices.map(k=>a.texts[k])}};
- const gerund=get(1,3),selected=[1,5,6,8,11,16];
- const grammar=[{...gerund,items:selected.map(i=>gerund.items[i])},get(2,4),get(3,2),texts(3,3,0),texts(3,3,1,2)];
- const formation=[get(1,5),texts(3,4,0),texts(3,4,1),texts(3,4,2)];
- // Five sessions, with a final retrieval set made from the original word cards.
- const cards=get(4,5).items;
- const derived=cards.flatMap(([word,,example,root])=>{
-   const re=new RegExp('\\b'+word+'\\b','i');
-   return root&&re.test(example)?[[example.replace(re,'___'),root,word]]:[];
- });
- formation.push({type:'fipi',kind:'vocab',texts:[{title:'Word families',first:1,items:derived.slice(0,5)}]});
+ const gerund=get(1,3);
+ const revision={type:'fipi',texts:[{title:'A new revision routine',first:19,items:[
+ ['Last month I decided ___ a different approach to revision.','TRY','to try'],
+ ['I used to spend hours ___ my notes, yet I could hardly recall anything the next day.','READ','reading'],
+ ['My teacher suggested ___ a short quiz after each study session.','TAKE','taking'],
+ ['At first, I found it difficult ___ questions without looking at the textbook.','ANSWER','to answer'],
+ ['So I started to keep a list of the questions I got wrong. To avoid ___ the same mistakes, I tested myself again two days later.','MAKE','making'],
+ ['Now I can usually recall the answers, and I hope ___ this habit throughout the year.','KEEP','to keep']
+ ]}]};
+ const campus={type:'fipi',texts:[{title:'My first term',first:25,items:[
+ ['Moving away from home meant learning to be ___ for the first time.','DEPEND','independent'],
+ ['In my first week, I discovered that our course used ___ assessment instead of a single final exam.','CONTINUE','continuous'],
+ ['We had to submit two written ___ every month.','ASSIGN','assignments'],
+ ['When I fell behind, I booked a one-to-one ___ to discuss my study plan.','TUTOR','tutorial'],
+ ['The advice helped. By the end of term, I even had time for an extracurricular ___ and joined the debating club.','ACTIVE','activity']
+ ]}]};
+ const grammar=[revision,get(2,4),get(3,2),texts(3,3,0),texts(3,3,1,2)];
+ const memory=get(1,5).texts[0];
+ const formation=[{type:'fipi',texts:[{...memory,first:25,items:memory.items.map((row,i)=>[0,2,3,4,7].includes(i)?row:[row[0].replace('___',row[2])])}],extended:memory},texts(3,4,0),texts(3,4,1),texts(3,4,2),campus];
  const plans=[
  ['Study habits',[[1,0,12,'Study routines'],[0,0,20,'Grammar + WF'],[1,2,28,'Reading 11']],[[1,1],[2,7],[2,5]]],
  ['College life',[[2,0,12,'Phrasal verbs'],[1,4,23,'Listening 3–9'],[2,10,25,'Speaking 4']],[[2,1],[2,2],[2,6],[2,12]]],
@@ -290,7 +335,7 @@ body.education-lesson .study.routes .speaking-combo .ring{width:84px;height:84px
      const i=acts.push({...a,minutes,label})-1;
      pages.push({title:label,cols:[[i]],tools:[]});
    };
-   const lang={kind:'gram',type:'combined',title:j===0?'Gerund or infinitive · Word formation':j===4?'19–24 · Word families':'19–24 · 25–29',parts:[grammar[j],formation[j]]};
+   const lang={kind:'gram',type:'combined',title:'ЕГЭ · 19–29',parts:[grammar[j],formation[j]]};
    for(const [n,i,m,label] of route){
      let a=n?get(n,i):lang;
      if(!acts.length){
@@ -303,7 +348,7 @@ body.education-lesson .study.routes .speaking-combo .ring{width:84px;height:84px
    }
    const total=pages.length;
    if(!route.some(([n])=>!n))put(lang,0,'Grammar + WF');
-   if(!j)put({...gerund,items:gerund.items.filter((_,i)=>!selected.includes(i))},0,'Gerund or infinitive');
+   if(!j)put(gerund,0,'Gerund or infinitive');
    for(const [n,i] of extra)put(get(n,i),0,get(n,i).title);
    for(const src of j===3?[base,source[5]]:[base])for(const t of src.pages.flatMap(p=>p.tools||[])){
      pages[0].tools.push({...t,i:acts.push(src.acts[t.i])-1});
