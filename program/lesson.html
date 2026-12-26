@@ -170,9 +170,18 @@ body.education-lesson #main .study.routes.examStudy #body .edu-panel-body.examDu
 @media(min-width:1000px){body.education-lesson .study.routes .edu-panel-body.examDuo.longGrammar.collegeGrammar{grid-template-columns:minmax(0,63fr) minmax(0,37fr)}}
 body.education-lesson .study.routes .examDuo .language-sheet{padding:2px 6px}
 @media(min-width:1100px){body.education-lesson #main .study.routes.examStudy{grid-template-columns:154px minmax(0,1fr)}.examStudy .rail select{max-width:100%}}
+</style><style>
+body.education-lesson .study.routes .reader.reader-full{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px;align-items:start;height:100%}
+body.education-lesson .study.routes .reader-full article{width:100%;max-width:none;margin:0;padding:4px 8px;height:auto;max-height:100%;overflow:auto;align-self:start}
+body.education-lesson .study.routes .reader-full article p{max-width:none;margin:0 0 5px!important;font:clamp(15px,1.25vw,19px)/1.32 "Segoe UI",sans-serif!important}
+body.education-lesson .study.routes .reader-full .inline-options{max-height:100%;min-height:0;overflow:auto;padding:5px 8px}
+body.education-lesson .study.routes .reader-full .choice{font:15px/1.25 "Segoe UI",sans-serif;padding:4px 6px;margin-top:4px}
+body.education-lesson .study.routes .reader-full .blank{font-size:14px;min-width:40px;padding:1px 5px}
+.reader-full .turns{display:none}
+@media(max-width:760px){body.education-lesson .study.routes .reader.reader-full{display:flex;flex-direction:column;height:auto}body.education-lesson .study.routes .reader-full article,body.education-lesson .study.routes .reader-full .inline-options{max-height:none;overflow:visible;width:100%}}
 </style></head>
 <body>
-<script src="../ege-written-exam-ui/exam.js"></script><script src="education-active.js?v=texts28"></script><script src="engine.js?v=texts28"></script>
+<script src="../ege-written-exam-ui/exam.js"></script><script src="education-active.js?v=texts28"></script><script src="engine.js?v=readingfull29"></script>
 <script src="data/program.js?v=type60r4"></script>
 <script>
 (function(){
