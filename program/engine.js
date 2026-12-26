@@ -202,6 +202,7 @@ function studyPage(p){
  $('#eduNext').onclick=()=>extra||p===count-1?home():openPage(p+1);
  $('#restart').onclick=()=>{if(a.reset)a.reset();if(a.type==='combined')a.parts.forEach(v=>delete v.draft);openPage(p)};
  finishStudyPage(a);
+ if(L.activeEducation&&!extra&&p>0)window.eduExtend(lesson,p,$('.steps'));
 }
 function finishStudyPage(a){
  function info(label,html){
@@ -214,11 +215,7 @@ function finishStudyPage(a){
  if(a.type==='gapmatch'||a.type==='headings')info('Как выполнить', 'Нажмите букву в тексте или в бланке. Выберите подходящий вариант. Используйте каждую цифру один раз. Один вариант лишний.');
  if(a.type==='starter'){
    const host=$('.edu-panel-body');
-   host.innerHTML='<div class="starterGrid"><section class="recapHost"></section><section><div class="starterTabs"></div><div class="starterDeck"></div></section></div>';
-   const left=$('.recapHost',host),right=$('.starterDeck',host),tabs=$('.starterTabs',host);
-   window.renderEduReview(a,left);
-   const speak=$('aside',left);speak.querySelector('b').textContent='Speak · 30 sec';
-   right.after(speak);
+   window.activeEdu(host,a.lessonIndex,(tabs,right)=>{
    const boxes=a.decks.map((deck,i)=>{
     const box=document.createElement('div');right.append(box);educationCards(deck,box,'start'+i+'-');box.hidden=!!i;
     if(a.decks.length>1){
@@ -227,9 +224,7 @@ function finishStudyPage(a){
     }
     return box
    });
-   speak.className='recap oralPrompt';
-   speak.style.cssText='background:#edf4fc;padding:8px 12px;border-radius:10px;margin-top:8px';
-   speak.querySelector('p').style.margin='3px 0';
+   });
  }else if(a.type==='oralPair'){
    renderSpeakingCombo(a,$('.edu-panel-body'));
  }else if(a.type==='combined'){
