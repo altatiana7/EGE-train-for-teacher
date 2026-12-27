@@ -182,6 +182,10 @@ body.education-lesson .study.routes .reader-full .blank{font-size:14px;min-width
 </style><style>
 body.education-lesson:has(.courseList) .pTitle{font:700 15px/1.2 "Segoe UI",sans-serif!important;color:#812c4b;background:#faeaf0;border-radius:6px;padding:4px 9px;white-space:normal;overflow:visible}
 body.education-lesson main.pMain:has(.courseList){padding:6px 0}
+.topicIntro{background:#edf5fa;padding:6px 10px;border-radius:7px;flex:none}
+.topicIntro .topicBox{width:100%;padding:0;font:14px/1.35 "Segoe UI",sans-serif}
+.topicIntro .topicBox h2,.topicIntro .topicBox p{display:inline;font-size:14px;margin:0 6px 0 0}
+.topicIntro summary{cursor:pointer;color:#75421e;font-weight:600}
 .courseList{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 auto;align-items:stretch}
 .courseRow{--tone:#145c50;--wash:#dcefe9;min-width:0;background:white;border:1px solid #ccdcd5;border-radius:10px;padding:6px;color:#183d37}
 .courseRow:nth-child(2){--tone:#245478;--wash:#e1edf9}
@@ -206,8 +210,8 @@ body.education-lesson main.pMain:has(.courseList){padding:6px 0}
 </style>
 </head>
 <body>
-<script src="../ege-written-exam-ui/exam.js"></script><script src="education-active.js?v=texts28"></script><script src="engine.js?v=program31"></script>
-<script src="data/program.js?v=type60r4"></script>
+<script src="../ege-written-exam-ui/exam.js"></script><script src="education-active.js?v=texts28"></script><script src="engine.js?v=topics32"></script>
+<script src="data/program.js?v=topics32"></script>
 <script>
 (function(){
  const requested=new URLSearchParams(location.search).get('id')||''; const id=requested==='edu-6'?'edu-4':requested;
@@ -399,7 +403,7 @@ body.education-lesson main.pMain:has(.courseList){padding:6px 0}
  if(block.file==='topics'){
   const files=['topic-core/vocab.js','topic-core/viewer.js','../fipi/exam-data.js','../fipi/data5.js','../fipi/data6.js','lessons/topics.js'];
   const next=()=>{if(!files.length){window.startTopic(block,id);return}
-   const file=files.shift();load(file+'?v=type60r4',next,()=>showError('Не загрузился файл '+file+'. Обновите страницу.'))};
+   const file=files.shift();load(file+'?v=topics32',next,()=>showError('Не загрузился файл '+file+'. Обновите страницу.'))};
   next();return;
  }
  if(!isEdu){

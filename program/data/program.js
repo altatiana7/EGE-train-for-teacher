@@ -160,9 +160,16 @@ for(const b of window.PROGRAM.blocks){
  ['Writing '+b.write,'Связки · 19–29 · '+(b.write==='37'?'электронное письмо':'план, сравнение данных и фрагмент эссе')+' · самопроверка'],
  ['Speaking workshop','Повторение · 19–29 · устные задания 2, 3 и 4 · вторая попытка']
  ];
+ const groups=[
+  [['Warm-up + Vocabulary',10],['Grammar + WF',16],['Reading 10 + Speaking 2',34]],
+  [['Active recall',10],['Grammar + WF',16],['30–36 + Speaking 3',34]],
+  [['Word families',10],['Grammar + WF',16],['Reading 11 + Speaking 4',34]],
+  [['Writing vocabulary',9],['Grammar + WF',18],['Writing '+b.write,33]],
+  [['Quick test',9],['Grammar + WF',15],['Speaking 2–4',36]]
+ ];
  b.file=b.file||'topics';
  b.lessons=outline.map(([name,plan],i)=>{
   const raw=b.sourceLessons[i];
-  return {date:raw.date,id:b.id+'-'+(i+1),label:(i+1)+' · '+name,plan,legacy:raw.id||[b.id,raw.date,raw.label].join('|')};
+  return {groups:b.id==='edu'?null:groups[i],date:raw.date,id:b.id+'-'+(i+1),label:(i+1)+' · '+name,plan,legacy:raw.id||[b.id,raw.date,raw.label].join('|')};
  });
 }
