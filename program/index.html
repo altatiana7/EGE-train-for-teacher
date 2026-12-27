@@ -107,12 +107,34 @@
 .five .lc .lc-label{font-weight:700;color:#104536}
 @media(max-width:1050px){.five .lc{display:flex;flex-direction:column;align-items:stretch;gap:6px}}
 </style><style>
-@media(min-width:901px){
-body .five:has([data-open*="id=edu-"]){gap:5px}
-body .five .lc[data-open*="id=edu-"]{display:grid;grid-template-columns:minmax(175px,23%) minmax(0,1fr) 157px;padding:7px 11px;gap:8px;min-height:48px}
-body .five .lc[data-open*="id=edu-"] p{font-size:16px!important;line-height:1.28;color:#485f59}
-body .five .lc[data-open*="id=edu-"] .lc-label{font-size:17px!important}
-}
+
+#bk .eduPlan{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#bk .eduPlan .lc{display:flex;flex-direction:column;min-width:0;padding:4px;gap:3px;border:1px solid #cfded7;border-radius:8px}
+#bk .eduPlan .lc.done{border-color:#328063}
+.eduPlan [data-unit="1"]{--tone:#145c50;--wash:#dcefe9}
+.eduPlan [data-unit="2"]{--tone:#245478;--wash:#e1edf9}
+.eduPlan [data-unit="3"]{--tone:#634883;--wash:#eee7f6}
+.eduPlan [data-unit="4"]{--tone:#85441f;--wash:#f9ebdb}
+.eduPlan [data-unit="5"]{--tone:#833852;--wash:#f7e5ec}
+#bk .eduPlan .lessonLink{display:flex;align-items:center;font:700 14px/1.12 "Segoe UI",sans-serif;color:var(--tone);background:var(--wash);border-radius:5px;padding:4px 6px;min-height:40px;text-decoration:none}
+#bk .eduPlan .activityLink{display:flex;align-items:center;justify-content:space-between;gap:2px;color:#203e38;font:500 13px/1.12 "Segoe UI",sans-serif;background:#f6f9f7;padding:3px 5px;border-radius:4px;min-height:28px;text-decoration:none}
+#bk .eduPlan .activityLink small{font-size:11px;color:#476357}
+#bk .eduPlan a:hover,#bk .eduPlan a:focus-visible{background:var(--wash);text-decoration:underline}
+#bk .eduPlan .lc-head{margin-top:auto;padding:2px 4px;font-size:12px}
+#bk .eduPlan .d,#bk .eduPlan .lessonMark{font-size:11px}
+#bk [data-block="edu"],#bk .bkH:has(~.eduPlan) h1,#tl [data-id="edu"] b{color:#812c4b;background:#faeaf0;border-radius:5px;padding:2px 6px}
+#bk [data-block="edu"],#bk .bkH:has(~.eduPlan) h1{font-size:16px}
+#bk:has(.plan-group) .plan-group{margin:7px 0 9px}
+#bk:has(.plan-group) .bkH h1{font-size:19px}
+#bk:has(.plan-group) .planbar{margin:4px 0}
+#bk:has(.plan-group) .plan-group h2{font-size:16px;margin-bottom:4px}
+#bk:has(.plan-group) .plan-group:first-of-type .ls:not(.five):not(.eduPlan) .lc{padding:5px 7px;gap:3px}
+#bk:has(.plan-group) .plan-group:first-of-type .ls:not(.five):not(.eduPlan) .lc-label{font-size:14px}
+#bk:has(.plan-group) .plan-group:first-of-type .ls:not(.five):not(.eduPlan) p{font-size:13px}
+@media(max-width:1070px){#bk .eduPlan{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){#bk .eduPlan{grid-template-columns:repeat(2,minmax(0,1fr))}#bk .eduPlan .activityLink{min-height:38px}}
+@media(max-width:480px){#bk .eduPlan{grid-template-columns:1fr}}
+@media(min-width:1071px) and (max-height:650px){body .rt{gap:6px}body .rt .next{padding:7px 12px}body .rt #bk{padding:7px 10px}body .rt .next b{font-size:17px}body #bk .eduPlan .lessonLink{min-height:36px}}
 </style></head>
 <body>
 <header class="pTop"><span class="pTag">Teacher</span><div class="pTitle">Arina EGE · Program <span>· подготовка к ЕГЭ 2027 · цель 78</span></div><span class="sp"></span>
@@ -149,6 +171,14 @@ function noteText(){return saveNotice||'Отметки сохраняются в
 function lessonURL(l){return l.page||(l.id==='diag-1'?'diagnostic-2026-11-23.html':l.id==='diag-2'?'diagnostic-2026-11-25.html':l.id?'lesson.html?id='+l.id+'&v='+'list30':'')}
 function lessonCard(b,l){
  const key=lessonKey(b,l), done=isDone(b,l),url=lessonURL(l);
+ if(b.id==='edu'){
+  const n=b.lessons.indexOf(l)+1, minutes=[[12,20,28],[12,23,25],[12,23,25],[12,30,18],[12,20,28]][n-1];
+  const base=esc(url.replace('list30','program31'));
+  return `<article class="lc ready${done?' done':''}${l.id===qsLesson?' selected-lesson':''}" data-unit="${n}" data-open="${base}">
+  <a class="lessonLink" href="${base}">${esc(l.label)}</a>
+  ${l.plan.split(' · ').map((title,i)=>`<a class="activityLink" href="${base}#task-${i+1}"><span>${esc(title)}</span><small>${minutes[i]}′</small></a>`).join('')}
+  <div class="lc-head"><span class="d">60 мин</span><label class="lessonMark"><input type="checkbox" data-mark="${esc(key)}" aria-label="Пройдено: ${esc(l.label)}" ${done?'checked':''}><span>${done?'Пройдено':'Отметить'}</span></label></div></article>`;
+ }
  return `<article class="lc${url?' ready':''}${done?' done':''}${l.date===today?' today':''}${l.id&&l.id===qsLesson?' selected-lesson':''}"${url?` data-open="${esc(url)}"`:''}><div class="lc-head"><span class="d" title="${esc(ru(l.date))}">${b.kind==="block"?"60 мин":esc(ru(l.date))} ${l.date===today?'<span class="lesson-today">· сегодня</span>':''}</span><label class="lessonMark"><input type="checkbox" data-mark="${esc(key)}" aria-label="Пройдено: ${esc(b.title)} · ${esc(l.label)} · ${esc(ru(l.date))}" ${done?'checked':''}><span>${done?'Пройдено':'Отметить'}</span></label></div><b class="lc-label">${url?`<a class="lessonLink" href="${esc(url)}">${esc(l.label)}</a>`:esc(l.label)}</b><p>${esc(l.plan)}</p></article>`;
 }
 function planBar(xs){
@@ -156,7 +186,7 @@ function planBar(xs){
  return `<div class="planbar"><div><strong id="planCount" aria-live="polite">${summaryCount(xs)}</strong><div class="planmeta" id="planNotice">${esc(noteText())}</div></div><div class="planfilter" aria-label="Фильтр уроков">${opts.map(([id,label])=>`<button type="button" class="pBtn" data-filter="${id}" aria-pressed="${id===filter}">${label}</button>`).join('')}</div></div>`;
 }
 function filtered(b){return b.lessons.filter(l=>filter==='all'||isDone(b,l)===(filter==='done'))}
-function groupCards(b){const list=filtered(b);return list.length?`<div class="ls ${b.kind==="block"?"five":""}">${list.map(l=>lessonCard(b,l)).join('')}</div>`:'<p class="planmeta">Нет уроков с этой отметкой.</p>'}
+function groupCards(b){const list=filtered(b);return list.length?`<div class="ls ${b.id==="edu"?"eduPlan":b.kind==="block"?"five":""}">${list.map(l=>lessonCard(b,l)).join('')}</div>`:'<p class="planmeta">Нет уроков с этой отметкой.</p>'}
 function ruleHTML(){return `<div class="ruleBox" id="rb"><b>Правила программы</b><ul>${P.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><b>Где баллы</b><table>${P.points.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td></tr>`).join('')}</table></div>`}
 function showAll(){const groups=P.blocks.filter(b=>filtered(b).length);$('#bk').innerHTML=`<div class="bkH"><h1>Все уроки</h1></div>${planBar(all)}${groups.length?groups.map(b=>`<section class="plan-group"><h2><button type="button" data-block="${esc(b.id)}">${esc(b.full||b.title)}</button><small>${esc(b.dates)}</small></h2>${groupCards(b)}</section>`).join(''):'<p class="planmeta">Нет уроков с этой отметкой.</p>'}${ruleHTML()}`}
 
