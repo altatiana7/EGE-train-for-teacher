@@ -180,32 +180,29 @@ body.education-lesson .study.routes .reader-full .blank{font-size:14px;min-width
 .reader-full .turns{display:none}
 @media(max-width:760px){body.education-lesson .study.routes .reader.reader-full{display:flex;flex-direction:column;height:auto}body.education-lesson .study.routes .reader-full article,body.education-lesson .study.routes .reader-full .inline-options{max-height:none;overflow:visible;width:100%}}
 </style><style>
-.courseList{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:1540px;margin:6px auto;align-items:start}
-.courseRow{min-width:0;background:#fff;border:1px solid #c5d8ce;border-radius:12px;padding:8px;color:#143f36;box-shadow:0 3px 8px #12433108}
-.courseRow header{display:flex;align-items:center;gap:9px;margin:-8px -8px 8px;padding:10px;background:#16614e;color:white;border-radius:11px 11px 0 0;min-height:82px}
-.courseRow header b{display:grid;place-items:center;flex:none;width:29px;height:34px;border-radius:8px;color:#165643;background:#e4f2e9;font-size:18px}
-.courseRow h2{color:white;margin:0;font:700 clamp(16px,1.43vw,20px)/1.14 "Segoe UI",sans-serif}
-.courseRow small{font:500 14px/1.3 "Segoe UI",sans-serif;color:#506960}
-.courseRow header small{color:#e0f2e8}
-.courseTasks{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
-.courseTask{display:grid;align-content:center;gap:5px;text-align:left;background:#f8fbf9;border:1px solid #d5e0d9;border-left:4px solid var(--k,#217367);border-radius:8px;min-height:78px;padding:7px 10px;color:#173c34;font:600 clamp(15px,1.32vw,18px)/1.2 "Segoe UI",sans-serif}
-.courseTask:hover,.courseTask:focus-visible{background:#e2f2eb;border-color:#20715b}
-.courseRow summary{font:600 14px/1.4 "Segoe UI",sans-serif;cursor:pointer;color:#19614f;padding:9px 5px}
-.courseRow details{margin-top:7px;background:#f7f4e9;border-radius:7px;overflow-wrap:anywhere}
-.courseRow details div{padding:0 8px 10px;font-size:15px}
+body.education-lesson:has(.courseList) .pTitle{font:700 15px/1.2 "Segoe UI",sans-serif!important;color:#812c4b;background:#faeaf0;border-radius:6px;padding:4px 9px;white-space:normal;overflow:visible}
+body.education-lesson main.pMain:has(.courseList){padding:6px 0}
+.courseList{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 auto;align-items:stretch}
+.courseRow{--tone:#145c50;--wash:#dcefe9;min-width:0;background:white;border:1px solid #ccdcd5;border-radius:10px;padding:6px;color:#183d37}
+.courseRow:nth-child(2){--tone:#245478;--wash:#e1edf9}
+.courseRow:nth-child(3){--tone:#634883;--wash:#eee7f6}
+.courseRow:nth-child(4){--tone:#85441f;--wash:#f9ebdb}
+.courseRow:nth-child(5){--tone:#833852;--wash:#f7e5ec}
+.courseRow header{display:flex;align-items:center;gap:7px;margin:-6px -6px 6px;padding:7px;background:var(--wash);border-radius:9px 9px 0 0;min-height:56px}
+.courseRow header b{display:grid;place-items:center;flex:none;width:24px;height:26px;border-radius:6px;color:white;background:var(--tone);font-size:14px}
+.courseRow h2{color:var(--tone);margin:0;font:700 15px/1.15 "Segoe UI",sans-serif}
+.courseRow small{font:500 12px/1.2 "Segoe UI",sans-serif;color:#49635b;white-space:nowrap}
+.courseRow header small{color:var(--tone)}
+.courseTasks{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+.courseTask{display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:left;background:#f9fbfa;border:1px solid #dbe5e1;border-left:3px solid var(--k,#217367);border-radius:6px;min-height:clamp(42px,8vh,56px);padding:5px 7px;color:#173c34}
+.courseTask strong{font:600 14px/1.2 "Segoe UI",sans-serif}
+.courseTask:hover,.courseTask:focus-visible{background:var(--wash);border-color:var(--tone)}
+.courseRow summary{font:600 13px/1.3 "Segoe UI",sans-serif;cursor:pointer;color:#19614f;padding:7px}
+.courseRow details{margin-top:5px;background:#faf6eb;border-radius:6px;overflow-wrap:anywhere}
+.courseRow details div{padding:0 8px 10px;font-size:14px}
+@media(min-width:981px) and (max-width:1180px){.courseRow header{min-height:68px}.courseTask{min-height:50px}}
 @media(max-width:980px){.courseList{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.courseList{grid-template-columns:1fr}.courseRow header{min-height:50px}.courseTask{display:flex;justify-content:space-between;align-items:center;min-height:42px}}
-@media(min-width:981px){
- body.education-lesson:has(.courseList){display:flex;flex-direction:column;min-height:100dvh;height:auto;margin:0}
- body.education-lesson main.pMain:has(.courseList){flex:1;display:grid;padding:7px 0 9px}
- .courseList{width:100%;margin:0 auto;align-items:stretch}
- .courseRow{display:flex;flex-direction:column;position:relative}
- .courseRow header{height:clamp(72px,14vh,98px);min-height:0;flex:none}
- .courseTasks{flex:1;grid-template-rows:repeat(3,minmax(60px,1fr))}
- .courseTask{min-height:0;gap:6px;padding:5px 10px}
- .courseRow details{margin-top:7px}
- .courseRow details[open] div{position:absolute;bottom:51px;left:6px;right:6px;max-height:calc(100% - 60px);overflow:auto;background:#fffaf0;border:1px solid #d6c9a9;border-radius:8px;box-shadow:0 3px 14px #15392826;padding:12px}
-}
+@media(max-width:560px){.courseList{grid-template-columns:1fr}.courseRow header{min-height:44px}.courseTask{min-height:40px}body.education-lesson:has(.courseList) .pTitle{flex-basis:55%}}
 </style>
 </head>
 <body>
