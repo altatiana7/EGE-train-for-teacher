@@ -47,17 +47,21 @@ window.renderLesson=function(lesson){
  $('#lessonHome').onclick=home;$('#shade').onclick=unbig;
  updateMini();
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open],.core-workspace')){if(document.body.classList.contains('bigOn'))unbig();else if(cur>-1)home()}});
- const task=L.activeEducation&&location.hash.match(/^#task-([123])$/);
+ const task=(L.activeEducation||L.groups)&&location.hash.match(/^#task-([123])$/);
  if(task)openPage(Number(task[1])-1);
- else if(L.activeEducation&&location.hash==="#lessons")home();else if(L.eduWorkspace)openPage(L.activeEducation&&location.hash==='#grammar'?Math.max(0,L.acts.findIndex(a=>a.type==='combined')):0);else home();scrollTo(0,0);
+ else if((L.activeEducation||L.groups)&&location.hash==="#lessons")home();else if(L.eduWorkspace)openPage(L.activeEducation&&location.hash==='#grammar'?Math.max(0,L.acts.findIndex(a=>a.type==='combined')):0);else home();scrollTo(0,0);
 };
 function educationList(){
- $('.pTitle').textContent='Education and learning';
+ $('.pTitle').textContent=L.groups?L.topicTitle:'Education and learning';
  $('#main').innerHTML='<div class="courseList">'+Object.entries(L.eduWorkspace).map(([id,l],index)=>{
    const name=esc(l.title.split(' · ').slice(2).join(' · '));
-   const tasks=l.pages.slice(0,l.total).map((page,i)=>{
+   const groups=l.groups||l.pages.slice(0,l.total).map(page=>{
     const a=l.acts[page.cols[0][0]];
-    return `<button class="courseTask k-${a.kind}" data-edu-id="${esc(id)}" data-edu-i="${i}"><strong>${esc(a.label)}</strong><small>${a.minutes} мин</small></button>`;
+    return [a.label,a.minutes];
+   });
+   const tasks=groups.map(([label,mins],i)=>{
+    const a=l.acts[l.pages[i].cols[0][0]];
+    return `<button class="courseTask k-${a.kind}" data-edu-id="${esc(id)}" data-edu-i="${i}"><strong>${esc(label)}</strong><small>${mins} мин</small></button>`;
    }).join('');
    return `<section class="courseRow" aria-label="${name}"><header><b>${index+1}</b><div><h2>${name}</h2><small>${esc(l.sub)}</small></div></header><div class="courseTasks">${tasks}</div>${l.footer?`<details><summary>Домашнее задание</summary><div>${l.footer}</div></details>`:''}</section>`;
  }).join('')+'</div>';
@@ -72,7 +76,7 @@ function educationList(){
 }
 function home(){
  clearLayouts();clearT();unbig();cur=-1;standalone=false;$('#lessonHome').style.display='none';$('#mini').style.display='none';
- if(L.activeEducation)return educationList();
+ if(L.activeEducation||L.groups)return educationList();
  if(L.eduWorkspace){$('#main').innerHTML=workspaceHTML();
  $$('.edu-lesson-column').forEach((col,n)=>{
   const lesson=Object.values(L.eduWorkspace)[n],used=new Set();
@@ -223,6 +227,10 @@ function studyPage(p){
  $('#eduPrev').onclick=()=>openPage(extra?L.returnTo||0:p-1);
  $('#eduNext').onclick=()=>extra||p===count-1?home():openPage(p+1);
  $('#restart').onclick=()=>{if(a.reset)a.reset();if(a.type==='combined')a.parts.forEach(v=>delete v.draft);openPage(p)};
+ if(a.intro){
+  const box=document.createElement('aside');box.className='topicIntro';
+  a.intro.render(a.intro,box);$('.edu-col').prepend(box);
+ }
  finishStudyPage(a);
  if(L.activeEducation&&!extra&&p>0)window.eduExtend(lesson,p,$('.steps'));
 }

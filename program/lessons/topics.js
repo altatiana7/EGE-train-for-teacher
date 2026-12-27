@@ -90,9 +90,9 @@ window.startTopic=(b,id)=>{
    el.querySelector('button').onclick=()=>openArinaTopicCore(c,part);
   });
   const welcome=[prompt,'Answer again from the opposite point of view. Give one reason.','Use three expressions from the last lesson to summarise the topic.','Give one problem and suggest a practical solution.','Give a 30-second introduction to the topic without notes.'][j];
-  acts.push(custom('Warm-up',b.title,3,(a,el)=>{
+  const intro=custom('Warm-up',b.title,3,(a,el)=>{
    el.innerHTML='<div class="topicBox"><h2>'+esc(welcome)+'</h2>'+(j?'<p>'+esc(prompt)+'</p>':'')+'<p>Give a reason and a specific example.</p><details><summary>Language support</summary>I would say … mainly because … For instance, …</details></div>';
-  }));
+  });
   if(j===2)acts.push(core(2,'Word families',7,'Find five related words. Explain what changes when a noun becomes an adjective.'));
   else if(j===3)acts.push(core(1,'Vocabulary',6,'Choose three expressions to use in your writing. Check their collocations.'));
   else if(j===4)acts.push(core(8,'Quick test',6,'Recall the expressions without looking at the translation first.'));
@@ -104,13 +104,15 @@ window.startTopic=(b,id)=>{
   if(j===3)acts.push(writing(b,c));
   if(j===4)acts.push(speak(q2,2,6),interview(iv2,9),speak(ph2,4,16));
   acts[acts.length-1].minutes+=5;
+  acts[0].intro=intro;
+  acts[0].minutes+=intro.minutes;
   const total=acts.length;
   acts.push([core(0,'Reading',0,'Identify the main point of the text.'),core(3,'Use of English',0,'Check the combinations in context.'),longRead(X.r12[r12]),core(6,'Topic Break',0,'Review the vocabulary from the unit.'),core(4,'Speaking',0,'Find useful phrases to improve your answer.')][j]);
   acts.push(custom('Materials','План и источники',0,(a,el)=>{
    el.innerHTML='<div class="topicBox"><h2>'+esc(b.folder)+'</h2>'+b.sourceLessons.map(t=>'<p><b>'+esc(t.label)+'</b> · '+esc(t.plan)+'</p>').join('')+Array.from(letters,k=>button('TOPIC CORE · '+k,'core')).join('')+'</div>';
    el.querySelectorAll('button').forEach((btn,k)=>btn.onclick=()=>openArinaTopicCore(letters[k],1));
   }));
-  ws[l.id]={title:b.title+' · '+l.label,topicTitle:b.title,sub:'60 мин',acts,total,pages:acts.map((a,i)=>({title:a.label,cols:[[i]],tools:[]})),eduWorkspace:ws,backHref:'index.html?lesson='+l.id+'#'+b.id};
+  ws[l.id]={groups:l.groups,title:b.title+' · '+l.label,topicTitle:b.title,sub:'60 мин',acts,total,pages:acts.map((a,i)=>({title:a.label,cols:[[i]],tools:[]})),eduWorkspace:ws,backHref:'index.html?v=topics32&lesson='+l.id+'#'+b.id};
  });
  renderLesson(ws[id]);
 };

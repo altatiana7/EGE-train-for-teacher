@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Program · Arina EGE - Teacher</title>
-<link rel="stylesheet" href="engine.css?v=list30">
+<link rel="stylesheet" href="engine.css?v=topics32">
 <style>
  body{font-size:17px}
  .wrap{display:grid;grid-template-columns:300px 1fr;gap:14px;padding:12px 16px 16px;max-width:1380px;margin:0 auto}
@@ -122,8 +122,8 @@
 #bk .eduPlan a:hover,#bk .eduPlan a:focus-visible{background:var(--wash);text-decoration:underline}
 #bk .eduPlan .lc-head{margin-top:auto;padding:2px 4px;font-size:12px}
 #bk .eduPlan .d,#bk .eduPlan .lessonMark{font-size:11px}
-#bk [data-block="edu"],#bk .bkH:has(~.eduPlan) h1,#tl [data-id="edu"] b{color:#812c4b;background:#faeaf0;border-radius:5px;padding:2px 6px}
-#bk [data-block="edu"],#bk .bkH:has(~.eduPlan) h1{font-size:16px}
+#bk .plan-group:has(.eduPlan) [data-block],#bk .bkH:has(~.eduPlan) h1,#tl button.topicNav.on b{color:#812c4b;background:#faeaf0;border-radius:5px;padding:2px 6px}
+#bk .plan-group:has(.eduPlan) [data-block],#bk .bkH:has(~.eduPlan) h1{font-size:16px}
 #bk:has(.plan-group) .plan-group{margin:7px 0 9px}
 #bk:has(.plan-group) .bkH h1{font-size:19px}
 #bk:has(.plan-group) .planbar{margin:4px 0}
@@ -144,7 +144,7 @@
 <link rel="stylesheet" href="topic-core/viewer.css?v=1">
 <script src="topic-core/vocab.js?v=1"></script>
 <script src="topic-core/viewer.js?v=20261209workspace"></script>
-<script src="data/program.js?v=list30"></script>
+<script src="data/program.js?v=topics32"></script>
 <script>
 (function(){
 'use strict';
@@ -168,15 +168,15 @@ let sel=location.hash==='#all'?null:P.blocks.find(b=>b.id===location.hash.slice(
 function pickBlock(id){sel=P.blocks.find(b=>b.id===id)||null;history.replaceState(null,'','#'+(sel?.id||'all'));tl();block();window.scrollTo(0,0)}
 function summaryCount(xs){return xs.filter(l=>isDone(l.block,l)).length+' / '+xs.length+' пройдено'}
 function noteText(){return saveNotice||'Отметки сохраняются в этом браузере.'}
-function lessonURL(l){return l.page||(l.id==='diag-1'?'diagnostic-2026-11-23.html':l.id==='diag-2'?'diagnostic-2026-11-25.html':l.id?'lesson.html?id='+l.id+'&v='+'list30':'')}
+function lessonURL(l){return l.page||(l.id==='diag-1'?'diagnostic-2026-11-23.html':l.id==='diag-2'?'diagnostic-2026-11-25.html':l.id?'lesson.html?id='+l.id+'&v='+'topics32':'')}
 function lessonCard(b,l){
  const key=lessonKey(b,l), done=isDone(b,l),url=lessonURL(l);
- if(b.id==='edu'){
+ if(b.kind==='block'){
   const n=b.lessons.indexOf(l)+1, minutes=[[12,20,28],[12,23,25],[12,23,25],[12,30,18],[12,20,28]][n-1];
-  const base=esc(url.replace('list30','program31'));
+  const base=esc(url), groups=l.groups||l.plan.split(' · ').map((title,i)=>[title,minutes[i]]);
   return `<article class="lc ready${done?' done':''}${l.id===qsLesson?' selected-lesson':''}" data-unit="${n}" data-open="${base}">
   <a class="lessonLink" href="${base}">${esc(l.label)}</a>
-  ${l.plan.split(' · ').map((title,i)=>`<a class="activityLink" href="${base}#task-${i+1}"><span>${esc(title)}</span><small>${minutes[i]}′</small></a>`).join('')}
+  ${groups.map(([title,mins],i)=>`<a class="activityLink" href="${base}#task-${i+1}"><span>${esc(title)}</span><small>${mins}′</small></a>`).join('')}
   <div class="lc-head"><span class="d">60 мин</span><label class="lessonMark"><input type="checkbox" data-mark="${esc(key)}" aria-label="Пройдено: ${esc(l.label)}" ${done?'checked':''}><span>${done?'Пройдено':'Отметить'}</span></label></div></article>`;
  }
  return `<article class="lc${url?' ready':''}${done?' done':''}${l.date===today?' today':''}${l.id&&l.id===qsLesson?' selected-lesson':''}"${url?` data-open="${esc(url)}"`:''}><div class="lc-head"><span class="d" title="${esc(ru(l.date))}">${b.kind==="block"?"60 мин":esc(ru(l.date))} ${l.date===today?'<span class="lesson-today">· сегодня</span>':''}</span><label class="lessonMark"><input type="checkbox" data-mark="${esc(key)}" aria-label="Пройдено: ${esc(b.title)} · ${esc(l.label)} · ${esc(ru(l.date))}" ${done?'checked':''}><span>${done?'Пройдено':'Отметить'}</span></label></div><b class="lc-label">${url?`<a class="lessonLink" href="${esc(url)}">${esc(l.label)}</a>`:esc(l.label)}</b><p>${esc(l.plan)}</p></article>`;
@@ -186,13 +186,13 @@ function planBar(xs){
  return `<div class="planbar"><div><strong id="planCount" aria-live="polite">${summaryCount(xs)}</strong><div class="planmeta" id="planNotice">${esc(noteText())}</div></div><div class="planfilter" aria-label="Фильтр уроков">${opts.map(([id,label])=>`<button type="button" class="pBtn" data-filter="${id}" aria-pressed="${id===filter}">${label}</button>`).join('')}</div></div>`;
 }
 function filtered(b){return b.lessons.filter(l=>filter==='all'||isDone(b,l)===(filter==='done'))}
-function groupCards(b){const list=filtered(b);return list.length?`<div class="ls ${b.id==="edu"?"eduPlan":b.kind==="block"?"five":""}">${list.map(l=>lessonCard(b,l)).join('')}</div>`:'<p class="planmeta">Нет уроков с этой отметкой.</p>'}
+function groupCards(b){const list=filtered(b);return list.length?`<div class="ls ${b.kind==="block"?"eduPlan":""}">${list.map(l=>lessonCard(b,l)).join('')}</div>`:'<p class="planmeta">Нет уроков с этой отметкой.</p>'}
 function ruleHTML(){return `<div class="ruleBox" id="rb"><b>Правила программы</b><ul>${P.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><b>Где баллы</b><table>${P.points.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td></tr>`).join('')}</table></div>`}
 function showAll(){const groups=P.blocks.filter(b=>filtered(b).length);$('#bk').innerHTML=`<div class="bkH"><h1>Все уроки</h1></div>${planBar(all)}${groups.length?groups.map(b=>`<section class="plan-group"><h2><button type="button" data-block="${esc(b.id)}">${esc(b.full||b.title)}</button><small>${esc(b.dates)}</small></h2>${groupCards(b)}</section>`).join(''):'<p class="planmeta">Нет уроков с этой отметкой.</p>'}${ruleHTML()}`}
 
 function tl(){
  $('#tl').innerHTML=`<button type="button" class="${sel?'':'on'}" data-id="all"><span class="no">≡</span><span><b>Все уроки</b><small>Вся программа</small></span></button>`+P.blocks.map(b=>{const st=b.end<today?'past':(b===curBlock?'now':'');
-  return `<button class="${b.kind==='check'?'check ':''}${st}${b===sel?' on':''}" data-id="${b.id}"><span class="no">${b.n||'—'}</span><span><b>${esc(b.title)}</b><small>${esc(b.dates)}${b.letters?' · '+esc(b.letters):''}</small></span></button>`}).join('');
+  return `<button class="${b.kind==='check'?'check ':'topicNav '}${st}${b===sel?' on':''}" data-id="${b.id}"><span class="no">${b.n||'—'}</span><span><b>${esc(b.title)}</b><small>${esc(b.dates)}${b.letters?' · '+esc(b.letters):''}</small></span></button>`}).join('');
  document.querySelectorAll('#tl button').forEach(x=>x.onclick=()=>{pickBlock(x.dataset.id)});
 }
 function next(){
@@ -200,7 +200,7 @@ function next(){
  const dd=new Date(now); dd.setDate(dd.getDate()+1);
  const tomorrow=iso(dd);
  const isTomorrow=l.date===tomorrow;
- $('#next').innerHTML=`<div><small>${isT?'Сегодня':(isTomorrow?'Завтра':'Ближайший урок')} · ${esc(ru(l.date))}</small><b>${esc(l.block.title)} · ${esc(l.label)}</b></div><span class="sp"></span>${l.id?`<a href="${l.page|| (l.id==='diag-1'?'diagnostic-2026-11-23.html?v=20261122a':l.id==='diag-2'?'diagnostic-2026-11-25.html':'lesson.html?id='+l.id+'&v='+('list30'))}">Открыть урок</a>`:`<button id="nb">План</button>`}`;
+ $('#next').innerHTML=`<div><small>${isT?'Сегодня':(isTomorrow?'Завтра':'Ближайший урок')} · ${esc(ru(l.date))}</small><b>${esc(l.block.title)} · ${esc(l.label)}</b></div><span class="sp"></span>${l.id?`<a href="${l.page|| (l.id==='diag-1'?'diagnostic-2026-11-23.html?v=20261122a':l.id==='diag-2'?'diagnostic-2026-11-25.html':'lesson.html?id='+l.id+'&v='+('topics32'))}">Открыть урок</a>`:`<button id="nb">План</button>`}`;
  const nb=document.getElementById('nb');if(nb)nb.onclick=()=>pickBlock(l.block.id);
 }
 
