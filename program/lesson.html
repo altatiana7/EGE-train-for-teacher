@@ -179,9 +179,24 @@ body.education-lesson .study.routes .reader-full .choice{font:15px/1.25 "Segoe U
 body.education-lesson .study.routes .reader-full .blank{font-size:14px;min-width:40px;padding:1px 5px}
 .reader-full .turns{display:none}
 @media(max-width:760px){body.education-lesson .study.routes .reader.reader-full{display:flex;flex-direction:column;height:auto}body.education-lesson .study.routes .reader-full article,body.education-lesson .study.routes .reader-full .inline-options{max-height:none;overflow:visible;width:100%}}
-</style></head>
+</style><style>
+.courseList{display:grid;gap:8px;max-width:1340px;margin:0 auto}
+.courseRow{display:grid;grid-template-columns: minmax(210px,1fr) minmax(0,3fr) 164px;gap:10px;align-items:center;background:#fff;border:1px solid #cdded6;border-radius:12px;padding:10px;color:#143f36}
+.courseRow header{display:flex;align-items:center;gap:10px}
+.courseRow header b{display:grid;place-items:center;flex:none;width:34px;height:40px;border-radius:9px;color:white;background:#17634d;font-size:18px}
+.courseRow h2{margin:0;font:700 17px/1.15 "Segoe UI",sans-serif}
+.courseRow small{font:500 13px/1.25 "Segoe UI",sans-serif;color:#506960}
+.courseTasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.courseTask{display:grid;gap:4px;text-align:left;background:#f7faf8;border:1px solid #d5e0d9;border-left:4px solid var(--k,#217367);border-radius:8px;padding:9px 10px;color:#173c34;font:600 16px/1.2 "Segoe UI",sans-serif}
+.courseTask:hover,.courseTask:focus-visible{background:#e2f2eb;border-color:#20715b}
+.courseRow summary{font:600 14px/1.4 "Segoe UI",sans-serif;cursor:pointer;color:#19614f;padding:8px 2px}
+.courseRow details[open]{grid-column:1/-1;background:#f8f6ec;border-radius:8px;padding:2px 12px 10px;font-size:16px}
+@media(max-width:1050px){.courseRow{grid-template-columns:1fr auto;padding:7px;gap:6px}.courseTasks{grid-row:2;grid-column:1/-1}.courseRow details[open]{grid-row:3}.courseTask{padding:6px}}
+@media(max-width:560px){.courseTasks{grid-template-columns:1fr;gap:4px}.courseTask{display:flex;align-items:center;justify-content:space-between;min-height:36px}.courseRow summary{font-size:13px}.courseRow header{gap:6px}.courseRow h2{font-size:15px}.courseRow header b{width:24px;height:32px}.courseRow details{max-width:110px}.courseRow details[open]{max-width:none}}
+</style>
+</head>
 <body>
-<script src="../ege-written-exam-ui/exam.js"></script><script src="education-active.js?v=texts28"></script><script src="engine.js?v=readingfull29"></script>
+<script src="../ege-written-exam-ui/exam.js"></script><script src="education-active.js?v=texts28"></script><script src="engine.js?v=list30"></script>
 <script src="data/program.js?v=type60r4"></script>
 <script>
 (function(){
