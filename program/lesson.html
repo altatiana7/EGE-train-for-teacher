@@ -195,6 +195,17 @@ body.education-lesson .study.routes .reader-full .blank{font-size:14px;min-width
 .courseRow details div{padding:0 8px 10px;font-size:15px}
 @media(max-width:980px){.courseList{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.courseList{grid-template-columns:1fr}.courseRow header{min-height:50px}.courseTask{display:flex;justify-content:space-between;align-items:center;min-height:42px}}
+@media(min-width:981px){
+ body.education-lesson:has(.courseList){display:flex;flex-direction:column;min-height:100dvh;height:auto;margin:0}
+ body.education-lesson main.pMain:has(.courseList){flex:1;display:grid;padding:7px 0 9px}
+ .courseList{width:100%;margin:0 auto;align-items:stretch}
+ .courseRow{display:flex;flex-direction:column;position:relative}
+ .courseRow header{height:clamp(72px,14vh,98px);min-height:0;flex:none}
+ .courseTasks{flex:1;grid-template-rows:repeat(3,minmax(60px,1fr))}
+ .courseTask{min-height:0;gap:6px;padding:5px 10px}
+ .courseRow details{margin-top:7px}
+ .courseRow details[open] div{position:absolute;bottom:51px;left:6px;right:6px;max-height:calc(100% - 60px);overflow:auto;background:#fffaf0;border:1px solid #d6c9a9;border-radius:8px;box-shadow:0 3px 14px #15392826;padding:12px}
+}
 </style>
 </head>
 <body>
