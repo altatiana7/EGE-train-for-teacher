@@ -88,6 +88,7 @@ window.openFipi=function(){
 };
 
 function openTopic(i){
+  if(window.INTENSIVE_SOURCE_ONLY){close();return;}
   const t=T()[i],{nav,body}=shell(t.name,null),n=T().length;
   nav.insertBefore(btn('← Тема',()=>openTopic((i+n-1)%n)),nav.lastChild);nav.insertBefore(btn('Тема →',()=>openTopic((i+1)%n)),nav.lastChild);
   const w=el('div','fp-wrap');body.append(w);
@@ -130,7 +131,8 @@ function exStop(){exPlaying=false;clearTimeout(exTimer);if(window.speechSynthesi
 function exList(ti,kind){
   const t=T()[ti],X=window.FIPI_EXAM||{};let list=(X[kind]||[]).filter(x=>x.topic===t.id);
   const own=kind==='g19'?t.gr:kind==='w25'?t.wf:null;
-  if(own)list=[{title:own.title,own:true,q:own.items.map(it=>[(it[0]+' ___ '+it[1]).replace(/ ___ ([.,;:!?])/,' ___$1').trim(),it[2],it[3]])}].concat(list);
+  if(own&&!window.INTENSIVE_SOURCE_ONLY)list=[{title:own.title,own:true,q:own.items.map(it=>[(it[0]+' ___ '+it[1]).replace(/ ___ ([.,;:!?])/,' ___$1').trim(),it[2],it[3]])}].concat(list);
+  if(window.INTENSIVE_SOURCE_ONLY)list=list.filter(x=>window.intensiveBankFilter?window.intensiveBankFilter(kind,x):true);
   return list;
 }
 const EXNAME={l1:'Задание 1',l2:'Задание 2',l3:'Задания 3–9',r10:'Задание 10',r11:'Задание 11',r12:'Задания 12–18',g19:'Задания 19–24',w25:'Задания 25–29',v30:'Задания 30–36'};
@@ -449,4 +451,5 @@ function openGap(ti,kind){
 /* подсчёт слов по правилам ЕГЭ: считаются все слова, включая артикли и предлоги; сокращения (I'm) и числа – одно слово */
 function countWords(s){const m=String(s).trim().match(/[A-Za-zА-Яа-яЁё0-9]+(?:['’\-][A-Za-zА-Яа-яЁё0-9]+)*/g);return m?m.length:0;}
 window.FIPI_countWords=countWords;
+window.IntensiveExamOpen=function(id,kind,k=0){const ti=T().findIndex(t=>t.id===id);if(ti<0)return;needExam(()=>openExam(ti,kind,k));};
 })();
